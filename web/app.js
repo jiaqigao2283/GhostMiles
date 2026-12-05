@@ -329,10 +329,14 @@ async function idleLab(body){
   el('decision-select').onchange=getDecision;await getDecision();
 }
 async function researchAgent(body){
-  body.innerHTML=panel('Research question','Offline rules interpret a bounded vocabulary. Review the proposed study before running it.',
+  body.innerHTML='<div class="study-grid reverse"><div>'+panel('Research question','Offline rules interpret a bounded vocabulary. Review the proposed study before running it.',
     '<form id="agent-form"><label>Question<textarea name="question" id="agent-question" maxlength="750" required placeholder="Compare IVE 1 and IVE 2 under a demand shock"></textarea></label>'+
     '<div class="toolbar section-gap"><button class="button primary" type="submit">Review plan</button>'+button('example-question','Use example')+'</div></form>',tag('sim','Offline rules v1'))+
-    '<div id="agent-plan" class="section-gap"></div><div id="agent-job" class="section-gap"></div><div id="agent-output" class="section-gap"></div>';
+    '<div id="agent-plan" class="section-gap"></div></div><div>'+panel('Research workspace','Draft → Plan review → Execution → Report',
+      '<div class="row" aria-label="Research views">'+button('show-execution','Execution and evidence')+button('show-report','Research report')+'</div>'+
+      '<div id="agent-job" class="section-gap">'+noData('Review and approve a plan to start a real research job.')+'</div><div id="agent-output" class="section-gap"></div>')+'</div></div>';
+  el('show-execution').onclick=()=>el('agent-job').scrollIntoView({block:'nearest'});
+  el('show-report').onclick=()=>el('agent-output').scrollIntoView({block:'nearest'});
   el('example-question').onclick=()=>el('agent-question').value='Compare IVE 1 and IVE 2 under a demand shock';
   const form=el('agent-form'),target=el('agent-plan');
   form.onsubmit=async e=>{
@@ -341,13 +345,16 @@ async function researchAgent(body){
       const p=await api('/plan',payload);
       target.innerHTML=panel('Proposed research plan',p.objective,table(['Plan field','Value'],[
         ['Intent',p.intent],['Policies',p.policies.join(', ')||'Filed data'],['Conditions',p.cases.join(', ')||'Reporting period'],
-        ['Primary days',p.seeds.length],['Maximum policy-days',p.max_runs],['Stopping rule',p.stopping_rule]])+
+        ['Primary days',p.seeds.length],['Seeds',p.seeds.join(', ')||'Not applicable'],['Metrics',p.metrics.join(', ')],
+        ['Evidence inputs',p.required_data.join(', ')],['Checks',p.validation.join(', ')],['Maximum policy-days',p.max_runs],['Stopping rule',p.stopping_rule]])+
         '<div class="notice">'+esc(p.assumptions.join(' '))+'</div>'+button('confirm-agent','Run approved plan',true),tag('sim','Plan · not yet executed'));
       el('confirm-agent').onclick=async()=>{
         el('confirm-agent').disabled=true;
         try{
           const run=await api('/agent',payload);
           await watchJob(run.id,el('agent-job'),job=>reportView(el('agent-output'),job));
+          const activity=el('agent-job').querySelector('#job-activity');
+          activity?.click();
         }catch(error){problem(el('agent-output'),error);el('confirm-agent').disabled=false}
       };
     }catch(error){problem(target,error)}
@@ -368,6 +375,19 @@ async function reportView(target,job){
     '<div class="toolbar">'+link('/api/v1/jobs/'+job.id+'/report.md','Download Markdown')+link('/api/v1/jobs/'+job.id+'/report.json','Download JSON')+'</div>'+
     (!r.claims.length?'<div class="notice">'+esc(r.decision)+'</div>':'')+
     '<div id="generated-statement" class="section-gap"></div><div id="evidence-output" class="section-gap"></div>',tag('sim',r.provider));
+  const paired=r.claims.filter(c=>c.baseline&&c.interval?.every(Number.isFinite));
+  if(paired.length){
+    const plot=document.createElement('div'), chooser=document.createElement('select'), figure=document.createElement('div');
+    chooser.setAttribute('aria-label','Report interval metric');
+    chooser.innerHTML=[...new Set(paired.map(c=>c.metric))].map(k=>opt(k,metricLabels[k]||nice(k),'')).join('');
+    plot.append(chooser,figure);target.prepend(plot);
+    const show=()=>{
+      const rows=paired.filter(c=>c.metric===chooser.value);
+      intervalPlot(figure,rows.map(c=>({label:c.policy+' / '+c.baseline,value:c.value,low:c.interval[0],high:c.interval[1],extra:c.scope})),
+        {format:v=>rows[0].unit.startsWith('fraction')?signed(v*100,2)+' pp':num(v,2)+' '+rows[0].unit});
+    };
+    chooser.onchange=show;show();
+  }
   el('generated-statement').innerHTML=r.claims.length?table(['Scope','Policy / reference','Metric','Estimate','Interval','Evidence'],r.claims.map(c=>[
     nice(c.scope),c.policy?(c.policy+(c.baseline?' / '+c.baseline:'')):'Filed record',metricLabels[c.metric]||nice(c.metric),
     c.unit.startsWith('fraction')?(c.baseline&&c.statistic.includes('difference')?signed(c.value*100,2)+' pp':pct(c.value,2)):num(c.value,3)+' '+c.unit,

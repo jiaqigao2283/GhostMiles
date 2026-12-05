@@ -140,6 +140,21 @@ class Registry:
             rows=conn.execute("SELECT id,created,question,status FROM job ORDER BY created DESC LIMIT ?",(limit,)).fetchall()
         return [dict(zip(("id","created","question","status"),r)) for r in rows]
 
+    def browse(self, *, query: str, status: str, offset: int, order: str) -> dict:
+        """Return a bounded, deterministic page without exposing result payloads."""
+        if not 0 <= offset <= 10_000 or len(query) > 150 or order not in {"newest", "oldest"}:
+            raise ResearchError("Invalid experiment registry filter")
+        direction = "DESC" if order == "newest" else "ASC"
+        with self.connect() as conn:
+            rows = conn.execute(
+                f"""SELECT id,created,question,status FROM job
+                    WHERE (?='' OR status=?) AND instr(lower(question || ' ' || id),lower(?))>0
+                    ORDER BY created {direction},id {direction} LIMIT 16 OFFSET ?""",
+                (status, status, query, offset),
+            ).fetchall()
+        return {"jobs": [dict(zip(("id","created","question","status"), row)) for row in rows[:15]],
+                "offset": offset, "has_next": len(rows) > 15}
+
     def receipt(self,rid: str) -> dict | None:
         _id(rid,64)
         with self.connect() as conn:

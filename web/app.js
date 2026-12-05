@@ -122,11 +122,11 @@ async function benchmarkPage(body){
     const selected=el('bench-policy')?.value;
     target.innerHTML='<div class="study-grid">'+panel('Fleet Efficiency Trade-off','Lower total fleet miles and higher completion define this two-objective frontier.',
       '<label>Selected policy<select id="bench-policy">'+group.map(r=>opt(r.policy,d.policies[r.policy]||r.policy,selected||'ive2')).join('')+'</select></label><div id="bench-trade"></div>')+
-      panel('Passenger Protection Comparison','Daily threshold breach relative to Stay and Wait · nominal 95% intervals',
+      panel('Passenger Protection Comparison','Breach: completion loss >1 pp or mean pickup-or-timeout increase >30 s versus Stay and Wait · nominal 95% intervals',
       '<div id="bench-risk"></div><p class="source">A zero observed breach rate is not proof of zero risk. The reference is zero by construction.</p>')+'</div>'+
       panel('Paired confidence intervals','Per-row reference · nominal 95% paired interval · zero is the no-change line',
       '<label>Reference<select id="bench-reference"><option value="">All published comparators</option>'+[...new Set(comparisons.map(r=>r.reference))].map(k=>opt(k,d.policies[k]||k,'')).join('')+'</select></label>'+
-      '<label><input type="checkbox" id="bench-ablation"> Ablations only</label><div id="bench-forest"></div>')+
+      '<label><input type="checkbox" id="bench-ablation"> Ablations only</label><div id="bench-forest"></div>'+button('bench-export','Export selected benchmark evidence'))+
       panel('Absolute policy outcomes','Mean across comparable simulation days. Pareto labels use the source phase’s objectives.',
       table(['Policy','Completion','Fleet mi','Fully empty mi','Served wait P95','Packages','Modeled USD','Energy kWh','Pareto'],group.map(r=>[d.policies[r.policy]||r.policy,pct(r.served_rate,2),num(r.total_miles,1),num(r.completely_empty_miles??r.empty_miles,1),num(r.wait_p95_served_s,1),num(r.parcels_delivered,2),money(r.contribution),num(r.traction_kwh,1),r.frontier?'On frontier':'—']))+reportSource(d.source))+
       '<div class="section-gap">'+panel('Paired effects · '+(metricLabels[m]||m),'A nominal interval spanning zero does not establish an advantage.',
@@ -149,6 +149,10 @@ async function benchmarkPage(body){
     el('bench-policy').onchange=trade;
     el('bench-reference').onchange=forest;
     el('bench-ablation').onchange=forest;
+    el('bench-export').onclick=()=>saveJSON('ghostmiles-benchmark.json',{phase:d.phase,condition:c,metric:m,source:d.source,
+      absolute:group,violation_threshold:{completion_loss_pp:1,mean_resolution_increase_seconds:30},risk:risks,
+      paired:comparisons.filter(r=>(!el('bench-reference').value||r.reference===el('bench-reference').value)&&
+        (!el('bench-ablation').checked||r.policy.startsWith('no_')))});
     trade();forest();
     intervalPlot(el('bench-risk'),risks.slice().sort((a,b)=>a.rate-b.rate).map(r=>({label:d.policies[r.policy]||r.policy,
       value:r.rate,low:r.ci95_low,high:r.ci95_high,extra:r.violations+'/'+r.n,emphasis:r.policy.startsWith('ive')})),{risk:true,format:v=>pct(v,1)});
@@ -459,7 +463,7 @@ function experimentResult(target,receipt,jobId){
   el('experiment-metric').onchange=forest;forest();
 }
 async function experiments(body,initial){
-  const jobs=await api('/jobs');if(!body.isConnected)return;
+  if(!body.isConnected)return;
   body.innerHTML='<div class="split equal">'+panel('Paired experiment','The first selected policy is the comparison baseline. Both policies see identical exogenous cohorts.',
     '<form id="studio-form"><div class="form-grid">'+field('Condition','case',select(selectedOptions(cases,'base')))+
     field('Baseline policy','baseline',select(Object.keys(policyLabels).filter(k=>!['cruise','demand','balance','flow'].includes(k)).map(k=>opt(k,policyLabels[k],'stay')).join('')))+
@@ -470,14 +474,30 @@ async function experiments(body,initial){
     '<p class="grid-note" id="studio-budget">16 policy-days · maximum 96 per experiment</p><button class="button primary" type="submit">Run paired experiment</button></form>',badgeSimulation)+
     panel('Experiment registry','Open a durable job to inspect results, evidence or progress.',
       '<div class="research-controls"><label>Search registry<input id="registry-query" type="search" placeholder="Question or ID"></label>'+
-      '<label>Status<select id="registry-status"><option value="">All statuses</option>'+[...new Set(jobs.map(j=>j.status))].map(v=>opt(v,nice(v),'')).join('')+'</select></label></div>'+
-      '<div class="scroll-pane" id="registry-results"></div>')+'</div><div id="studio-job" class="section-gap"></div><div id="studio-output" class="section-gap"></div>';
-  function renderRegistry(){
-    const q=el('registry-query').value.trim().toLowerCase(), status=el('registry-status').value;
-    el('registry-results').innerHTML=jobs.filter(j=>(!status||j.status===status)&&(j.question+' '+j.id).toLowerCase().includes(q))
-      .map(j=>'<a class="list-row" href="#job/'+esc(j.id)+'"><span>'+esc(j.question)+'<small class="source">'+esc(j.created.slice(0,16).replace('T',' '))+' UTC · '+esc(j.id.slice(0,8))+'</small></span>'+tag('sim',j.status)+'</a>').join('')||noData('No records match these filters.');
+      '<label>Status<select id="registry-status"><option value="">All statuses</option>'+['completed','queued','running','canceled','failed','incomplete'].map(v=>opt(v,nice(v),'')).join('')+'</select></label>'+
+      '<label>Order<select id="registry-order"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label></div>'+
+      '<div class="scroll-pane" id="registry-results"></div><div class="row">'+button('registry-previous','Previous')+button('registry-next','Next')+'</div>')+'</div><div id="studio-job" class="section-gap"></div><div id="studio-output" class="section-gap"></div>';
+  let offset=0, generation=0, searchTimer;
+  async function renderRegistry(){
+    const request=++generation;
+    const target=el('registry-results');
+    const q=el('registry-query').value.trim(),status=el('registry-status').value,order=el('registry-order').value;
+    try{
+      const {jobs,has_next}=await api('/jobs/history?'+new URLSearchParams({q,status,order,offset}));
+      if(request!==generation||!target.isConnected)return;
+      el('registry-next').disabled=!has_next;el('registry-previous').disabled=offset===0;
+      target.innerHTML=jobs.map(j=>'<a class="list-row" href="#job/'+esc(j.id)+'"><span>'+esc(j.question)+'<small class="source">'+
+        esc(j.created.slice(0,16).replace('T',' '))+' UTC · '+esc(j.id.slice(0,8))+'</small></span>'+tag('sim',j.status)+'</a>').join('')||
+        noData('No records match these filters.');
+    }catch(error){if(target.isConnected&&request===generation)problem(target,error)}
   }
-  el('registry-query').oninput=renderRegistry;el('registry-status').onchange=renderRegistry;renderRegistry();
+  function filter(){offset=0;renderRegistry()}
+  el('registry-query').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(filter,180)};
+  el('registry-status').onchange=filter;el('registry-order').onchange=filter;
+  el('registry-previous').onclick=()=>{offset=Math.max(0,offset-15);renderRegistry()};
+  el('registry-next').onclick=()=>{offset+=15;renderRegistry()};
+  disposers.push(()=>clearTimeout(searchTimer));
+  renderRegistry();
   const form=el('studio-form');
   form.oninput=()=>el('studio-budget').textContent=(Number(form.elements.replications.value)*2)+' policy-days · maximum 96 per experiment';
   if(initial==='reproduce'){
@@ -498,7 +518,7 @@ async function experiments(body,initial){
     try{
       const job=await api('/experiment',{case:obj.case,policies:[obj.baseline,obj.alternate],seeds:Array.from({length:obj.replications},(_,i)=>obj.seed+i),
                                          vehicles:obj.vehicles,passenger_scale:obj.passenger_scale,delivery_scale:obj.delivery_scale});
-      await watchJob(job.id,el('studio-job'),found=>reportView(el('studio-output'),found));
+      await watchJob(job.id,el('studio-job'),async found=>{await reportView(el('studio-output'),found);renderRegistry()});
     }catch(e){problem(el('studio-job'),e)}
   };
 }

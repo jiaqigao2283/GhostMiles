@@ -141,6 +141,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(200,data.catalog())
         if method=="GET" and path.startswith("/api/v1/library/"):
             return self.send_json(200,data.document(path.rsplit("/",1)[-1]))
+        if method=="GET" and path=="/api/v1/jobs/history":
+            if any(key not in {"q","status","offset","order"} or len(values)!=1 for key,values in query.items()):
+                raise HTTPProblem(422, "Invalid registry filter")
+            values = {key: parts[0] for key,parts in query.items()}
+            return self.send_json(200, platform.registry.browse(query=values.get("q",""),
+                status=values.get("status",""), offset=int(values.get("offset","0")), order=values.get("order","newest")))
         if method=="GET" and path=="/api/v1/jobs":
             return self.send_json(200,platform.registry.recent())
         if method=="POST" and path=="/api/v1/plan":

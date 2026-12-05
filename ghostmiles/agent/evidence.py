@@ -43,6 +43,11 @@ def from_receipt(receipt: dict, scope: str) -> list[dict]:
                     e=effects[k]
                     claim(k,e["mean"],policy=p,baseline=stats["baseline"],
                           statistic="paired daily mean difference",n=e["n"],ci=(e["ci95_low"],e["ci95_high"]))
+        for k in PRIMARY_METRICS:
+            if k in stats["ive2_minus_ive1"]:
+                e=stats["ive2_minus_ive1"][k]
+                claim(k,e["mean"],policy="ive2",baseline="ive1",
+                      statistic="paired daily mean difference",n=e["n"],ci=(e["ci95_low"],e["ci95_high"]))
         for p,e in stats["service_risk"].items():
             claim("service_violation",e["rate"],policy=p,baseline=stats["baseline"],
                   statistic="observed threshold rate",n=e["n"],ci=(e["ci95_low"],e["ci95_high"]))
@@ -75,6 +80,11 @@ def assess(artifacts: list[tuple[str,dict]], intent: str) -> tuple[str,list[str]
             signals.append(f"{p} improved completion while increasing fleet mileage.")
         if margin and margin["ci95_high"]<0:
             signals.append(f"{p} showed an unfavorable modeled contribution contrast against the baseline.")
+    direct=a["ive2_minus_ive1"]
+    if direct:
+        c=direct["contribution"]
+        if c["ci95_low"]<=0<=c["ci95_high"]:
+            general.append("The directly paired IVE 2.0 versus IVE 1.0 contribution interval includes zero.")
     if any(risk["events"] for risk in a["service_risk"].values()):
         general.append("At least one evaluated policy breached the daily passenger threshold. Reliable protection is not established.")
     else:

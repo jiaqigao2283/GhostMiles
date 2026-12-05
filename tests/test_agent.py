@@ -82,6 +82,10 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(len({r["cohort_sha256"] for r in out["rows"]}),2)
         self.assertIn("ive2",out["analysis"]["service_risk"])
         self.assertIn("ive1",out["analysis"]["paired_effects"])
+        self.assertEqual(out["analysis"]["ive2_minus_ive1"]["contribution"]["n"],2)
+        manual={r["policy"]:r for r in out["rows"] if r["seed"]==65401}
+        direct=out["analysis"]["ive2_minus_ive1"]["contribution"]
+        self.assertLessEqual(direct["min"],manual["ive2"]["contribution"]-manual["ive1"]["contribution"])
         rows=deepcopy(out["rows"])
         rows[-1]["cohort_sha256"]="different stream"
         with self.assertRaisesRegex(ResearchError,"Unpaired"):

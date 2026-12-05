@@ -291,6 +291,13 @@ def analyze(rows: list[dict], policies: tuple[str,...]) -> dict:
     front=[p for p,a in points.items() if not any(
         all(b[m]>=a[m] for m in maximize) and all(b[m]<=a[m] for m in minimize)
         and any(b[m]!=a[m] for m in axes) for b in points.values())]
-    return {"baseline":baseline,"means":means,"paired_effects":effects,"service_risk":risk,
+    direct={}
+    if "ive1" in groups and "ive2" in groups and baseline!="ive1":
+        pairs=[(r,groups["ive1"][s]) for s,r in sorted(groups["ive2"].items())]
+        direct={metric:interval(delta,75618) for metric in SIM_METRICS
+                if len(delta:=[a[metric]-b[metric] for a,b in pairs
+                               if a[metric] is not None and b[metric] is not None])>=2}
+    return {"baseline":baseline,"means":means,"paired_effects":effects,
+            "ive2_minus_ive1":direct,"service_risk":risk,
             "outside_thresholds":outside,"pareto":front,
             "inference":"Paired day-level percentile bootstrap; daily violation probability uses Wilson intervals."}

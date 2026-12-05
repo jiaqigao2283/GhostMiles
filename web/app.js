@@ -104,12 +104,39 @@ async function benchmarkPage(body){
     const group=d.summary.filter(r=>r.case===c);
     const risks=d.risk.filter(r=>r.case===c&&r.completion_tolerance_pp===1);
     const comparisons=d.effects.filter(r=>r.case===c&&r.metric===m);
-    target.innerHTML=panel('Absolute policy outcomes','Mean across comparable simulation days. Pareto labels use the source phase’s objectives.',
+    const selected=el('bench-policy')?.value;
+    target.innerHTML='<div class="study-grid">'+panel('Fleet Efficiency Trade-off','Lower total fleet miles and higher completion define this two-objective frontier.',
+      '<label>Selected policy<select id="bench-policy">'+group.map(r=>opt(r.policy,d.policies[r.policy]||r.policy,selected||'ive2')).join('')+'</select></label><div id="bench-trade"></div>')+
+      panel('Passenger Protection Comparison','Daily threshold breach relative to Stay and Wait · nominal 95% intervals',
+      '<div id="bench-risk"></div><p class="source">A zero observed breach rate is not proof of zero risk. The reference is zero by construction.</p>')+'</div>'+
+      panel('Paired confidence intervals','Per-row reference · nominal 95% paired interval · zero is the no-change line',
+      '<label>Reference<select id="bench-reference"><option value="">All published comparators</option>'+[...new Set(comparisons.map(r=>r.reference))].map(k=>opt(k,d.policies[k]||k,'')).join('')+'</select></label>'+
+      '<label><input type="checkbox" id="bench-ablation"> Ablations only</label><div id="bench-forest"></div>')+
+      panel('Absolute policy outcomes','Mean across comparable simulation days. Pareto labels use the source phase’s objectives.',
       table(['Policy','Completion','Fleet mi','Fully empty mi','Served wait P95','Packages','Modeled USD','Energy kWh','Pareto'],group.map(r=>[d.policies[r.policy]||r.policy,pct(r.served_rate,2),num(r.total_miles,1),num(r.completely_empty_miles??r.empty_miles,1),num(r.wait_p95_served_s,1),num(r.parcels_delivered,2),money(r.contribution),num(r.traction_kwh,1),r.frontier?'On frontier':'—']))+reportSource(d.source))+
       '<div class="section-gap">'+panel('Paired effects · '+(metricLabels[m]||m),'A nominal interval spanning zero does not establish an advantage.',
         comparisons.length?table(['Policy','Reference','Mean difference','95% lower','95% upper','Days'],comparisons.map(r=>[d.policies[r.policy]||r.policy,d.policies[r.reference]||r.reference,formatter(m,r.mean),formatter(m,r.ci95_low),formatter(m,r.ci95_high),r.n]),'tall'):noData('This metric was not paired in the selected publication.'))+'</div>'+
       (risks.length?'<div class="section-gap">'+panel('Passenger protection','Daily breaches of completion or all-request resolution tolerance',
         table(['Policy','Violations','Rate','95% lower','95% upper'],risks.map(r=>[d.policies[r.policy]||r.policy,r.violations+' / '+r.n,pct(r.rate),pct(r.ci95_low),pct(r.ci95_high)])))+'</div>':'');
+    function trade(){
+      const policy=el('bench-policy').value;
+      const points=group.filter(r=>Number.isFinite(r.total_miles)&&Number.isFinite(r.served_rate))
+        .map(r=>({x:r.total_miles,y:r.served_rate,label:d.policies[r.policy]||r.policy,id:r.policy,highlight:r.policy.startsWith('ive'),selected:r.policy===policy}));
+      xyPlot(el('bench-trade'),points,{xLabel:'Fleet miles/day',yLabel:'Passenger completion',xFormat:(v,exact)=>num(v,exact?2:0),yFormat:(v,exact)=>pct(v,exact?3:1),
+        series:[{kind:'frontier',points:frontier(points)}],onSelect:p=>{el('bench-policy').value=p.id;trade()}});
+    }
+    function forest(){
+      const reference=el('bench-reference').value, ablation=el('bench-ablation').checked;
+      const rows=comparisons.filter(r=>(!reference||r.reference===reference)&&(!ablation||r.policy.startsWith('no_')));
+      intervalPlot(el('bench-forest'),rows.map(r=>({label:(d.policies[r.policy]||r.policy)+' / '+(d.policies[r.reference]||r.reference),
+        low:r.ci95_low,high:r.ci95_high,value:r.mean,extra:r.n+' paired days'})),{format:v=>formatter(m,v)});
+    }
+    el('bench-policy').onchange=trade;
+    el('bench-reference').onchange=forest;
+    el('bench-ablation').onchange=forest;
+    trade();forest();
+    intervalPlot(el('bench-risk'),risks.slice().sort((a,b)=>a.rate-b.rate).map(r=>({label:d.policies[r.policy]||r.policy,
+      value:r.rate,low:r.ci95_low,high:r.ci95_high,extra:r.violations+'/'+r.n,emphasis:r.policy.startsWith('ive')})),{risk:true,format:v=>pct(v,1)});
   }
   async function load(){
     const phase=el('bench-phase').value;loading(el('bench-output'));

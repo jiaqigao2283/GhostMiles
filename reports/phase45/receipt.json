@@ -1,0 +1,338 @@
+{
+  "schema_version": 1,
+  "development": false,
+  "data_class": "simulated",
+  "runs": 1600,
+  "design_sha256": "6cccdf08d068ff00ba68d3fe65d929aeec0ac423333e4ff1002e64176e2b293d",
+  "phase4_settings_sha256": "5b677cf305630acddea45cb018cb2d3f464c85e7314660a5be7e4ec7e0a94670",
+  "roads_sha256": "5ab9ddf21f1d653f0a29aa13c845eae862079d6ec69c4d2520b1dfc14299f3a9",
+  "route_matrix_sha256": "659d2d517badfa3a0c1e4d538ad67afb1abb6b7bb5891636c8f9264fc2d1c061",
+  "prediction_validation": {
+    "fit_landmarks": 14099,
+    "fit_cells": 120,
+    "matched_stay": {
+      "days": 8,
+      "landmarks": 5105.0,
+      "horizons": [
+        {
+          "horizon_s": 600,
+          "brier_mean_day": 0.162315057158635,
+          "pooled_brier_mean_day": 0.1854427166369519,
+          "bins": [
+            {
+              "bin": 1,
+              "n": 216,
+              "mean_prediction": 0.30881314802353305,
+              "frequency": 0.38425925925925924
+            },
+            {
+              "bin": 2,
+              "n": 829,
+              "mean_prediction": 0.5347543793878441,
+              "frequency": 0.5729794933655006
+            },
+            {
+              "bin": 3,
+              "n": 2322,
+              "mean_prediction": 0.7250487370090901,
+              "frequency": 0.7545219638242894
+            },
+            {
+              "bin": 4,
+              "n": 1738,
+              "mean_prediction": 0.8717166028157401,
+              "frequency": 0.906789413118527
+            }
+          ]
+        },
+        {
+          "horizon_s": 1200,
+          "brier_mean_day": 0.2013656710294282,
+          "pooled_brier_mean_day": 0.23719059556670485,
+          "bins": [
+            {
+              "bin": 0,
+              "n": 176,
+              "mean_prediction": 0.15656854521865363,
+              "frequency": 0.18181818181818182
+            },
+            {
+              "bin": 1,
+              "n": 800,
+              "mean_prediction": 0.34313663840212083,
+              "frequency": 0.385
+            },
+            {
+              "bin": 2,
+              "n": 1269,
+              "mean_prediction": 0.4859332696412875,
+              "frequency": 0.5051221434200157
+            },
+            {
+              "bin": 3,
+              "n": 2169,
+              "mean_prediction": 0.6774865842914624,
+              "frequency": 0.7436606731212541
+            },
+            {
+              "bin": 4,
+              "n": 691,
+              "mean_prediction": 0.8448310186661149,
+              "frequency": 0.8639652677279306
+            }
+          ]
+        },
+        {
+          "horizon_s": 2400,
+          "brier_mean_day": 0.20271112895186447,
+          "pooled_brier_mean_day": 0.24799887129622,
+          "bins": [
+            {
+              "bin": 0,
+              "n": 611,
+              "mean_prediction": 0.13254365590411799,
+              "frequency": 0.1309328968903437
+            },
+            {
+              "bin": 1,
+              "n": 1705,
+              "mean_prediction": 0.28625644434199393,
+              "frequency": 0.2967741935483871
+            },
+            {
+              "bin": 2,
+              "n": 1770,
+              "mean_prediction": 0.48098302014327365,
+              "frequency": 0.5423728813559322
+            },
+            {
+              "bin": 3,
+              "n": 1019,
+              "mean_prediction": 0.6979290718949412,
+              "frequency": 0.7497546614327772
+            }
+          ]
+        }
+      ],
+      "central_80pct_coverage_mean_day": 0.9198368800686617,
+      "interval_width_s": 2121.263774861706,
+      "median_prediction_mae_s": 625.4455814892018
+    },
+    "surge_stay": {
+      "days": 8,
+      "landmarks": 4447.0,
+      "horizons": [
+        {
+          "horizon_s": 600,
+          "brier_mean_day": 0.1779502343199146,
+          "pooled_brier_mean_day": 0.2000390118489563,
+          "bins": [
+            {
+              "bin": 1,
+              "n": 208,
+              "mean_prediction": 0.30860605417375647,
+              "frequency": 0.38461538461538464
+            },
+            {
+              "bin": 2,
+              "n": 702,
+              "mean_prediction": 0.5394449697634581,
+              "frequency": 0.5327635327635327
+            },
+            {
+              "bin": 3,
+              "n": 2193,
+              "mean_prediction": 0.7203219333022999,
+              "frequency": 0.7382580939352485
+            },
+            {
+              "bin": 4,
+              "n": 1344,
+              "mean_prediction": 0.8770873839452855,
+              "frequency": 0.8757440476190477
+            }
+          ]
+        },
+        {
+          "horizon_s": 1200,
+          "brier_mean_day": 0.2118949163064371,
+          "pooled_brier_mean_day": 0.24518497823435237,
+          "bins": [
+            {
+              "bin": 0,
+              "n": 176,
+              "mean_prediction": 0.15656854521865363,
+              "frequency": 0.1534090909090909
+            },
+            {
+              "bin": 1,
+              "n": 672,
+              "mean_prediction": 0.34785821007027806,
+              "frequency": 0.3244047619047619
+            },
+            {
+              "bin": 2,
+              "n": 1258,
+              "mean_prediction": 0.4857298422842526,
+              "frequency": 0.5310015898251192
+            },
+            {
+              "bin": 3,
+              "n": 1662,
+              "mean_prediction": 0.668168010853379,
+              "frequency": 0.6588447653429603
+            },
+            {
+              "bin": 4,
+              "n": 679,
+              "mean_prediction": 0.8377053149346598,
+              "frequency": 0.8321060382916053
+            }
+          ]
+        },
+        {
+          "horizon_s": 2400,
+          "brier_mean_day": 0.20805826666461752,
+          "pooled_brier_mean_day": 0.23909146424951455,
+          "bins": [
+            {
+              "bin": 0,
+              "n": 531,
+              "mean_prediction": 0.13133195545904067,
+              "frequency": 0.10357815442561205
+            },
+            {
+              "bin": 1,
+              "n": 1589,
+              "mean_prediction": 0.2842585111407536,
+              "frequency": 0.3102580239144116
+            },
+            {
+              "bin": 2,
+              "n": 1454,
+              "mean_prediction": 0.4750765667858856,
+              "frequency": 0.44154057771664373
+            },
+            {
+              "bin": 3,
+              "n": 873,
+              "mean_prediction": 0.6966026394294397,
+              "frequency": 0.6632302405498282
+            }
+          ]
+        }
+      ],
+      "central_80pct_coverage_mean_day": 0.9056443776337397,
+      "interval_width_s": 2118.4408392257865,
+      "median_prediction_mae_s": 692.7888607448828
+    },
+    "ive2_policy_shift": {
+      "days": 8,
+      "landmarks": 4787.0,
+      "horizons": [
+        {
+          "horizon_s": 600,
+          "brier_mean_day": 0.1915372482221602,
+          "pooled_brier_mean_day": 0.2126620517107304,
+          "bins": [
+            {
+              "bin": 1,
+              "n": 298,
+              "mean_prediction": 0.31281407689311447,
+              "frequency": 0.40939597315436244
+            },
+            {
+              "bin": 2,
+              "n": 955,
+              "mean_prediction": 0.5304221175907871,
+              "frequency": 0.543455497382199
+            },
+            {
+              "bin": 3,
+              "n": 2404,
+              "mean_prediction": 0.7081264557883367,
+              "frequency": 0.7221297836938436
+            },
+            {
+              "bin": 4,
+              "n": 1130,
+              "mean_prediction": 0.8703332107418381,
+              "frequency": 0.8707964601769912
+            }
+          ]
+        },
+        {
+          "horizon_s": 1200,
+          "brier_mean_day": 0.22457112630283263,
+          "pooled_brier_mean_day": 0.2545954102531126,
+          "bins": [
+            {
+              "bin": 0,
+              "n": 233,
+              "mean_prediction": 0.1647464372670488,
+              "frequency": 0.2017167381974249
+            },
+            {
+              "bin": 1,
+              "n": 975,
+              "mean_prediction": 0.33924331201997227,
+              "frequency": 0.3364102564102564
+            },
+            {
+              "bin": 2,
+              "n": 1563,
+              "mean_prediction": 0.48295270048788813,
+              "frequency": 0.47920665387076133
+            },
+            {
+              "bin": 3,
+              "n": 1541,
+              "mean_prediction": 0.6656464928222547,
+              "frequency": 0.6424399740428294
+            },
+            {
+              "bin": 4,
+              "n": 475,
+              "mean_prediction": 0.8372666716928122,
+              "frequency": 0.7789473684210526
+            }
+          ]
+        },
+        {
+          "horizon_s": 2400,
+          "brier_mean_day": 0.19505481338380742,
+          "pooled_brier_mean_day": 0.22602948945602905,
+          "bins": [
+            {
+              "bin": 0,
+              "n": 717,
+              "mean_prediction": 0.12935683637087972,
+              "frequency": 0.08507670850767085
+            },
+            {
+              "bin": 1,
+              "n": 2075,
+              "mean_prediction": 0.2798083907791075,
+              "frequency": 0.24626506024096387
+            },
+            {
+              "bin": 2,
+              "n": 1391,
+              "mean_prediction": 0.4715276036408374,
+              "frequency": 0.41984184040258804
+            },
+            {
+              "bin": 3,
+              "n": 604,
+              "mean_prediction": 0.6930538271222267,
+              "frequency": 0.5877483443708609
+            }
+          ]
+        }
+      ],
+      "central_80pct_coverage_mean_day": 0.9131159973633403,
+      "interval_width_s": 2162.9836228108775,
+      "median_prediction_mae_s": 713.8348886531137
+    }
+  }
+}

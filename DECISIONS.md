@@ -18,3 +18,8 @@
 | 4 | Compare matched fleet-day accounts and retain a fixed whole-day service threshold. | Prevents forecast opportunity charges from being debited again and exposes failures hidden by conditional waits. |
 | 4 | Use conditional Kaplan–Meier survival and a separate regional reserve proxy. | An idle vehicle and fleet-wide spare capacity have different meanings. |
 | 4 | Keep modeled gross contribution, net mileage and threshold violations separate. | The baseline shows positive contribution, additional travel and occasional passenger degradation. |
+| 4.5 | Freeze IVE 1.0 at `phase4-reference-0b3b3ed` and implement v2 in a separate package. | Retains past behavior and separates new policy results from historical reports. |
+| 4.5 | Fit capped residual-time landmarks and evaluate a pooled baseline under regime and policy shift. | Aligns prediction with already-idle decision epochs and exposes calibration dependence. |
+| 4.5 | Enumerate six action types with physical and risk checks, plus an explicit stay fallback. | Provides inspectable opportunity-cost comparisons while bounding computation. |
+| 4.5 | Keep service tolerances fixed and publish a service-equivalent external sensitivity separately. | Simulation-derived profits or fewer miles are not statements about a larger carrier network. |
+| 4.5 | Retain the locked full controller even when ablations do better. | Treat negative results as evidence and reserve improvements for a new evaluation design. |

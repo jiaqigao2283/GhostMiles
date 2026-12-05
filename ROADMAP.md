@@ -10,9 +10,11 @@
 
 5. **Phase 4 · Idle Value Engine research checkpoint.** Sequential handoff and custody, a causal valuation score, reserve screen, counterfactual fleet accounts and 1,200 experiments. See [findings](reports/PHASE4_FINDINGS.md).
 
+6. **Phase 4.5 · IVE 2.0 research hardening.** Frozen legacy baseline, calibrated residual-idle models, multi-action evaluation and a locked benchmark. Added miles and compound failures prevent calling the full policy an upgrade. [Results](reports/PHASE45_FINDINGS.md)
+
 ## Remaining validation
 
-Resolve real one-way and turning rules, curb feasibility, handoff timing and source reuse rights. Extend the counterfactual to outside delivery routes. Estimate the best non-parcel action per vehicle and evaluate event-specific calibration and a separate idle-window guard. Age-dependent survival and sustained passenger protection need larger independent tests and compatible field data.
+Resolve real one-way and turning rules, curb feasibility, handoff timing and source reuse rights. Extend the counterfactual to outside delivery routes. Validate and simplify the destination positioning surrogate, establish empirical external parcel substitution, and quantify sustained passenger protection with larger independent replication and compatible field data.
 
 ## Recommended Phase 5 research scope
 

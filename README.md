@@ -36,3 +36,7 @@ The [Phase 3 research report](reports/PHASE3_FINDINGS.md) compares parking, crui
 ## Phase 4 · Idle Value Engine
 
 IVE integrates sequential parcel custody, probabilistic availability, economic quotes and passenger-first admission into the existing event engine. The paired benchmark measures actual modeled fleet miles and contribution under common synthetic demand, including where delivery adds both. See the [research report](reports/PHASE4_FINDINGS.md), [architecture](docs/IVE_ARCHITECTURE.md), [formulation](docs/IVE_FORMULATION.md), [Idle Value Map](reports/phase4/idle_value_map.csv), [reproduction instructions](docs/PHASE4_REPRODUCTION.md) and [session summary](SESSION_SUMMARY_PHASE4.md).
+
+## Phase 4.5 · IVE 2.0 research hardening
+
+IVE 2.0 adds landmark availability prediction, a bounded six-action controller, explainable decision traces and an external fulfillment sensitivity. The frozen evaluation shows passenger improvements in some conditions alongside higher miles and adverse-condition failures. See the [audit](reports/PHASE45_AUDIT.md), [findings](reports/PHASE45_FINDINGS.md), [reproduction](docs/PHASE45_EXPERIMENTS.md), [validation limits](docs/VALIDATION_AND_LIMITATIONS.md), [learning guide](docs/LEARNING_GUIDE_PHASE45.md) and [session summary](SESSION_SUMMARY_PHASE45.md).

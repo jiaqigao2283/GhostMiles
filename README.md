@@ -44,3 +44,7 @@ IVE 2.0 adds landmark availability prediction, a bounded six-action controller, 
 ## Phase 5 · Offline research agent
 
 Run `.venv/bin/python -m ghostmiles.agent run 'Compare IVE 1 and IVE 2 under a demand shock'`. The agent plans bounded research, runs existing tools, checks evidence and emits Markdown or JSON. See [findings](reports/PHASE5_FINDINGS.md), [architecture](docs/AGENT_ARCHITECTURE.md), [tool registry](docs/AGENT_TOOL_REGISTRY.md), [reproduction](docs/AGENT_REPRODUCTION.md), [evaluation](docs/AGENT_EVALUATION.md), [learning guide](docs/LEARNING_GUIDE_PHASE5.md), and the [session record](SESSION_SUMMARY_PHASE5.md).
+
+## Phase 6 · Local research terminal
+
+From the GhostMiles directory, run `.venv/bin/python -m ghostmiles.web` and open [127.0.0.1:8766](http://127.0.0.1:8766/). The terminal includes CPUC history, event-ledger fleet playback, Idle Value Lab, Strategy Benchmark, the offline Research Agent, Experiment Studio, and the Research Library. See the [local setup](docs/WEB_REPRODUCTION.md), [API contracts](docs/API_CONTRACTS.md), [Phase 6 findings](reports/PHASE6_FINDINGS.md), and [session summary](SESSION_SUMMARY_PHASE6.md).

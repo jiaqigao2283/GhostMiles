@@ -27,3 +27,7 @@
 | 5 | Use exact compatible computation keys and retain immutable-by-key source/output receipts. | Paraphrases can reuse results while dependency changes invalidate the cache. |
 | 5 | Reconstruct all report numerics and recompute statistics from stored cohort rows. | Makes manipulation detectable without asking a language model to judge its own claims. |
 | 5 | Follow up only with a predefined separate case and disjoint seeds. | Preserves evidence boundaries and avoids tuning repeatedly against evaluation results. |
+
+## Phase 6 · Same-origin local terminal
+
+Use a dependency-free ES-module client and one loopback Python server while the target remains a single-user research workspace. Share the asset allowlist, scientific tool and registry contracts, and a bounded worker. Retain frozen reports as the source for historical research summaries. Distinguish the simulator's time-stamped ledger from its schematic projection. CAMS road extracts and derived OD files stay local pending clarification of reuse terms.

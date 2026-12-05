@@ -24,3 +24,7 @@
 - **Phase 4.5 evaluation and falsification:** reproduced the locked 1,600-run outputs and audited 320 paired case-days. Full IVE 2.0 improved some passenger metrics but added miles in every tested cell. Compound stress increased threshold breaches. The positioning ablation exposed a simpler candidate for future study, held apart from promotion or tuning.
 
 - **Phase 5** integrated typed local tools, bounded research planning, receipt-backed reports and an offline interpreter. Preserved the Phase 0–4.5 research files and both IVE policy implementations. See [session summary](SESSION_SUMMARY_PHASE5.md).
+
+## Phase 6 · Local research terminal
+
+Connected eight pages to the analytical database, frozen research outputs, simulator, and offline agent. Reviewed desktop and mobile screens in Chromium. Verified a filtered CSV download, event-backed playback, IVE map and trace review, plan approval, evidence outputs, a paired experiment, persisted job retrieval, and cooperative cancellation. See the Phase 6 findings for limits of this release.

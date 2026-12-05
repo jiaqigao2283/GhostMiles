@@ -998,3 +998,8 @@ legend {
 
 .coverage-svg { width: min(100%, 270px); border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
 .coverage-svg circle:focus { outline: none; stroke: var(--text); stroke-width: 2; }
+
+.risk-row { margin: 8px 0; }
+.risk-row .row { justify-content: space-between; gap: 4px; font-size: .73rem; }
+.risk-row svg { display: block; width: 100%; height: 22px; }
+button[aria-pressed="true"] { border-color: var(--mint); color: var(--mint); }

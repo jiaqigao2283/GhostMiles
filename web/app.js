@@ -352,9 +352,15 @@ async function researchAgent(body){
     '<div id="agent-plan" class="section-gap"></div></div><div>'+panel('Research workspace','Draft → Plan review → Execution → Report',
       '<div class="row" aria-label="Research views">'+button('show-execution','Execution and evidence')+button('show-report','Research report')+'</div>'+
       '<div id="agent-job" class="section-gap">'+noData('Review and approve a plan to start a real research job.')+'</div><div id="agent-output" class="section-gap"></div>')+'</div></div>';
-  el('show-execution').onclick=()=>el('agent-job').scrollIntoView({block:'nearest'});
-  el('show-report').onclick=()=>el('agent-output').scrollIntoView({block:'nearest'});
   el('example-question').onclick=()=>el('agent-question').value='Compare IVE 1 and IVE 2 under a demand shock';
+  function stage(report){
+    el('agent-job').hidden=report;el('agent-output').hidden=!report;
+    el('show-execution').setAttribute('aria-pressed',String(!report));
+    el('show-report').setAttribute('aria-pressed',String(report));
+  }
+  el('show-execution').onclick=()=>stage(false);
+  el('show-report').onclick=()=>stage(true);
+  stage(false);
   const form=el('agent-form'),target=el('agent-plan');
   form.onsubmit=async e=>{
     e.preventDefault();const payload=readForm(form);loading(target,'Preparing the study plan…');
@@ -369,7 +375,8 @@ async function researchAgent(body){
         el('confirm-agent').disabled=true;
         try{
           const run=await api('/agent',payload);
-          await watchJob(run.id,el('agent-job'),job=>reportView(el('agent-output'),job));
+          stage(false);
+          await watchJob(run.id,el('agent-job'),async job=>{await reportView(el('agent-output'),job);stage(true)});
           const activity=el('agent-job').querySelector('#job-activity');
           activity?.click();
         }catch(error){problem(el('agent-output'),error);el('confirm-agent').disabled=false}
@@ -425,20 +432,33 @@ function experimentResult(target,receipt,jobId){
     '<div class="toolbar section-gap">'+link('/api/v1/jobs/'+jobId+'/report.json','Manifest JSON')+
       link('/api/v1/jobs/'+jobId+'/report.md','Download report')+link('/api/v1/receipts/'+receipt.id,'Full evidence')+'</div>',badgeSimulation)+
     '<div class="section-gap">'+panel('Paired effects','Signed means and nominal 95% intervals. Completion bounds are fractions.',
-      '<label>Interval metric<select id="experiment-metric">'+keys.map(k=>opt(k,metricLabels[k], 'total_miles')).join('')+'</select></label><div id="experiment-forest"></div>'+
+      '<label>Interval metric<select id="experiment-metric">'+keys.map(k=>opt(k,metricLabels[k], 'total_miles')).join('')+'</select></label><div id="experiment-forest"></div><div id="experiment-distribution"></div>'+
       (contrasts.length?table(['Policy','Metric','Difference','95% lower','95% upper','Days'],contrasts,'tall'):noData('At least two paired days are required for intervals.')))+'</div>';
   const cfg=receipt.key.arguments;
   if(cfg)target.insertAdjacentHTML('beforeend',panel('Reproduction configuration','Source and implementation hashes are available in the full evidence receipt.',
-    table(['Field','Value'],Object.entries(cfg).map(([k,v])=>[nice(k),Array.isArray(v)?v.join(', '):v]))));
+    table(['Field','Value'],Object.entries(cfg).map(([k,v])=>[nice(k),Array.isArray(v)?v.join(', '):v]))+
+    button('experiment-reproduce','Load configuration in Studio')+button('experiment-export','Export per-day CSV')));
+  if(cfg){
+    el('experiment-reproduce').onclick=()=>{
+      sessionStorage.setItem('ghost-study-config',JSON.stringify(cfg));location.hash='experiments/reproduce';
+    };
+    el('experiment-export').onclick=()=>exportCSV('ghostmiles-paired-days.csv',receipt.output.rows);
+  }
   function forest(){
     const key=el('experiment-metric').value;
     const items=Object.entries(a.paired_effects).filter(([,o])=>o[key]?.ci95_low!=null);
     intervalPlot(el('experiment-forest'),items.map(([name,o])=>({label:policyLabels[name]||name,value:o[key].mean,low:o[key].ci95_low,high:o[key].ci95_high,extra:o[key].n+' paired days'})),
       {format:v=>key==='served_rate'?signed(v*100,2)+' pp':num(v,2)});
+    const rows=receipt.output.rows||[];
+    const baseline=new Map(rows.filter(r=>r.policy===a.baseline).map(r=>[r.seed,r[key]]));
+    const points=rows.filter(r=>r.policy!==a.baseline&&Number.isFinite(r[key])&&Number.isFinite(baseline.get(r.seed)))
+      .map(r=>({x:r.seed,y:r[key]-baseline.get(r.seed),label:policyLabels[r.policy]||r.policy}));
+    xyPlot(el('experiment-distribution'),points,{xLabel:'Paired seed',yLabel:'Difference · '+metricLabels[key],
+      xFormat:v=>num(v,0),yFormat:v=>key==='served_rate'?signed(v*100,2)+' pp':num(v,2),zero:true});
   }
   el('experiment-metric').onchange=forest;forest();
 }
-async function experiments(body){
+async function experiments(body,initial){
   const jobs=await api('/jobs');if(!body.isConnected)return;
   body.innerHTML='<div class="split equal">'+panel('Paired experiment','The first selected policy is the comparison baseline. Both policies see identical exogenous cohorts.',
     '<form id="studio-form"><div class="form-grid">'+field('Condition','case',select(selectedOptions(cases,'base')))+
@@ -460,6 +480,18 @@ async function experiments(body){
   el('registry-query').oninput=renderRegistry;el('registry-status').onchange=renderRegistry;renderRegistry();
   const form=el('studio-form');
   form.oninput=()=>el('studio-budget').textContent=(Number(form.elements.replications.value)*2)+' policy-days · maximum 96 per experiment';
+  if(initial==='reproduce'){
+    const raw=sessionStorage.getItem('ghost-study-config');
+    if(raw){
+      sessionStorage.removeItem('ghost-study-config');
+      const config=JSON.parse(raw),seeds=config.seeds||[];
+      if(config.policies?.length===2&&seeds.length&&seeds.every((seed,i)=>seed===seeds[0]+i)){
+        const values={...config,baseline:config.policies[0],alternate:config.policies[1],replications:seeds.length,seed:seeds[0]};
+        Object.entries(values).forEach(([key,value])=>{if(form.elements[key]&&value!=null)form.elements[key].value=value});
+        form.oninput();
+      }else problem(el('studio-job'),'This study uses a cohort or policy count outside the paired form. Use the manifest to reproduce it.');
+    }
+  }
   form.onsubmit=async e=>{
     e.preventDefault();const obj=readForm(form,['replications','seed','vehicles','passenger_scale','delivery_scale']);
     if(obj.baseline===obj.alternate)return problem(el('studio-job'),'Choose distinct policies for paired comparison.');
@@ -668,4 +700,12 @@ function coverageMap(target,counties,rows){
     '<div><p class="source">California county internal points · Census TIGERweb. Teal indicates at least one reported tract-month row in the selected window.</p>'+
     '<output class="plot-detail">Focus or hover a county point.</output></div></div>';
   for(const p of target.querySelectorAll('circle'))p.onfocus=p.onpointerenter=()=>{target.querySelector('output').textContent=p.getAttribute('aria-label')};
+}
+
+function exportCSV(name,rows){
+  if(!rows?.length)return;
+  const keys=Object.keys(rows[0]), quoted=value=>'"'+String(value??'').replaceAll('"','""')+'"';
+  const data=[keys.map(quoted).join(','),...rows.map(row=>keys.map(key=>quoted(row[key])).join(','))].join('\r\n');
+  const url=URL.createObjectURL(new Blob([data],{type:'text/csv'}));
+  const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }

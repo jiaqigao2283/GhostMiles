@@ -1,293 +1,293 @@
 {
   "counties": {
     "06001": {
-      "latitude": 37.650588,
-      "longitude": -121.9178012,
+      "latitude": 37.6401043,
+      "longitude": -121.9068063,
       "name": "Alameda County"
     },
     "06003": {
-      "latitude": 38.5971043,
-      "longitude": -119.8206026,
+      "latitude": 38.6024091,
+      "longitude": -119.8449842,
       "name": "Alpine County"
     },
     "06005": {
-      "latitude": 38.4466174,
-      "longitude": -120.6516693,
+      "latitude": 38.4433669,
+      "longitude": -120.6517022,
       "name": "Amador County"
     },
     "06007": {
-      "latitude": 39.6665788,
-      "longitude": -121.6007017,
+      "latitude": 39.6653362,
+      "longitude": -121.6032086,
       "name": "Butte County"
     },
     "06009": {
-      "latitude": 38.2044678,
-      "longitude": -120.5546688,
+      "latitude": 38.1910682,
+      "longitude": -120.5541065,
       "name": "Calaveras County"
     },
     "06011": {
-      "latitude": 39.1775211,
-      "longitude": -122.2367311,
+      "latitude": 39.1777385,
+      "longitude": -122.2375629,
       "name": "Colusa County"
     },
     "06013": {
-      "latitude": 37.923549,
-      "longitude": -121.9509501,
+      "latitude": 37.9079904,
+      "longitude": -121.9589888,
       "name": "Contra Costa County"
     },
     "06015": {
-      "latitude": 41.7447258,
-      "longitude": -123.9576538,
+      "latitude": 41.7470684,
+      "longitude": -123.9531706,
       "name": "Del Norte County"
     },
     "06017": {
-      "latitude": 38.7789267,
-      "longitude": -120.5250447,
+      "latitude": 38.7856116,
+      "longitude": -120.5342245,
       "name": "El Dorado County"
     },
     "06019": {
-      "latitude": 36.7585359,
-      "longitude": -119.6533783,
+      "latitude": 36.7611526,
+      "longitude": -119.6550128,
       "name": "Fresno County"
     },
     "06021": {
-      "latitude": 39.5985001,
-      "longitude": -122.3920053,
+      "latitude": 39.6025462,
+      "longitude": -122.4016998,
       "name": "Glenn County"
     },
     "06023": {
-      "latitude": 40.7028685,
-      "longitude": -123.9163169,
+      "latitude": 40.7066554,
+      "longitude": -123.9261757,
       "name": "Humboldt County"
     },
     "06025": {
-      "latitude": 33.0398253,
-      "longitude": -115.365335,
+      "latitude": 33.0408143,
+      "longitude": -115.3554001,
       "name": "Imperial County"
     },
     "06027": {
-      "latitude": 36.5101331,
-      "longitude": -117.4056656,
+      "latitude": 36.610864,
+      "longitude": -117.3070088,
       "name": "Inyo County"
     },
     "06029": {
-      "latitude": 35.3434608,
-      "longitude": -118.7290727,
+      "latitude": 35.3556266,
+      "longitude": -118.7186442,
       "name": "Kern County"
     },
     "06031": {
-      "latitude": 36.0749511,
-      "longitude": -119.8158311,
+      "latitude": 36.072478,
+      "longitude": -119.8155301,
       "name": "Kings County"
     },
     "06033": {
-      "latitude": 39.099502,
-      "longitude": -122.7527686,
+      "latitude": 39.108102,
+      "longitude": -122.7454767,
       "name": "Lake County"
     },
     "06035": {
-      "latitude": 40.6727255,
-      "longitude": -120.5932399,
+      "latitude": 40.7079819,
+      "longitude": -120.6085887,
       "name": "Lassen County"
     },
     "06037": {
-      "latitude": 34.1959609,
-      "longitude": -118.2618084,
+      "latitude": 34.1963983,
+      "longitude": -118.2618616,
       "name": "Los Angeles County"
     },
     "06039": {
-      "latitude": 37.2178687,
-      "longitude": -119.7647055,
+      "latitude": 37.2057558,
+      "longitude": -119.7493207,
       "name": "Madera County"
     },
     "06041": {
-      "latitude": 38.0551455,
-      "longitude": -122.748579,
+      "latitude": 38.0513667,
+      "longitude": -122.7463958,
       "name": "Marin County"
     },
     "06043": {
-      "latitude": 37.5814789,
-      "longitude": -119.9059399,
+      "latitude": 37.5743432,
+      "longitude": -119.9117215,
       "name": "Mariposa County"
     },
     "06045": {
-      "latitude": 39.4322266,
-      "longitude": -123.4313218,
+      "latitude": 39.4326989,
+      "longitude": -123.4275213,
       "name": "Mendocino County"
     },
     "06047": {
-      "latitude": 37.1916878,
-      "longitude": -120.7184261,
+      "latitude": 37.1939074,
+      "longitude": -120.7214663,
       "name": "Merced County"
     },
     "06049": {
-      "latitude": 41.5897671,
-      "longitude": -120.7250138,
+      "latitude": 41.5929185,
+      "longitude": -120.7183704,
       "name": "Modoc County"
     },
     "06051": {
-      "latitude": 37.9384382,
-      "longitude": -118.8839316,
+      "latitude": 37.909925,
+      "longitude": -118.879072,
       "name": "Mono County"
     },
     "06053": {
-      "latitude": 36.2394845,
-      "longitude": -121.3066668,
+      "latitude": 36.2401044,
+      "longitude": -121.3155781,
       "name": "Monterey County"
     },
     "06055": {
-      "latitude": 38.5066747,
-      "longitude": -122.3304818,
+      "latitude": 38.5073502,
+      "longitude": -122.325996,
       "name": "Napa County"
     },
     "06057": {
-      "latitude": 39.3017137,
-      "longitude": -120.7695353,
+      "latitude": 39.3078123,
+      "longitude": -120.7434955,
       "name": "Nevada County"
     },
     "06059": {
-      "latitude": 33.676829,
-      "longitude": -117.7765477,
+      "latitude": 33.6756872,
+      "longitude": -117.7772068,
       "name": "Orange County"
     },
     "06061": {
-      "latitude": 39.0638566,
-      "longitude": -120.7190211,
+      "latitude": 39.0670175,
+      "longitude": -120.7162369,
       "name": "Placer County"
     },
     "06063": {
-      "latitude": 40.0047064,
-      "longitude": -120.837926,
+      "latitude": 39.9922953,
+      "longitude": -120.8243709,
       "name": "Plumas County"
     },
     "06065": {
-      "latitude": 33.7464012,
-      "longitude": -115.9938747,
+      "latitude": 33.800586,
+      "longitude": -115.9484119,
       "name": "Riverside County"
     },
     "06067": {
-      "latitude": 38.4490616,
-      "longitude": -121.3445182,
+      "latitude": 38.4485029,
+      "longitude": -121.3424937,
       "name": "Sacramento County"
     },
     "06069": {
-      "latitude": 36.6055225,
-      "longitude": -121.074091,
+      "latitude": 36.6116509,
+      "longitude": -121.0858108,
       "name": "San Benito County"
     },
     "06071": {
-      "latitude": 34.841791,
-      "longitude": -116.176721,
+      "latitude": 34.8566615,
+      "longitude": -116.1815707,
       "name": "San Bernardino County"
     },
     "06073": {
-      "latitude": 33.0281014,
-      "longitude": -116.7698832,
+      "latitude": 33.019342,
+      "longitude": -116.7698365,
       "name": "San Diego County"
     },
     "06075": {
-      "latitude": 37.7600883,
-      "longitude": -122.6941393,
+      "latitude": 37.7272391,
+      "longitude": -123.0322294,
       "name": "San Francisco County"
     },
     "06077": {
-      "latitude": 37.9344424,
-      "longitude": -121.2716616,
+      "latitude": 37.9349383,
+      "longitude": -121.2723027,
       "name": "San Joaquin County"
     },
     "06079": {
-      "latitude": 35.387538,
-      "longitude": -120.4507526,
+      "latitude": 35.3881891,
+      "longitude": -120.4488974,
       "name": "San Luis Obispo County"
     },
     "06081": {
-      "latitude": 37.4359118,
-      "longitude": -122.3555738,
+      "latitude": 37.4146846,
+      "longitude": -122.3714955,
       "name": "San Mateo County"
     },
     "06083": {
-      "latitude": 34.5373413,
-      "longitude": -120.030301,
+      "latitude": 34.5366774,
+      "longitude": -120.0383645,
       "name": "Santa Barbara County"
     },
     "06085": {
-      "latitude": 37.2324363,
-      "longitude": -121.6958367,
+      "latitude": 37.2216142,
+      "longitude": -121.6895401,
       "name": "Santa Clara County"
     },
     "06087": {
-      "latitude": 37.0215909,
-      "longitude": -122.0095723,
+      "latitude": 37.0121884,
+      "longitude": -122.0076879,
       "name": "Santa Cruz County"
     },
     "06089": {
-      "latitude": 40.7637404,
-      "longitude": -122.0413776,
+      "latitude": 40.7602518,
+      "longitude": -122.0440703,
       "name": "Shasta County"
     },
     "06091": {
-      "latitude": 39.5807122,
-      "longitude": -120.516011,
+      "latitude": 39.5769252,
+      "longitude": -120.5219926,
       "name": "Sierra County"
     },
     "06093": {
-      "latitude": 41.5935223,
-      "longitude": -122.5403889,
+      "latitude": 41.5863391,
+      "longitude": -122.5336856,
       "name": "Siskiyou County"
     },
     "06095": {
-      "latitude": 38.2668083,
-      "longitude": -121.9401809,
+      "latitude": 38.2672255,
+      "longitude": -121.939594,
       "name": "Solano County"
     },
     "06097": {
-      "latitude": 38.5252678,
-      "longitude": -122.9218758,
+      "latitude": 38.5217003,
+      "longitude": -122.9164215,
       "name": "Sonoma County"
     },
     "06099": {
-      "latitude": 37.5589488,
-      "longitude": -120.9984907,
+      "latitude": 37.5622519,
+      "longitude": -121.0027957,
       "name": "Stanislaus County"
     },
     "06101": {
-      "latitude": 39.0342823,
-      "longitude": -121.6945303,
+      "latitude": 39.0361898,
+      "longitude": -121.7039397,
       "name": "Sutter County"
     },
     "06103": {
-      "latitude": 40.1261134,
-      "longitude": -122.2345116,
+      "latitude": 40.1261573,
+      "longitude": -122.2322737,
       "name": "Tehama County"
     },
     "06105": {
-      "latitude": 40.6492397,
-      "longitude": -123.1140409,
+      "latitude": 40.6478643,
+      "longitude": -123.1146286,
       "name": "Trinity County"
     },
     "06107": {
-      "latitude": 36.2200256,
-      "longitude": -118.8003656,
+      "latitude": 36.2288339,
+      "longitude": -118.7810551,
       "name": "Tulare County"
     },
     "06109": {
-      "latitude": 38.0276622,
-      "longitude": -119.9549382,
+      "latitude": 38.0214049,
+      "longitude": -119.9648051,
       "name": "Tuolumne County"
     },
     "06111": {
-      "latitude": 34.3557887,
-      "longitude": -119.1265206,
+      "latitude": 34.3590067,
+      "longitude": -119.1329014,
       "name": "Ventura County"
     },
     "06113": {
-      "latitude": 38.6865644,
-      "longitude": -121.900562,
+      "latitude": 38.6794214,
+      "longitude": -121.9014273,
       "name": "Yolo County"
     },
     "06115": {
-      "latitude": 39.2687622,
-      "longitude": -121.3517986,
+      "latitude": 39.27013,
+      "longitude": -121.3442587,
       "name": "Yuba County"
     }
   },

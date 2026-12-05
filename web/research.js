@@ -68,15 +68,27 @@ export function xyPlot(target, points, options) {
 
 export function intervalPlot(target, rows, {format=v=>num(v,2), risk=false}={}) {
   if(!rows.length){target.textContent='No comparable intervals for this selection.';return}
-  const [min,max]=risk?[0,1]:domain([0,...rows.flatMap(row=>[row.low,row.high])]);
+  if(risk){
+    target.innerHTML=rows.map(row=>{
+      const x=v=>5+290*v, y=11;
+      const detail=format(row.value)+' · '+row.extra+' ['+format(row.low)+', '+format(row.high)+']';
+      return '<div class="risk-row"><div class="row"><strong>'+esc(row.label)+'</strong><small>'+esc(detail)+'</small></div>'+
+        '<svg viewBox="0 0 300 22" role="img" aria-label="'+esc(row.label+' '+detail)+'">'+
+        '<rect x="5" y="6" width="290" height="10" rx="3" fill="var(--border)"/>'+
+        '<rect x="5" y="6" width="'+(290*row.value)+'" height="10" rx="3" fill="'+(row.emphasis?'var(--mint)':'var(--soft)')+'"/>'+
+        '<path d="M'+x(row.low)+' 3 V19 M'+x(row.high)+' 3 V19 M'+x(row.low)+' '+y+' H'+x(row.high)+'" fill="none" stroke="var(--text)"/>'+
+        '</svg></div>';
+    }).join('');
+    return;
+  }
+  const [min,max]=domain([0,...rows.flatMap(row=>[row.low,row.high])]);
   const x=v=>260+(v-min)/(max-min)*375;
   const height=rows.length*29+42;
   let html=rule(x(0),5,x(0),height-28,'axis');
   rows.forEach((row,i)=>{
     const y=17+29*i;
     const detail=row.label+' · '+format(row.value)+' ['+format(row.low)+', '+format(row.high)+']'+(row.extra?' · '+row.extra:'');
-    html+=label(4,y+4,row.label);
-    if(risk)html+='<rect x="'+x(0)+'" y="'+(y-6)+'" width="'+(x(row.value)-x(0))+'" height="12" rx="2" fill="'+(row.emphasis?'var(--mint)':'var(--soft)')+'" opacity=".65"/>';
+    html+=label(4,y+4,row.label.length>34?row.label.slice(0,33)+'…':row.label);
     html+='<g tabindex="0" aria-label="'+esc(detail)+'"><title>'+esc(detail)+'</title>'+rule(x(row.low),y,x(row.high),y,'axis')+rule(x(row.low),y-5,x(row.low),y+5,'axis')+rule(x(row.high),y-5,x(row.high),y+5,'axis')+'<circle class="point" cx="'+x(row.value)+'" cy="'+y+'" r="4"/></g>';
   });
   for(let i=0;i<=4;i++){const v=min+(max-min)*i/4;html+=label(x(v),height-7,format(v),'middle')}

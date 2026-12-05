@@ -13,7 +13,7 @@ const base = process.env.GHOSTMILES_BASE_URL || 'http://127.0.0.1:8766';
       await page.getByRole('heading',{name:title,exact:true}).waitFor();
       if (ready) await page.locator(ready).first().waitFor();
     };
-    const shot = name => page.screenshot({path:(process.env.GHOSTMILES_SCREENSHOTS || 'data/derived/phase7/screenshots')+'/'+name+'.png',animations:'disabled'});
+    const shot = name => page.screenshot({path:(process.env.GHOSTMILES_SCREENSHOTS || 'data/derived/v11/chromium')+'/'+name+'.png',animations:'disabled'});
     await navigate('overview','Command Center','#trends');
     assert.match(await page.locator('main').innerText(),/22\.7M/);
     await shot('command-center');

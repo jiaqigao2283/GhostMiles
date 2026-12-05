@@ -32,3 +32,7 @@ Connected eight pages to the analytical database, frozen research outputs, simul
 ## Phase 7 · V1.0 local release candidate
 
 Added web-worker recovery and exclusivity, stricter HTTP parsing, readiness reporting and bounded retries for browser polling. Rebuilt CPUC and routing outputs in isolated paths and reproduced IVE results on a shared cohort. The evidence, browser coverage and remaining limitations are in the Phase 7 report.
+
+## V1.1 · Product redesign owner review
+
+Implemented eight research workspaces on `feature/product-redesign` and preserved the V1.0 tag and original design package. See the V1.1 traceability matrix for checked behavior, visual references and outstanding acceptance items.

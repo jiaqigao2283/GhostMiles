@@ -31,3 +31,7 @@ The local release integrates CPUC history, synthetic event playback, published I
 ## Phase 7 · V1.0 local release candidate
 
 Harden local service boundaries, worker recovery and job monitoring. Verify the core workflows against the pinned analytical, routing and simulation inputs. Keep the release candidate and tag local. V1.1 redesign is deferred.
+
+## V1.1 · Product redesign
+
+An isolated owner-review branch integrates the eight redesigned research pages with the existing services. Keep the V1.0 reference pinned. Resolve remaining items from the design acceptance matrix before merging or preparing public distribution.

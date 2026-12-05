@@ -1,0 +1,70 @@
+{
+  "source_index": "https://www.cpuc.ca.gov/regulatory-services/licensing/transportation-licensing-and-analysis-branch/autonomous-vehicle-programs/quarterly-reporting",
+  "retrieved_on": "2026-12-05",
+  "files": [
+    {
+      "filename": "waymo-driverless-deployment-2025-q1.zip",
+      "url": "https://www.cpuc.ca.gov/-/media/cpuc-website/divisions/consumer-protection-and-enforcement-division/documents/tlab/av-programs/waymo-driverless-deployment-2025-q1.zip",
+      "kind": "deployment",
+      "quarter": "2025Q1",
+      "bytes": 29641373,
+      "sha256": "49420098813c1f6e393acecbfbb4faa9b861299cc785d9bfff799474c1176373"
+    },
+    {
+      "filename": "waymo-deployment-2025q2.zip",
+      "url": "https://www.cpuc.ca.gov/-/media/cpuc-website/divisions/consumer-protection-and-enforcement-division/documents/tlab/av-programs/waymo-deployment-2025q2.zip",
+      "kind": "deployment",
+      "quarter": "2025Q2",
+      "bytes": 40139544,
+      "sha256": "ab826fd51b15b90f93964ec6250b6561c4a6282765a795944864ac11379d092f"
+    },
+    {
+      "filename": "waymo-deployment-2025q3.zip",
+      "url": "https://www.cpuc.ca.gov/-/media/cpuc-website/divisions/consumer-protection-and-enforcement-division/documents/tlab/av-programs/waymo-deployment-2025q3.zip",
+      "kind": "deployment",
+      "quarter": "2025Q3",
+      "bytes": 39213011,
+      "sha256": "4faa59c1203a0fe132318a380612d63cfce62d996caaa84de3b15d95484b381b"
+    },
+    {
+      "filename": "waymo-deployment-2025q4.zip",
+      "url": "https://www.cpuc.ca.gov/-/media/cpuc-website/divisions/consumer-protection-and-enforcement-division/documents/tlab/av-programs/waymo-deployment-2025q4.zip",
+      "kind": "deployment",
+      "quarter": "2025Q4",
+      "bytes": 52755884,
+      "sha256": "9266106d5aeac6a8be17719a8584afcacd326e792a8e2e17c500751058379ac5"
+    },
+    {
+      "filename": "waymo-deployment-2026q1.zip",
+      "url": "https://www.cpuc.ca.gov/-/media/cpuc-website/divisions/consumer-protection-and-enforcement-division/documents/tlab/av-programs/waymo-deployment-2026q1.zip",
+      "kind": "deployment",
+      "quarter": "2026Q1",
+      "bytes": 58368576,
+      "sha256": "6ab31b7edb697bd715d955e72d7e8d5b1901d88416d72bf0bcba3ef12b78a267"
+    },
+    {
+      "filename": "waymo-deployment-2026q2.zip",
+      "url": "https://www.cpuc.ca.gov/-/media/cpuc-website/divisions/consumer-protection-and-enforcement-division/documents/tlab/av-programs/waymo-deployment-2026q2.zip",
+      "kind": "deployment",
+      "quarter": "2026Q2",
+      "bytes": 64195863,
+      "sha256": "8897db0608f9a8ba051b841a6e29112ee042a75e0fcfa6e2f98aa420d89b89c8"
+    },
+    {
+      "filename": "waymo-deployment-2026q3.zip",
+      "url": "https://www.cpuc.ca.gov/-/media/cpuc-website/divisions/consumer-protection-and-enforcement-division/documents/tlab/av-programs/waymo-deployment-2026q3.zip",
+      "kind": "deployment",
+      "quarter": "2026Q3",
+      "bytes": 19379528,
+      "sha256": "baf474a1f747d3d53b0afd2106dc504836e2e271ff84cd0c1febd0939abdd410"
+    },
+    {
+      "filename": "cpuc-av-deployment-data-template-and-dictionary-av-pd---v2.xlsx",
+      "url": "https://www.cpuc.ca.gov/-/media/cpuc-website/divisions/consumer-protection-and-enforcement-division/documents/tlab/av-programs/cpuc-av-deployment-data-template-and-dictionary-av-pd---v2.xlsx",
+      "kind": "reference_template",
+      "quarter": null,
+      "bytes": 195279,
+      "sha256": "9e1d69f5bccb685666b92917e25ab6e5321f2324834af5884ad9d2b072fc6e06"
+    }
+  ]
+}

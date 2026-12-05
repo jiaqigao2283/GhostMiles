@@ -1,3 +1,4 @@
+import {linearFit,xyPlot,intervalPlot,frontier,saveJSON} from './research.js';
 import {lineChart,zoneMap,drawZones} from './charts.js';
 import {el,esc,num,pct,money,signed,tag,opt,stat,table,nice,button,api,problem,hero,panel,field,readForm,safeMarkdown,watchJob,metricLabels} from './workspace.js';
 
@@ -59,7 +60,8 @@ async function historical(body){
     field('Start month','start','<input type="month" value="2025-01" required>')+field('End month','end','<input type="month" value="2026-09" required>')+
     '<label>Trend metric'+select(Object.entries(chartLabels).map(([k,v])=>opt(k,v,'empty_share')).join('')).replace('<select','<select id="trend-metric"')+'</label>'+
     '<button class="button primary" type="submit">Apply filters</button><a class="button" id="history-download" href="/api/v1/history.csv">Download CSV</a></form>',tag('obs','Observed CPUC'))+
-    '<div id="history-content" class="section-gap"></div>';
+    '<div id="statistical-lab" class="section-gap"></div><div id="history-content" class="section-gap"></div>';
+  statisticalLab(el('statistical-lab'));
   const form=el('history-form'),target=el('history-content');let latest;
   function paint(){
     const m=el('trend-metric').value;if(!latest)return;
@@ -70,6 +72,12 @@ async function historical(body){
       table(['Month','County FIPS','Reported tracts'],latest.coverage_rows.map(r=>[r.month,r.county_fips,num(r.reported_tracts)]),'tall')+
       '<div class="row section-gap">'+link('#library/data','Data dictionary')+link('/api/v1/provenance','Source manifest')+'</div>',tag('proxy','Reporting footprint'))+'</div>';
     historyPlot('history-chart',latest.series,m);
+    const first=latest.series[0],last=latest.series.at(-1);
+    const facts='From '+first.period+' to '+last.period+', recorded empty mileage changed '+signed(last.empty_miles-first.empty_miles,0)+' miles and empty share changed '+signed(100*(last.empty_share-first.empty_share),2)+' percentage points.';
+    target.insertAdjacentHTML('afterbegin','<div class="notice">'+esc(facts)+' These are descriptive changes in filed aggregates.</div>');
+    const components=latest.series.reduce((a,r)=>[a[0]+r.empty_miles,a[1]+r.occupied_miles],[0,0]);
+    target.insertAdjacentHTML('beforeend',panel('Mileage composition','Observed CPUC · selected reporting range',mileageComposition(components[0],components[1])));
+
   }
   async function apply(e){
     e?.preventDefault();loading(target);const q=new URLSearchParams(readForm(form)).toString();
@@ -396,3 +404,65 @@ document.querySelector('.skip').addEventListener('click',event=>{
   main.scrollIntoView({block:'start'});
 });
 window.addEventListener('hashchange',route);route();
+
+function mileageComposition(empty,occupied){
+  const total=empty+occupied, share=total?empty/total:0;
+  const ring=2*Math.PI*42;
+  return '<div class="row"><svg width="134" height="134" viewBox="0 0 120 120" role="img" aria-label="'+esc(pct(share,2)+' empty-mile share')+'">'+
+    '<circle cx="60" cy="60" r="42" fill="none" stroke="var(--blue)" stroke-width="14"/>'+
+    '<circle cx="60" cy="60" r="42" fill="none" stroke="var(--mint)" stroke-width="14" transform="rotate(-90 60 60)" stroke-dasharray="'+(ring*share)+' '+ring+'"/>'+
+    '<text x="60" y="65" text-anchor="middle" fill="var(--text)">'+pct(share,1)+'</text></svg>'+
+    '<div class="legend"><span><i></i>Passenger-empty · '+num(empty,1)+' mi</span><span><i class="blue"></i>Occupied · '+num(occupied,1)+' mi</span></div></div>';
+}
+
+function statisticalLab(target){
+  const variables=Object.keys(chartLabels);
+  const options=chosen=>variables.map(id=>opt(id,chartLabels[id],chosen)).join('');
+  const fmt=id=>(v,exact=false)=>id==='empty_share'?pct(v,exact?4:1):exact?num(v, id==='completed_trips'?0:4):compact(v);
+  const units={total_miles:'mi',completed_trips:'trips',occupied_miles:'mi',empty_miles:'mi',empty_share:'fraction',empty_per_trip:'mi/trip'};
+  target.innerHTML=panel('Statistical Research Lab','Observed CPUC · descriptive ordinary least squares',
+    '<form id="lab-form" class="research-controls">'+field('X variable','x',select(options('completed_trips')))+
+    field('Y variable','y',select(options('empty_share')))+
+    field('Aggregation','grain',select(opt('month','Monthly','month')+opt('quarter','Quarterly','month')))+
+    field('Start month','start','<input type="month" required value="2025-01">')+
+    field('End month','end','<input type="month" required value="2025-09">')+
+    '<label>Quick range<select id="lab-quick"><option value="">Custom</option><option value="03">Jan–Mar 2025</option><option value="06">Jan–Jun 2025</option><option value="09" selected>Jan–Sep 2025</option></select></label>'+
+    '<button class="button" type="submit">Update analysis</button></form>'+
+    '<div id="lab-plot"></div><label><input type="checkbox" id="lab-regression" checked> Show regression line</label>'+
+    '<div id="lab-metrics" class="research-grid section-gap"></div><div id="lab-detail"></div>'+
+    '<p class="notice">Monthly observations are ordered, potentially dependent and affected by common trends, reporting geography and denominators. The fit is descriptive and cannot establish causation.</p>'+
+    button('lab-export','Export paired evidence'),tag('obs','Observed CPUC'));
+  const form=el('lab-form');
+  let output, request=0;
+  function paint(){
+    if(!output)return;
+    const {x,y,fit}=output, available=Number.isFinite(fit.r);
+    const points=fit.points.map(p=>({...p,label:p.label.length===7?new Date(p.label+'-02T12:00:00Z').toLocaleDateString('en-US',{month:'short',year:'2-digit',timeZone:'UTC'}):p.label}));
+    const bounds=[Math.min(...points.map(p=>p.x)),Math.max(...points.map(p=>p.x))];
+    const series=available&&el('lab-regression').checked?[{kind:'fit',points:bounds.map(x=>({x,y:fit.intercept+fit.slope*x}))}]:[];
+    xyPlot(el('lab-plot'),points,{xLabel:chartLabels[x],yLabel:chartLabels[y],xFormat:fmt(x),yFormat:fmt(y),series,showLabels:points.length<=12});
+    el('lab-metrics').innerHTML=stat('Correlation (r)',num(fit.r,3),'Pearson')+stat('R²',num(fit.r2,3),'OLS with intercept')+
+      stat('Observations',fit.n,fit.excluded+' excluded')+stat('Relationship',available?(fit.r<0?'Negative':fit.r>0?'Positive':'Zero'):'Unavailable','Descriptive');
+    const equation=available?'ŷ = '+fit.intercept.toPrecision(5)+' '+signed(fit.slope,9)+' × X. Slope: '+fit.slope.toPrecision(5)+' '+units[y]+' per '+units[x]+'.':fit.reason;
+    el('lab-detail').textContent=equation+(fit.n<8?' Small sample.':'');
+  }
+  async function refresh(event){
+    event?.preventDefault();
+    const current=++request,{x,y,...query}=readForm(form);
+    loading(el('lab-plot'),'Loading aligned observations…');
+    try{
+      const data=await api('/history?'+new URLSearchParams(query));
+      if(current!==request||!target.isConnected)return;
+      output={x,y,units:{x:units[x],y:units[y]},query:data.query,source:data.source,fit:linearFit(data.series,x,y)};
+      paint();
+    }catch(error){
+      if(current!==request||!target.isConnected)return;
+      output=null;problem(el('lab-plot'),error);el('lab-metrics').replaceChildren();el('lab-detail').textContent='';
+    }
+  }
+  form.onsubmit=refresh;
+  form.onchange=e=>{if(e.target.id==='lab-quick'){if(!e.target.value)return;form.elements.start.value='2025-01';form.elements.end.value='2025-'+e.target.value}refresh()};
+  el('lab-regression').onchange=paint;
+  el('lab-export').onclick=()=>{if(output)saveJSON('ghostmiles-statistical-lab.json',output)};
+  refresh();
+}

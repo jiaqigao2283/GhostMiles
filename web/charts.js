@@ -49,8 +49,8 @@ export function lineChart(canvas,rows,options){
   const observer=new ResizeObserver(paint);observer.observe(canvas);chartObservers.set(canvas,observer);
   canvas.addEventListener('ghost-theme',paint);paint();
 }
-export function zoneMap(canvas,zones,draw){
-  let scale=1,dx=0,dy=0,drag=null;
+export function zoneMap(canvas,zones,draw,onSelect){
+  let scale=1,dx=0,dy=0,drag=null,project;
   function paint(){
     if(!canvas.isConnected||!zones.length)return;
     const {ctx,w,h,c}=surface(canvas);
@@ -58,6 +58,7 @@ export function zoneMap(canvas,zones,draw){
     const ext={l:Math.min(...xs)-.016,r:Math.max(...xs)+.016,b:Math.min(...ys)-.012,t:Math.max(...ys)+.011};
     const point=z=>[(w*(z.longitude-ext.l)/(ext.r-ext.l)-w/2)*scale+w/2+dx,
                     (h*(ext.t-z.latitude)/(ext.t-ext.b)-h/2)*scale+h/2+dy];
+    project=point;
     ctx.fillStyle=c('bg');ctx.fillRect(0,0,w,h);
     ctx.lineWidth=1;ctx.strokeStyle=c('line');
     for(let x=0;x<w;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}
@@ -65,19 +66,30 @@ export function zoneMap(canvas,zones,draw){
     draw({ctx,w,h,c,point,zones});
   }
   canvas.addEventListener('wheel',e=>{e.preventDefault();scale=Math.max(.8,Math.min(3.25,scale*(e.deltaY<0?1.13:.89)));paint()},{passive:false});
-  canvas.addEventListener('pointerdown',e=>{drag=[e.clientX-dx,e.clientY-dy];canvas.setPointerCapture(e.pointerId)});
+  canvas.addEventListener('pointerdown',e=>{drag=[e.clientX-dx,e.clientY-dy,e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)});
   canvas.addEventListener('pointermove',e=>{if(drag){dx=e.clientX-drag[0];dy=e.clientY-drag[1];paint()}});
-  for(const event of ['pointerup','pointercancel'])canvas.addEventListener(event,()=>{drag=null});
+  canvas.addEventListener('pointerup',e=>{
+    if(drag&&project&&onSelect&&Math.hypot(e.clientX-drag[2],e.clientY-drag[3])<5){
+      const rect=canvas.getBoundingClientRect();
+      const hit=zones.map(zone=>{const [x,y]=project(zone);return {zone,distance:Math.hypot(x-e.clientX+rect.left,y-e.clientY+rect.top)}})
+        .sort((a,b)=>a.distance-b.distance)[0];
+      if(hit?.distance<18)onSelect(hit.zone);
+    }
+    drag=null;
+  });
+  canvas.addEventListener('pointercancel',()=>{drag=null});
   canvas.addEventListener('ghost-theme',paint);
   const observer=new ResizeObserver(paint);observer.observe(canvas);
   paint();
   return {paint,zoom(f){scale=Math.max(.8,Math.min(3.25,scale*f));paint()},reset(){scale=1;dx=0;dy=0;paint()},dispose(){observer.disconnect()}};
 }
-export function drawZones({ctx,c,point,zones},value=()=>null){
+export function drawZones({ctx,c,point,zones},value=()=>null,appearance={}){
   for(const z of zones){
     const [x,y]=point(z),v=value(z);
-    ctx.strokeStyle=v==null?c('border'):v>=0?c('mint'):c('amber');ctx.fillStyle=c('surface');
-    ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();ctx.stroke();
-    ctx.fillStyle=c('text');ctx.font='11px Arial';ctx.fillText(z.name.replace(' downtown',''),x+10,y-6);
+    ctx.strokeStyle=v==null?c('border'):v>=0?c('mint'):c('amber');ctx.fillStyle=appearance.fill?.(v,z)??c('surface');
+    ctx.beginPath();ctx.arc(x,y,appearance.radius?.(v,z)??7,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle=c('text');ctx.font='11px Arial';const name=z.name.replace(' downtown','');
+    const width=ctx.measureText(name).width;
+    ctx.fillText(name,Math.max(4,Math.min(x+10,ctx.canvas.clientWidth-width-5)),Math.max(12,y-6));
   }
 }

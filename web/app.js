@@ -41,10 +41,13 @@ async function overview(body){
     const format=v=>r.metric==='served_rate'?signed(v*100,2)+' pp':r.metric==='contribution'?money(v,1):signed(v)+' mi';
     return '<div class="inline-stat"><span>'+esc(metricLabels[r.metric])+'</span><b class="'+(r.metric==='total_miles'?'danger':'')+'">'+esc(format(r.mean))+'</b><small>95% paired interval '+esc(format(r.ci95_low)+' to '+format(r.ci95_high))+'</small></div>';
   }).join('');
-  body.innerHTML='<div class="metrics">'+stat('Completed trips',compact(a.completed_trips),'Completed driverless trips')+
-    stat('Total fleet mileage',compact(a.total_miles),'Vehicle miles reported')+
-    stat('Empty-mile share',pct(a.empty_share,2),'Pickup and pre-acceptance miles')+
+  body.innerHTML='<div class="metrics">'+stat('Empty-mile share',pct(a.empty_share,2),'Pickup and pre-acceptance miles')+
+    stat('Passenger-empty miles',compact(a.empty_miles),num(a.empty_miles,1)+' filed miles')+
+    stat('Completed trips',compact(a.completed_trips),num(a.completed_trips)+' completed driverless trips')+
     stat('Reporting coverage',num(d.history.month_count)+' months',d.history.query.start+' through '+d.history.query.end)+'</div>'+
+    '<div class="study-grid">'+panel('West LA study geography','How can idle fleet capacity serve additional demand while preserving passenger service?',
+      '<canvas class="map" id="overview-map" aria-label="Synthetic West LA study zone centers"></canvas><div class="row">'+link('#simulation','Inspect fleet simulation')+link('#idle','Inspect Idle Value Lab')+'</div>',tag('proxy','Schematic · CAMS-derived'))+
+      panel('Mileage composition',num(a.total_miles,1)+' total reported vehicle miles',mileageComposition(a.empty_miles,a.total_miles-a.empty_miles),tag('obs','Observed CPUC'))+'</div>'+
     '<div class="split">'+panel('Operational history','Empty-mile share by reporting month', '<div class="chart-wrap"><canvas id="trends" class="chart" aria-label="Historical empty-mile share"></canvas></div><div class="legend"><span><i></i>Monthly empty-mile share</span></div>'+reportSource(d.history.source),tag('obs','Observed CPUC'))+
     panel('IVE 2.0 vs IVE 1.0','Base case · paired independent simulation days',reportEffects+
       '<div class="notice"><strong>More mileage, uncertain economics.</strong> The contribution interval spans a gain and a loss.</div><a href="#benchmark">Review paired benchmarks →</a>',badgeSimulation)+'</div>'+
@@ -52,6 +55,11 @@ async function overview(body){
     panel('Research scope','Driverless deployment filings and reproducible scenario analysis',
       '<p class="grid-note">'+esc(Object.values(d.policies).join(' · '))+'</p><div class="notice">No observed vehicle trajectories or parcel itineraries. Travel, demand and economic assumptions remain modeled.</div><div class="links"><a href="#data">Filing evidence <span class="link-launch">↗</span></a><a href="#idle">Idle value research <span class="link-launch">↗</span></a></div>')+'</div>';
   historyPlot('trends',d.history.series,'empty_share');
+  try{const geography=await api('/idle');if(body.isConnected){
+    const map=zoneMap(el('overview-map'),geography.zones,ctx=>drawZones(ctx));
+    disposers.push(()=>map.dispose());
+  }}catch(error){if(body.isConnected)problem(el('overview-map').parentElement,error)}
+
 }
 async function historical(body){
   body.innerHTML=panel('Reporting window','Date bounds apply to filed months. Use full quarters for quarterly views.',

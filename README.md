@@ -48,3 +48,7 @@ Run `.venv/bin/python -m ghostmiles.agent run 'Compare IVE 1 and IVE 2 under a d
 ## Phase 6 · Local research terminal
 
 From the GhostMiles directory, run `.venv/bin/python -m ghostmiles.web` and open [127.0.0.1:8766](http://127.0.0.1:8766/). The terminal includes CPUC history, event-ledger fleet playback, Idle Value Lab, Strategy Benchmark, the offline Research Agent, Experiment Studio, and the Research Library. See the [local setup](docs/WEB_REPRODUCTION.md), [API contracts](docs/API_CONTRACTS.md), [Phase 6 findings](reports/PHASE6_FINDINGS.md), and [session summary](SESSION_SUMMARY_PHASE6.md).
+
+## Phase 7 · V1.0 release candidate
+
+The supported release target is the existing local research workspace. Run `.venv/bin/python -m ghostmiles.web` and open [http://127.0.0.1:8766/](http://127.0.0.1:8766/). See the [runbook and release gates](docs/RELEASE_V1.md) and [verification report](reports/PHASE7_FINDINGS.md).

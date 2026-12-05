@@ -28,3 +28,7 @@
 ## Phase 6 · Local research terminal
 
 Connected eight pages to the analytical database, frozen research outputs, simulator, and offline agent. Reviewed desktop and mobile screens in Chromium. Verified a filtered CSV download, event-backed playback, IVE map and trace review, plan approval, evidence outputs, a paired experiment, persisted job retrieval, and cooperative cancellation. See the Phase 6 findings for limits of this release.
+
+## Phase 7 · V1.0 local release candidate
+
+Added web-worker recovery and exclusivity, stricter HTTP parsing, readiness reporting and bounded retries for browser polling. Rebuilt CPUC and routing outputs in isolated paths and reproduced IVE results on a shared cohort. The evidence, browser coverage and remaining limitations are in the Phase 7 report.

@@ -31,3 +31,7 @@
 ## Phase 6 · Same-origin local terminal
 
 Use a dependency-free ES-module client and one loopback Python server while the target remains a single-user research workspace. Share the asset allowlist, scientific tool and registry contracts, and a bounded worker. Retain frozen reports as the source for historical research summaries. Distinguish the simulator's time-stamped ledger from its schematic projection. CAMS road extracts and derived OD files stay local pending clarification of reuse terms.
+
+## Phase 7 · Local release reliability
+
+Keep the existing same-origin architecture and registry. Recover abandoned web jobs by finalizing their status with a trace. Resume by resubmitting the original study, with compatible evidence reuse. Keep independent CLI jobs outside the recovery scan. Separate liveness, readiness and integrity verification. Rebuild the analytical and routing artifacts to separate paths to preserve existing data.

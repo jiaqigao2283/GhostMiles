@@ -22,8 +22,12 @@ Design a replayable, advisory-only policy integration with IVE. Expose immutable
 
 ## Phase 5 research integration
 
-The local agent exposes versioned plans, immutable evidence receipts, ordered execution traces, cancellation and validated reports with an offline interpreter. See [Phase 5 findings](reports/PHASE5_FINDINGS.md). Phase 6 can build an interface on those contracts and must add deployment authentication, orchestration and isolation before remote multi-user use. Phase 6 implementation has not begun.
+The local agent exposes versioned plans, immutable evidence receipts, ordered execution traces, cancellation and validated reports with an offline interpreter. See [Phase 5 findings](reports/PHASE5_FINDINGS.md). The Phase 6 interface reuses those contracts. Remote multi-user operation would require deployment authentication, orchestration and isolation.
 
 ## Phase 6 · Local research platform
 
 The local release integrates CPUC history, synthetic event playback, published IVE maps, paired benchmarks, the offline research agent, and job persistence. The next research and engineering work should prioritize contract evolution, independent accessibility checks, cross-browser coverage, and stronger worker recovery before any externally accessible deployment.
+
+## Phase 7 · V1.0 local release candidate
+
+Harden local service boundaries, worker recovery and job monitoring. Verify the core workflows against the pinned analytical, routing and simulation inputs. Keep the release candidate and tag local. V1.1 redesign is deferred.

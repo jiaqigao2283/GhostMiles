@@ -26,3 +26,7 @@ Playback fields are `case`, `policy`, `vehicles` (6–24), `passenger_scale` (0.
 Paired experiments follow the existing Phase 5 `SimulationInput` contract and enforce at most 96 policy-days. The browser provides two policies, 1–32 independent days, consecutive seeds, and one scenario per submission. The first policy is the reference. Receipts separate run-level means and paired confidence intervals. Rates in JSON are fractions unless a metric explicitly identifies percentage-point units. Time fields carrying an `_s` suffix are seconds.
 
 Terminal statuses include completed, canceled, incomplete and failed. An HTTP acknowledgement of cancellation means it was requested. CPU-heavy simulator work stops at a checkpoint shared with the scientific runner. Job IDs and receipt hashes can be saved for later retrieval. The web layer does not trust arbitrary path or SQL input.
+
+### V1.0 readiness and recovery
+
+`GET /readiness` returns HTTP 200 with `{"ready":true,"missing":[]}` when the required model and analytical files are present. Missing inputs return HTTP 503 and logical identifiers. `/health` remains a liveness endpoint. POST body framing requires a single Content-Length and UTF-8 JSON with unique keys and finite numbers. POST Origin, if present, must match the local Host exactly. Interrupted web jobs reach a durable terminal state on restart. Their activity trace records `worker_restarted`.

@@ -22,3 +22,5 @@
 - **Phase 4.5 development freeze:** preserved original Phase 4, ran two six-day development passes, and added a $1.20 minimum modeled nonparcel gain to reduce one-step relocation churn. Primary service tolerances and evaluation seeds were unchanged. Frozen evaluation follows.
 
 - **Phase 4.5 evaluation and falsification:** reproduced the locked 1,600-run outputs and audited 320 paired case-days. Full IVE 2.0 improved some passenger metrics but added miles in every tested cell. Compound stress increased threshold breaches. The positioning ablation exposed a simpler candidate for future study, held apart from promotion or tuning.
+
+- **Phase 5** integrated typed local tools, bounded research planning, receipt-backed reports and an offline interpreter. Preserved the Phase 0–4.5 research files and both IVE policy implementations. See [session summary](SESSION_SUMMARY_PHASE5.md).

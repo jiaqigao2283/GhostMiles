@@ -1,0 +1,1925 @@
+{
+  "claims": [
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "served_rate",
+      "n": 16,
+      "policy": "ive1",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "fraction",
+      "value": 0.6831355886455929
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "total_miles",
+      "n": 16,
+      "policy": "ive1",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "vehicle mi",
+      "value": 2092.28108875
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "contribution",
+      "n": 16,
+      "policy": "ive1",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "assumed USD",
+      "value": 3103.648252064583
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "parcels_delivered",
+      "n": 16,
+      "policy": "ive1",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "orders",
+      "value": 12.8125
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "resolution_mean_s",
+      "n": 16,
+      "policy": "ive1",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "seconds",
+      "value": 618.1880712391901
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "completely_empty_miles",
+      "n": 16,
+      "policy": "ive1",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "vehicle mi",
+      "value": 865.0263655812499
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "traction_kwh",
+      "n": 16,
+      "policy": "ive1",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "kWh",
+      "value": 711.375570175
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "wait_p95_served_s",
+      "n": 16,
+      "policy": "ive1",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "seconds",
+      "value": 881.415625
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "completed_trips",
+      "n": 16,
+      "policy": "ive1",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "party requests",
+      "value": 408.625
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "unserved",
+      "n": 16,
+      "policy": "ive1",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "party requests",
+      "value": 192
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "wait_mean_served_s",
+      "n": 16,
+      "policy": "ive1",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "seconds",
+      "value": 487.70949640400175
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "served_rate",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "fraction",
+      "value": 0.6884758042021061
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "total_miles",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "vehicle mi",
+      "value": 2146.98001300625
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "contribution",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "assumed USD",
+      "value": 3092.6536689520935
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "parcels_delivered",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "orders",
+      "value": 9.1875
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "resolution_mean_s",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "seconds",
+      "value": 604.5475902962012
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "completely_empty_miles",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "vehicle mi",
+      "value": 921.6477140625
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "traction_kwh",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "kWh",
+      "value": 729.973204422125
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "wait_p95_served_s",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "seconds",
+      "value": 881.38125
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "completed_trips",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "party requests",
+      "value": 411.25
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "unserved",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "party requests",
+      "value": 189.375
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "wait_mean_served_s",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "seconds",
+      "value": 471.67177494598633
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "served_rate",
+      "n": 16,
+      "policy": "stay",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "fraction",
+      "value": 0.686740731831598
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "total_miles",
+      "n": 16,
+      "policy": "stay",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "vehicle mi",
+      "value": 2033.2367750937499
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "contribution",
+      "n": 16,
+      "policy": "stay",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "assumed USD",
+      "value": 3048.1523995814064
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "parcels_delivered",
+      "n": 16,
+      "policy": "stay",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "orders",
+      "value": 0
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "resolution_mean_s",
+      "n": 16,
+      "policy": "stay",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "seconds",
+      "value": 618.2490176185722
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "completely_empty_miles",
+      "n": 16,
+      "policy": "stay",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "vehicle mi",
+      "value": 840.259913825
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "traction_kwh",
+      "n": 16,
+      "policy": "stay",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "kWh",
+      "value": 691.300503531875
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "wait_p95_served_s",
+      "n": 16,
+      "policy": "stay",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "seconds",
+      "value": 878.825
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "completed_trips",
+      "n": 16,
+      "policy": "stay",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "party requests",
+      "value": 410.625
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "unserved",
+      "n": 16,
+      "policy": "stay",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "party requests",
+      "value": 190
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "wait_mean_served_s",
+      "n": 16,
+      "policy": "stay",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "daily mean",
+      "unit": "seconds",
+      "value": 490.44387617160794
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        -0.010616447805173762,
+        0.0036718106146540128
+      ],
+      "metric": "served_rate",
+      "n": 16,
+      "policy": "ive1",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "fraction",
+      "value": -0.003605143186005154
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        36.148986262500046,
+        83.25380575624997
+      ],
+      "metric": "total_miles",
+      "n": 16,
+      "policy": "ive1",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "vehicle mi",
+      "value": 59.04431365625001
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        8.402670339656396,
+        103.81907554518756
+      ],
+      "metric": "contribution",
+      "n": 16,
+      "policy": "ive1",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "assumed USD",
+      "value": 55.49585248317709
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        11.25,
+        14.625
+      ],
+      "metric": "parcels_delivered",
+      "n": 16,
+      "policy": "ive1",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "orders",
+      "value": 12.8125
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        -3.1109344797011502,
+        2.779536779103502
+      ],
+      "metric": "resolution_mean_s",
+      "n": 16,
+      "policy": "ive1",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "seconds",
+      "value": -0.06094637938218739
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        12.281698543750046,
+        37.055540462499955
+      ],
+      "metric": "completely_empty_miles",
+      "n": 16,
+      "policy": "ive1",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "vehicle mi",
+      "value": 24.76645175625
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        12.290655329249994,
+        28.306293957125007
+      ],
+      "metric": "traction_kwh",
+      "n": 16,
+      "policy": "ive1",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "kWh",
+      "value": 20.075066643124998
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        -0.6625000000000085,
+        5.978124999999999
+      ],
+      "metric": "wait_p95_served_s",
+      "n": 16,
+      "policy": "ive1",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "seconds",
+      "value": 2.5906249999999957
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        -0.0053552411288516275,
+        0.009022710224429346
+      ],
+      "metric": "served_rate",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "fraction",
+      "value": 0.001735072370508045
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        75.0387317875001,
+        148.19417228750007
+      ],
+      "metric": "total_miles",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "vehicle mi",
+      "value": 113.74323791250006
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        -4.944638392979016,
+        96.99971069002098
+      ],
+      "metric": "contribution",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "assumed USD",
+      "value": 44.50126937068751
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        8.0625,
+        10.625
+      ],
+      "metric": "parcels_delivered",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "orders",
+      "value": 9.1875
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        -18.203970980595187,
+        -9.708020143237505
+      ],
+      "metric": "resolution_mean_s",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "seconds",
+      "value": -13.701427322371032
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        59.326211606250055,
+        100.92568021874999
+      ],
+      "metric": "completely_empty_miles",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "vehicle mi",
+      "value": 81.38780023750004
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        25.51316880774999,
+        50.38601857774999
+      ],
+      "metric": "traction_kwh",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "kWh",
+      "value": 38.67270089025
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        -1.421875000000007,
+        6.065625000000004
+      ],
+      "metric": "wait_p95_served_s",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "seconds",
+      "value": 2.5562499999999986
+    },
+    {
+      "baseline": "ive1",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        -0.0045546065880804135,
+        0.015674165842389086
+      ],
+      "metric": "served_rate",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "fraction",
+      "value": 0.005340215556513199
+    },
+    {
+      "baseline": "ive1",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        17.841519893750075,
+        90.74285721875003
+      ],
+      "metric": "total_miles",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "vehicle mi",
+      "value": 54.69892425625005
+    },
+    {
+      "baseline": "ive1",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        -77.66359487629174,
+        58.58546171076054
+      ],
+      "metric": "contribution",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "assumed USD",
+      "value": -10.994583112489579
+    },
+    {
+      "baseline": "ive1",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        -4.5625,
+        -2.75
+      ],
+      "metric": "parcels_delivered",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "orders",
+      "value": -3.625
+    },
+    {
+      "baseline": "ive1",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        -18.44960480362183,
+        -9.29014394459415
+      ],
+      "metric": "resolution_mean_s",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "seconds",
+      "value": -13.640480942988845
+    },
+    {
+      "baseline": "ive1",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        36.14128267500011,
+        77.31584678125003
+      ],
+      "metric": "completely_empty_miles",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "vehicle mi",
+      "value": 56.62134848125004
+    },
+    {
+      "baseline": "ive1",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        6.0661167638750015,
+        30.852571454375024
+      ],
+      "metric": "traction_kwh",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "kWh",
+      "value": 18.597634247125
+    },
+    {
+      "baseline": "ive1",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        -2.6937500000000156,
+        2.6312499999999943
+      ],
+      "metric": "wait_p95_served_s",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "paired daily mean difference",
+      "unit": "seconds",
+      "value": -0.03437499999999716
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        0.18481232558864005,
+        0.613589594544967
+      ],
+      "metric": "service_violation",
+      "n": 16,
+      "policy": "ive1",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "observed threshold rate",
+      "unit": "fraction of days",
+      "value": 0.375
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        0.10182067491213295,
+        0.494983165355081
+      ],
+      "metric": "service_violation",
+      "n": 16,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "observed threshold rate",
+      "unit": "fraction of days",
+      "value": 0.25
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "break_even_external_fee",
+      "n": null,
+      "policy": "ive1",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "fixed-policy displaced-order threshold",
+      "unit": "assumed USD/order",
+      "value": 8.66861639155691
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "break_even_outside_miles",
+      "n": null,
+      "policy": "ive1",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "fixed-policy displaced-order threshold",
+      "unit": "vehicle mi/order",
+      "value": 4.608336675609757
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "break_even_external_fee",
+      "n": null,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "fixed-policy displaced-order threshold",
+      "unit": "assumed USD/order",
+      "value": 8.156324422238095
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "break_even_outside_miles",
+      "n": null,
+      "policy": "ive2",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "statistic": "fixed-policy displaced-order threshold",
+      "unit": "vehicle mi/order",
+      "value": 12.380216371428578
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "served_rate",
+      "n": 8,
+      "policy": "ive1",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "fraction",
+      "value": 0.7754467725046099
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "total_miles",
+      "n": 8,
+      "policy": "ive1",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "vehicle mi",
+      "value": 1867.2634703375
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "contribution",
+      "n": 8,
+      "policy": "ive1",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "assumed USD",
+      "value": 2660.318319626396
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "parcels_delivered",
+      "n": 8,
+      "policy": "ive1",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "orders",
+      "value": 15.25
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "resolution_mean_s",
+      "n": 8,
+      "policy": "ive1",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "seconds",
+      "value": 570.7194877942611
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "completely_empty_miles",
+      "n": 8,
+      "policy": "ive1",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "vehicle mi",
+      "value": 768.5495977625
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "traction_kwh",
+      "n": 8,
+      "policy": "ive1",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "kWh",
+      "value": 634.86957991475
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "wait_p95_served_s",
+      "n": 8,
+      "policy": "ive1",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "seconds",
+      "value": 879.79375
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "completed_trips",
+      "n": 8,
+      "policy": "ive1",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "party requests",
+      "value": 366.75
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "unserved",
+      "n": 8,
+      "policy": "ive1",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "party requests",
+      "value": 108.125
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "wait_mean_served_s",
+      "n": 8,
+      "policy": "ive1",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "seconds",
+      "value": 475.90004527525906
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "served_rate",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "fraction",
+      "value": 0.793553979108359
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "total_miles",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "vehicle mi",
+      "value": 1947.697416025
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "contribution",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "assumed USD",
+      "value": 2681.1123682150414
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "parcels_delivered",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "orders",
+      "value": 10.375
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "resolution_mean_s",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "seconds",
+      "value": 552.1156546219331
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "completely_empty_miles",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "vehicle mi",
+      "value": 834.0399429
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "traction_kwh",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "kWh",
+      "value": 662.2171214485
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "wait_p95_served_s",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "seconds",
+      "value": 877.39375
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "completed_trips",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "party requests",
+      "value": 374.5
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "unserved",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "party requests",
+      "value": 100.375
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "wait_mean_served_s",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "seconds",
+      "value": 462.2865925992806
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "served_rate",
+      "n": 8,
+      "policy": "stay",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "fraction",
+      "value": 0.7802888247817905
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "total_miles",
+      "n": 8,
+      "policy": "stay",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "vehicle mi",
+      "value": 1798.3867208625
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "contribution",
+      "n": 8,
+      "policy": "stay",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "assumed USD",
+      "value": 2571.7401747989375
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "parcels_delivered",
+      "n": 8,
+      "policy": "stay",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "orders",
+      "value": 0
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "resolution_mean_s",
+      "n": 8,
+      "policy": "stay",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "seconds",
+      "value": 570.6215095956579
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "completely_empty_miles",
+      "n": 8,
+      "policy": "stay",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "vehicle mi",
+      "value": 735.7356826625
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "traction_kwh",
+      "n": 8,
+      "policy": "stay",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "kWh",
+      "value": 611.4514850932501
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "wait_p95_served_s",
+      "n": 8,
+      "policy": "stay",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "seconds",
+      "value": 879.5125
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "completed_trips",
+      "n": 8,
+      "policy": "stay",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "party requests",
+      "value": 368.5
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "unserved",
+      "n": 8,
+      "policy": "stay",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "party requests",
+      "value": 106.375
+    },
+    {
+      "baseline": null,
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "wait_mean_served_s",
+      "n": 8,
+      "policy": "stay",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "daily mean",
+      "unit": "seconds",
+      "value": 478.1228647095886
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        -0.012419613116140177,
+        0.003421525733796865
+      ],
+      "metric": "served_rate",
+      "n": 8,
+      "policy": "ive1",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "fraction",
+      "value": -0.004842052277180597
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        38.94110858749994,
+        102.26974872499991
+      ],
+      "metric": "total_miles",
+      "n": 8,
+      "policy": "ive1",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "vehicle mi",
+      "value": 68.87674947499994
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        45.75288714035429,
+        134.15440688031288
+      ],
+      "metric": "contribution",
+      "n": 8,
+      "policy": "ive1",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "assumed USD",
+      "value": 88.57814482745857
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        12.625,
+        17.875
+      ],
+      "metric": "parcels_delivered",
+      "n": 8,
+      "policy": "ive1",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "orders",
+      "value": 15.25
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        -3.031108539700284,
+        3.635125797077862
+      ],
+      "metric": "resolution_mean_s",
+      "n": 8,
+      "policy": "ive1",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "seconds",
+      "value": 0.09797819860323642
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        18.336130824999955,
+        50.74869864999992
+      ],
+      "metric": "completely_empty_miles",
+      "n": 8,
+      "policy": "ive1",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "vehicle mi",
+      "value": 32.81391509999992
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        13.23997691975002,
+        34.771714566499995
+      ],
+      "metric": "traction_kwh",
+      "n": 8,
+      "policy": "ive1",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "kWh",
+      "value": 23.41809482149999
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        -2.5375000000000227,
+        3.2250000000000227
+      ],
+      "metric": "wait_p95_served_s",
+      "n": 8,
+      "policy": "ive1",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "seconds",
+      "value": 0.28125
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        0.0014850109044940996,
+        0.02483617828354666
+      ],
+      "metric": "served_rate",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "fraction",
+      "value": 0.013265154326568454
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        118.2595509125,
+        178.88943705
+      ],
+      "metric": "total_miles",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "vehicle mi",
+      "value": 149.3106951625
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        56.694788742270646,
+        160.91387417245835
+      ],
+      "metric": "contribution",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "assumed USD",
+      "value": 109.37219341610418
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        8.75,
+        12
+      ],
+      "metric": "parcels_delivered",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "orders",
+      "value": 10.375
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        -31.48647392526894,
+        -5.8398123721857615
+      ],
+      "metric": "resolution_mean_s",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "seconds",
+      "value": -18.50585497372481
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        82.33593903750001,
+        113.72944696250002
+      ],
+      "metric": "completely_empty_miles",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "vehicle mi",
+      "value": 98.30426023750002
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        40.20824731024997,
+        60.82240859699998
+      ],
+      "metric": "traction_kwh",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "kWh",
+      "value": 50.76563635524998
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        -7.524999999999977,
+        2.7187499999999716
+      ],
+      "metric": "wait_p95_served_s",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "seconds",
+      "value": -2.1187500000000057
+    },
+    {
+      "baseline": "ive1",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        0.0033055267910798297,
+        0.03183238682198669
+      ],
+      "metric": "served_rate",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "fraction",
+      "value": 0.01810720660374905
+    },
+    {
+      "baseline": "ive1",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        44.590311875000054,
+        109.88116938750008
+      ],
+      "metric": "total_miles",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "vehicle mi",
+      "value": 80.43394568750006
+    },
+    {
+      "baseline": "ive1",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        -46.31471650306278,
+        77.25834408914568
+      ],
+      "metric": "contribution",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "assumed USD",
+      "value": 20.79404858864561
+    },
+    {
+      "baseline": "ive1",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        -7.125,
+        -2.875
+      ],
+      "metric": "parcels_delivered",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "orders",
+      "value": -4.875
+    },
+    {
+      "baseline": "ive1",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        -31.073658366145743,
+        -7.648029720617892
+      ],
+      "metric": "resolution_mean_s",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "seconds",
+      "value": -18.603833172328045
+    },
+    {
+      "baseline": "ive1",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        45.74788133750012,
+        81.88838545000013
+      ],
+      "metric": "completely_empty_miles",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "vehicle mi",
+      "value": 65.4903451375001
+    },
+    {
+      "baseline": "ive1",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        15.160706037500006,
+        37.359597591749974
+      ],
+      "metric": "traction_kwh",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "kWh",
+      "value": 27.34754153374999
+    },
+    {
+      "baseline": "ive1",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        -7.36875000000002,
+        2.662500000000037
+      ],
+      "metric": "wait_p95_served_s",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "paired daily mean difference",
+      "unit": "seconds",
+      "value": -2.4000000000000057
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        0.13684428582360114,
+        0.6942576053973659
+      ],
+      "metric": "service_violation",
+      "n": 8,
+      "policy": "ive1",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "observed threshold rate",
+      "unit": "fraction of days",
+      "value": 0.375
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": [
+        0.07147921275211133,
+        0.5907245696898228
+      ],
+      "metric": "service_violation",
+      "n": 8,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "observed threshold rate",
+      "unit": "fraction of days",
+      "value": 0.25
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "break_even_external_fee",
+      "n": null,
+      "policy": "ive1",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "fixed-policy displaced-order threshold",
+      "unit": "assumed USD/order",
+      "value": 7.191597060494519
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "break_even_outside_miles",
+      "n": null,
+      "policy": "ive1",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "fixed-policy displaced-order threshold",
+      "unit": "vehicle mi/order",
+      "value": 4.516508162295078
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "break_even_external_fee",
+      "n": null,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "fixed-policy displaced-order threshold",
+      "unit": "assumed USD/order",
+      "value": 2.458101839411645
+    },
+    {
+      "baseline": "stay",
+      "data_class": "synthetic_simulation",
+      "interval": null,
+      "metric": "break_even_outside_miles",
+      "n": null,
+      "policy": "ive2",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "statistic": "fixed-policy displaced-order threshold",
+      "unit": "vehicle mi/order",
+      "value": 14.391392304819277
+    }
+  ],
+  "decision": "No clear overall policy winner on the tested evidence",
+  "evidence": [
+    {
+      "case": "surge",
+      "output_sha256": "0a5b6f83cc8cd3c8038c996cd834480e20d9562ed18c64ea85eba20825c32317",
+      "receipt": "1e039d983e029d4e2fb4614e318487224ae16b2753aa15dbd909112553a00b0c",
+      "scope": "primary",
+      "source": {
+        "implementation": "473e450ea4d217596f643a54f29b8c54844619e01e4710d54722e29d70defa65",
+        "inputs": {
+          "configs/phase3/west-la.json": "3dd428188be8861e3d922e0ffd34959907b8408eb87b5eb148d0280b1c7b4711",
+          "configs/phase4/benchmark.json": "9440c0926ef2ab789f8ba7eb9b622b728e50b9f71351cbf640af8d26286122c7",
+          "configs/phase45/design.json": "7d4d4d26c44e22cf16343abec5bc780e23271d5c9f4c70a4fedf39e93eaf9240",
+          "data/derived/phase3/od-miles.json": "18e59c5d0b79dbc07ef5e4172600e0b2495fd0531a6219da80d3b3a42f466a26"
+        },
+        "runtime": {
+          "python": "3.12.14",
+          "sqlite": "3.53.1"
+        },
+        "tool": "simulate"
+      }
+    },
+    {
+      "case": "base",
+      "output_sha256": "e20a6394cb195dc31e8b6eaeb76f54d8402c964d62fff794ec8baba66676c74d",
+      "receipt": "0aed6290b261c3f8e893885e821bfd1f4bc14eb45bd3421e96279296515caed1",
+      "scope": "exploratory_followup",
+      "source": {
+        "implementation": "473e450ea4d217596f643a54f29b8c54844619e01e4710d54722e29d70defa65",
+        "inputs": {
+          "configs/phase3/west-la.json": "3dd428188be8861e3d922e0ffd34959907b8408eb87b5eb148d0280b1c7b4711",
+          "configs/phase4/benchmark.json": "9440c0926ef2ab789f8ba7eb9b622b728e50b9f71351cbf640af8d26286122c7",
+          "configs/phase45/design.json": "7d4d4d26c44e22cf16343abec5bc780e23271d5c9f4c70a4fedf39e93eaf9240",
+          "data/derived/phase3/od-miles.json": "18e59c5d0b79dbc07ef5e4172600e0b2495fd0531a6219da80d3b3a42f466a26"
+        },
+        "runtime": {
+          "python": "3.12.14",
+          "sqlite": "3.53.1"
+        },
+        "tool": "simulate"
+      }
+    }
+  ],
+  "plan": {
+    "assumptions": [
+      "Synthetic demand and economic inputs; fixed research presets selected by intent.",
+      "Individual requests are not independent replicates.",
+      "Passenger protection and system-wide environmental performance remain unvalidated."
+    ],
+    "cases": [
+      "surge"
+    ],
+    "followup_seeds": [
+      65100,
+      65101,
+      65102,
+      65103,
+      65104,
+      65105,
+      65106,
+      65107
+    ],
+    "history": null,
+    "independent_variables": [
+      "policy",
+      "operating condition"
+    ],
+    "intent": "shock",
+    "max_runs": 72,
+    "max_steps": 2,
+    "metrics": [
+      "served_rate",
+      "total_miles",
+      "contribution",
+      "parcels_delivered",
+      "resolution_mean_s",
+      "completely_empty_miles",
+      "traction_kwh",
+      "wait_p95_served_s"
+    ],
+    "objective": "Stress passenger and parcel operations during a demand surprise",
+    "policies": [
+      "stay",
+      "ive1",
+      "ive2"
+    ],
+    "question": "Compare IVE 1 and IVE 2 under a demand shock",
+    "required_data": [
+      "CAMS-derived OD proxy",
+      "frozen policy and demand settings"
+    ],
+    "seeds": [
+      65000,
+      65001,
+      65002,
+      65003,
+      65004,
+      65005,
+      65006,
+      65007,
+      65008,
+      65009,
+      65010,
+      65011,
+      65012,
+      65013,
+      65014,
+      65015
+    ],
+    "stopping_rule": "Stop after planned cohorts; at most one separately labeled exploratory stress follow-up",
+    "validation": [
+      "identical exogenous request fingerprints",
+      "terminal request, mileage and cash conservation",
+      "paired day-level uncertainty",
+      "explicit scenario and baseline"
+    ]
+  },
+  "provider": "offline_rules_v1",
+  "question": "Compare IVE 1 and IVE 2 under a demand shock",
+  "recommendations": [
+    "Compare absolute mileage, service and contribution jointly.",
+    "Any operating recommendation is conditional on the tested assumptions.",
+    "The directly paired IVE 2.0 versus IVE 1.0 contribution interval includes zero.",
+    "At least one evaluated policy breached the daily passenger threshold. Reliable protection is not established."
+  ],
+  "schema_version": 1,
+  "status": "completed"
+}

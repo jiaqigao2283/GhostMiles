@@ -23,3 +23,7 @@
 | 4.5 | Enumerate six action types with physical and risk checks, plus an explicit stay fallback. | Provides inspectable opportunity-cost comparisons while bounding computation. |
 | 4.5 | Keep service tolerances fixed and publish a service-equivalent external sensitivity separately. | Simulation-derived profits or fewer miles are not statements about a larger carrier network. |
 | 4.5 | Retain the locked full controller even when ablations do better. | Treat negative results as evidence and reserve improvements for a new evaluation design. |
+| 5 | A single bounded orchestrator directs fixed research tools. | A typed intent adapter does not acquire tool permissions or write claims. |
+| 5 | Use exact compatible computation keys and retain immutable-by-key source/output receipts. | Paraphrases can reuse results while dependency changes invalidate the cache. |
+| 5 | Reconstruct all report numerics and recompute statistics from stored cohort rows. | Makes manipulation detectable without asking a language model to judge its own claims. |
+| 5 | Follow up only with a predefined separate case and disjoint seeds. | Preserves evidence boundaries and avoids tuning repeatedly against evaluation results. |

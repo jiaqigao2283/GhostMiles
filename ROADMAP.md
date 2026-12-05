@@ -19,3 +19,7 @@ Resolve real one-way and turning rules, curb feasibility, handoff timing and sou
 ## Recommended Phase 5 research scope
 
 Design a replayable, advisory-only policy integration with IVE. Expose immutable inputs, forecast uncertainty and constraint reasons. Compare advice against fixed policy baselines using offline replay and stable service metrics. Keep safety, feasibility and platform actuation outside the advisory layer.
+
+## Phase 5 research integration
+
+The local agent exposes versioned plans, immutable evidence receipts, ordered execution traces, cancellation and validated reports with an offline interpreter. See [Phase 5 findings](reports/PHASE5_FINDINGS.md). Phase 6 can build an interface on those contracts and must add deployment authentication, orchestration and isolation before remote multi-user use. Phase 6 implementation has not begun.

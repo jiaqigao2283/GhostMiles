@@ -20,3 +20,11 @@ The workflow is interpret → plan → execute/reuse → validate → review →
 ## Trust boundary
 
 Question, model response and retrieved prose are untrusted. Structured tool input must pass a fixed schema. Data tools have no caller-supplied SQL, path or shell interface. Providers produce interpretation only. Reports are rendered from validated structured numerics. Cache fingerprints include code and external inputs. The registry is local research infrastructure, not an adversarially isolated service or signed evidence vault.
+
+## Implemented service contract
+
+Planning translates a question into an immutable experiment plan. ResearchTools exposes fixed historical, simulation and reference operations. Service orchestrates execution under a Budget. Registry persists jobs, ordered events and immutable-by-key receipts. Evidence validation reconstructs each numerical claim, checks plan alignment, reconciles ledgers and recomputes statistics. The Markdown renderer consumes the checked report structure.
+
+A Phase 6 client can submit a question and poll inspect for terminal reports or events for ordered planning, tool, cohort-progress, review and terminal records. It can request cooperative cancellation, fetch receipts for figures, and read the pinned Idle Value Map through the reference tool. Versioned JSON and portable bundles are provided. No network daemon or frontend is included.
+
+A currently running model fit, cohort or SQLite operation cannot be forcibly interrupted by this agent. The deadline is checked after interpretation and between bounded work units. External transports own their hard timeout and credential handling. A hard process kill can leave an old running job; submit a new job and reuse compatible completed receipts. There is no distributed job lease or automatic orphan reclamation. A bundled digest detects inconsistency rather than authenticating an entirely replaced bundle. The local registry writer must remain trusted.

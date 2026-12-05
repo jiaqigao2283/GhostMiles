@@ -1,0 +1,50 @@
+[
+  {
+    "case": "historical",
+    "elapsed_ms": 20.155
+  },
+  {
+    "case": "quarterly",
+    "elapsed_ms": 18.061
+  },
+  {
+    "case": "single",
+    "elapsed_ms": 1541.359
+  },
+  {
+    "case": "fleet",
+    "elapsed_ms": 3593.147
+  },
+  {
+    "case": "economics",
+    "elapsed_ms": 7554.676
+  },
+  {
+    "case": "demand_shock",
+    "elapsed_ms": 6235.088
+  },
+  {
+    "case": "protection",
+    "elapsed_ms": 4622.372
+  },
+  {
+    "case": "versions",
+    "elapsed_ms": 3647.879
+  },
+  {
+    "case": "admission",
+    "elapsed_ms": 8325.656
+  },
+  {
+    "case": "ambiguity",
+    "elapsed_ms": 2.634
+  },
+  {
+    "case": "unsupported",
+    "elapsed_ms": 2.08
+  },
+  {
+    "case": "manipulation",
+    "elapsed_ms": 1.976
+  }
+]

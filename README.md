@@ -40,3 +40,7 @@ IVE integrates sequential parcel custody, probabilistic availability, economic q
 ## Phase 4.5 · IVE 2.0 research hardening
 
 IVE 2.0 adds landmark availability prediction, a bounded six-action controller, explainable decision traces and an external fulfillment sensitivity. The frozen evaluation shows passenger improvements in some conditions alongside higher miles and adverse-condition failures. See the [audit](reports/PHASE45_AUDIT.md), [findings](reports/PHASE45_FINDINGS.md), [reproduction](docs/PHASE45_EXPERIMENTS.md), [validation limits](docs/VALIDATION_AND_LIMITATIONS.md), [learning guide](docs/LEARNING_GUIDE_PHASE45.md) and [session summary](SESSION_SUMMARY_PHASE45.md).
+
+## Phase 5 · Offline research agent
+
+Run `.venv/bin/python -m ghostmiles.agent run 'Compare IVE 1 and IVE 2 under a demand shock'`. The agent plans bounded research, runs existing tools, checks evidence and emits Markdown or JSON. See [findings](reports/PHASE5_FINDINGS.md), [architecture](docs/AGENT_ARCHITECTURE.md), [tool registry](docs/AGENT_TOOL_REGISTRY.md), [reproduction](docs/AGENT_REPRODUCTION.md), [evaluation](docs/AGENT_EVALUATION.md), [learning guide](docs/LEARNING_GUIDE_PHASE5.md), and the [session record](SESSION_SUMMARY_PHASE5.md).

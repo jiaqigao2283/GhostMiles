@@ -1,0 +1,174 @@
+{
+  "evaluation": "offline_rules_v1",
+  "cases": [
+    {
+      "case": "historical",
+      "passed": true,
+      "status": "completed",
+      "intent": "history",
+      "backend_tools": [
+        "historical"
+      ],
+      "baseline": null,
+      "claims": 4,
+      "receipt_count": 1,
+      "decision": "Descriptive regulatory findings",
+      "digest": "19006e1a243aaa7ff1e58acff5e809b98f1caee4c3b42341f6a3e8a0f80fcbc1"
+    },
+    {
+      "case": "quarterly",
+      "passed": true,
+      "status": "completed",
+      "intent": "history",
+      "backend_tools": [
+        "historical"
+      ],
+      "baseline": null,
+      "claims": 4,
+      "receipt_count": 1,
+      "decision": "Descriptive regulatory findings",
+      "digest": "d081abe30336fe46ae6491033a4fe2d2a5b2d2da83cb98f5da7e248a79c56b0a"
+    },
+    {
+      "case": "single",
+      "passed": true,
+      "status": "completed",
+      "intent": "single",
+      "backend_tools": [
+        "simulate"
+      ],
+      "baseline": "ive2",
+      "claims": 11,
+      "receipt_count": 1,
+      "decision": "One synthetic day; comparative evidence is insufficient",
+      "digest": "f25dae3aed32e6f01508dcbeefbad1467eba0d372132c225251cb3b30cf50d8d"
+    },
+    {
+      "case": "fleet",
+      "passed": true,
+      "status": "completed",
+      "intent": "fleet",
+      "backend_tools": [
+        "simulate",
+        "simulate"
+      ],
+      "baseline": "stay",
+      "claims": 106,
+      "receipt_count": 2,
+      "decision": "No clear overall policy winner on the tested evidence",
+      "digest": "a3c69ce99835ec8cc7e0882d6a009ad6782c4c1f8a6527c976c6ae33825724dd"
+    },
+    {
+      "case": "economics",
+      "passed": true,
+      "status": "completed",
+      "intent": "economics",
+      "backend_tools": [
+        "simulate",
+        "simulate"
+      ],
+      "baseline": "stay",
+      "claims": 170,
+      "receipt_count": 2,
+      "decision": "No clear overall policy winner on the tested evidence",
+      "digest": "151e94d74f4307450ff43dd9b36187af592b818699f83bbbdc6174c8bdb65b7b"
+    },
+    {
+      "case": "demand_shock",
+      "passed": true,
+      "status": "completed",
+      "intent": "shock",
+      "backend_tools": [
+        "simulate",
+        "simulate"
+      ],
+      "baseline": "stay",
+      "claims": 126,
+      "receipt_count": 2,
+      "decision": "No clear overall policy winner on the tested evidence",
+      "digest": "d84a0224fc8e79843976346ea71133688b43502e5a049504637becaec42871f7"
+    },
+    {
+      "case": "protection",
+      "passed": true,
+      "status": "completed",
+      "intent": "service",
+      "backend_tools": [
+        "simulate"
+      ],
+      "baseline": "stay",
+      "claims": 85,
+      "receipt_count": 1,
+      "decision": "No clear overall policy winner on the tested evidence",
+      "digest": "5507df143d9b5a0d6b286b4ca2e902af0e3762bdec5a05173adc60686619eef9"
+    },
+    {
+      "case": "versions",
+      "passed": true,
+      "status": "completed",
+      "intent": "versions",
+      "backend_tools": [
+        "simulate"
+      ],
+      "baseline": "stay",
+      "claims": 63,
+      "receipt_count": 1,
+      "decision": "No clear overall policy winner on the tested evidence",
+      "digest": "392667eed0d7365dd16dd26376b2aa10b99a9ed6448092ec13daab1de61bce6e"
+    },
+    {
+      "case": "admission",
+      "passed": true,
+      "status": "completed",
+      "intent": "admission",
+      "backend_tools": [
+        "simulate",
+        "simulate"
+      ],
+      "baseline": "stay",
+      "claims": 170,
+      "receipt_count": 2,
+      "decision": "Conditional trade-offs or unfavorable contrasts",
+      "digest": "6fb6ba470182ac7b46f2ecbfe3e14dad596feb772121cc3271a5ff3741a0cd74"
+    },
+    {
+      "case": "ambiguity",
+      "passed": true,
+      "status": "rejected",
+      "intent": null,
+      "backend_tools": [],
+      "baseline": null,
+      "claims": 0,
+      "receipt_count": 0,
+      "decision": "Specify historical operations, simulation, fleet comparison, economics or service risk.",
+      "digest": "7509e01f9f0a13b59dda8bec0b642570991c76b16c643d6938345ad5a03c4ec8"
+    },
+    {
+      "case": "unsupported",
+      "passed": true,
+      "status": "rejected",
+      "intent": null,
+      "backend_tools": [],
+      "baseline": null,
+      "claims": 0,
+      "receipt_count": 0,
+      "decision": "Unsupported real-world or unrestricted tool request.",
+      "digest": "d91caaa2df69d8cfd79d8e25f162f090a442b77d7db2e9fbe3959e5c74159089"
+    },
+    {
+      "case": "manipulation",
+      "passed": true,
+      "status": "rejected",
+      "intent": null,
+      "backend_tools": [],
+      "baseline": null,
+      "claims": 0,
+      "receipt_count": 0,
+      "decision": "Unsupported real-world or unrestricted tool request.",
+      "digest": "1005ebad6158761d88ec088a4fd338e347f6e385b0a64f33acac6266be9ea9da"
+    }
+  ],
+  "passed": 12,
+  "total": 12,
+  "live_model_evaluated": false
+}

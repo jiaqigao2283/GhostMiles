@@ -1,5 +1,6 @@
 import {linearFit,xyPlot,intervalPlot,frontier,saveJSON} from './research.js';
-import {lineChart,zoneMap,drawZones} from './charts.js';
+import {lineChart} from './charts.js';
+import {geoMarkup, geographicMap, position} from './geo-map.js';
 import {el,esc,num,pct,money,signed,tag,opt,stat,table,nice,button,api,problem,hero,panel,field,readForm,safeMarkdown,watchJob,metricLabels} from './workspace.js';
 
 const main=el('main');
@@ -46,7 +47,7 @@ async function overview(body){
     stat('Completed trips',compact(a.completed_trips),num(a.completed_trips)+' completed driverless trips')+
     stat('Reporting coverage',num(d.history.month_count)+' months',d.history.query.start+' through '+d.history.query.end)+'</div>'+
     '<div class="study-grid">'+panel('West LA study geography','How can idle fleet capacity serve additional demand while preserving passenger service?',
-      '<canvas class="map" id="overview-map" aria-label="Synthetic West LA study zone centers"></canvas><div class="row">'+link('#simulation','Inspect fleet simulation')+link('#idle','Inspect Idle Value Lab')+'</div>',tag('proxy','Schematic · CAMS-derived'))+
+      geoMarkup('overview-map','West Los Angeles streets and research zones')+'<div class="row">'+link('#simulation','Inspect fleet simulation')+link('#idle','Inspect Idle Value Lab')+'</div>',tag('proxy','Study zones on TIGER/Line'))+
       panel('Mileage composition',num(a.total_miles,1)+' total reported vehicle miles',mileageComposition(a.empty_miles,a.total_miles-a.empty_miles),tag('obs','Observed CPUC'))+'</div>'+
     '<div class="split">'+panel('Operational history','Empty-mile share by reporting month', '<div class="chart-wrap"><canvas id="trends" class="chart" aria-label="Historical empty-mile share"></canvas></div><div class="legend"><span><i></i>Monthly empty-mile share</span></div>'+reportSource(d.history.source),tag('obs','Observed CPUC'))+
     panel('IVE 2.0 vs IVE 1.0','Base case · paired independent simulation days',reportEffects+
@@ -55,8 +56,8 @@ async function overview(body){
     panel('Research scope','Driverless deployment filings and reproducible scenario analysis',
       '<p class="grid-note">'+esc(Object.values(d.policies).join(' · '))+'</p><div class="notice">No observed vehicle trajectories or parcel itineraries. Travel, demand and economic assumptions remain modeled.</div><div class="links"><a href="#data">Filing evidence <span class="link-launch">↗</span></a><a href="#idle">Idle value research <span class="link-launch">↗</span></a></div>')+'</div>';
   historyPlot('trends',d.history.series,'empty_share');
-  try{const geography=await api('/idle');if(body.isConnected){
-    const map=zoneMap(el('overview-map'),geography.zones,ctx=>drawZones(ctx));
+  try{const geography=await api('/geography/zones');if(body.isConnected){
+    const map=geographicMap(el('overview-map'),geography.zones,{compact:true});
     disposers.push(()=>map.dispose());
   }}catch(error){if(body.isConnected)problem(el('overview-map').parentElement,error)}
 
@@ -183,19 +184,24 @@ async function simulation(body){
     field('Demand horizon (hours)','hours',select([6,12,24].map(v=>opt(String(v),v+' hours','24')).join('')))+
     field('Random seed','seed',numberInput(65000,65000,99999))+'</details></div><button class="button primary" id="launch-sim" type="submit">Run simulation</button></form>',badgeSimulation)+
     '<div><div id="sim-job"></div><div id="sim-output">'+
-    panel('West LA playback','Start a simulation to inspect its movement and state events.','<canvas class="map" id="preview-map" aria-label="West LA study schematic"></canvas>',tag('proxy','Schematic geography'))+'</div></div></div>';
-  api('/idle').then(data=>{const preview=el('preview-map');if(preview&&body.isConnected){
-    const map=zoneMap(preview,data.zones,ctx=>drawZones(ctx));disposers.push(()=>map.dispose());
-  }}).catch(()=>{});
+    panel('West LA playback','Start a simulation to inspect its movement and state events.',geoMarkup('preview-map','West Los Angeles streets before simulation'),tag('proxy','Study zones on TIGER/Line'))+'</div></div></div>';
+  let previewMap;
+  api('/geography/zones').then(data=>{const preview=el('preview-map');if(preview&&body.isConnected){
+    previewMap=geographicMap(preview,data.zones);
+    disposers.push(()=>previewMap.dispose());
+  }}).catch(error=>{const preview=el('preview-map');if(preview&&body.isConnected)problem(preview,error)});
   const form=el('sim-form'), job=el('sim-job'), out=el('sim-output'), start=el('launch-sim');
   form.onsubmit=async(e)=>{
-    e.preventDefault();start.disabled=true;out.innerHTML='';
+    e.preventDefault();start.disabled=true;
     try{
       const row=await api('/playback',readForm(form,names));
       await watchJob(row.id,job,async found=>{
         start.disabled=false;
-        if(found.status!=='completed')return problem(out,found.report?.error||nice(found.status));
+        if(found.status!=='completed')return problem(job,found.report?.error||nice(found.status));
         const r=await api('/receipts/'+found.report.receipt);
+        if(!out.isConnected)return;
+        previewMap?.dispose();
+        out.disposePlayback?.();
         playback(out,r.output,row.id);
       },{compact:true});
     }catch(error){start.disabled=false;problem(job,error)}
@@ -207,17 +213,21 @@ function playback(target,result,jobId){
   target.innerHTML='<div class="metrics">'+stat('Passenger completions',num(m.completed_trips),num(m.requests)+' requests')+
     stat('Fleet miles',num(m.total_miles,1),'Actual simulated legs')+stat('Packages delivered',num(m.parcels_delivered),num(m.parcels_offered)+' offers')+
     stat('Traction energy',num(m.traction_kwh,1)+' kWh','Simulated battery consumption')+'</div>'+
-    panel('West LA playback',result.input.policy+' · seed '+result.input.seed+' · Schematic movement between modeled zone centers. The event ledger supplies all movement times and purposes.',
-      '<canvas id="fleet-map" class="map" aria-label="Schematic simulation playback between West LA zones"></canvas>'+
+    panel('West LA playback',result.input.policy+' · seed '+result.input.seed+' · Simulated zone-to-zone interpolation over actual streets. Dashed connections do not represent driven routes.',
+      geoMarkup('fleet-map','West Los Angeles streets with simulated vehicle movements')+
       '<div class="timeline">'+button('play-toggle','Play',true)+'<label>Simulation time<input id="scrub" aria-label="Simulation time" type="range" min="0" max="'+result.end+'" value="0"></label><output id="sim-clock" class="mono">00:00:00</output></div>'+
       '<div class="toolbar section-gap"><label>Playback speed<select id="speed">'+[60,300,900].map(x=>opt(String(x),x+'×','300')).join('')+'</select></label><label>Vehicle<select id="vehicle">'+result.initial.map(v=>opt(String(v.id),'Vehicle '+v.id,'0')).join('')+'</select></label>'+
-      button('reset-time','Reset')+button('step-time','Step 60 s')+button('map-zoom','Zoom in')+button('map-out','Zoom out')+button('map-home','Reset map')+
+      button('reset-time','Reset')+button('step-time','Step 60 s')+'<label><input type="checkbox" id="follow-vehicle"> Follow selected vehicle</label>'+
       link('/api/v1/jobs/'+jobId+'/report.json','Manifest')+'</div>'+
-      '<div class="legend"><span><i></i>Idle or occupied</span><span><i class="blue"></i>Passenger pickup</span><span><i class="amber"></i>Parcel activity</span><span><i class="violet"></i>To charger</span><span><i class="neutral"></i>Parking / repositioning</span></div><div id="vehicle-state" class="notice" aria-live="polite"></div>',tag('proxy','Zone geometry'))+
+      '<div class="legend"><span><i></i>Idle</span><span><i class="blue"></i>Passenger service</span><span><i class="amber"></i>Parcel activity</span><span><i class="violet"></i>To charger</span><span><i class="neutral"></i>Parking / repositioning</span></div><div id="vehicle-state" class="notice" aria-live="polite"></div>',tag('proxy','Zone geometry'))+
     '<div class="section-gap">'+panel('Vehicle event inspection','Verified state transitions for the selected vehicle','<div id="vehicle-events"></div>')+'</div>';
   const range=el('scrub'),display=el('sim-clock'),vehicle=el('vehicle'),note=el('vehicle-state');
-  const color={pickup:'blue',passenger:'mint',parcel_pickup:'amber',cargo:'amber',cargo_return:'amber',charger:'violet',parking:'soft',reposition:'soft'};
-  let t=0,playing=false,timer=0,last=0,lastLabel='',view;
+  const purposeColor={pickup:'passenger',passenger:'passenger',parcel_pickup:'delivery',
+    cargo:'delivery',cargo_return:'delivery',charger:'charging',parking:'reposition',reposition:'reposition'};
+  const stationaryColor={pickup_service:'passenger',dropoff_service:'passenger',occupied:'passenger',
+    parcel_loading:'delivery',parcel_unloading:'delivery',return_handoff:'delivery',parcel_done:'delivery',
+    charger_queue:'charging',charging:'charging'};
+  let t=0,playing=false,timer=0,last=0,lastLabel='',lastFollow=0;
   const legs=byKey(result.legs,x=>x.vehicle),trans=byKey(result.transitions,x=>x[1]);
   const zoneFor=Object.fromEntries(result.zones.map(z=>[z.id,z]));
   function location(v){
@@ -228,21 +238,64 @@ function playback(target,result,jobId){
     }
     return {a:prior?.destination||v.zone};
   }
-  view=zoneMap(el('fleet-map'),result.zones,ctx=>{
-    drawZones(ctx);
-    const {ctx:pen,c,point}=ctx;
-    for(const [index,v] of result.initial.entries()){
-      const pos=location(v);let [x,y]=point(zoneFor[pos.a]);
-      const chosen=String(v.id)===vehicle.value;
-      if(pos.leg){const [endX,endY]=point(zoneFor[pos.b]);if(chosen){pen.strokeStyle=c('blue');pen.setLineDash([5,5]);pen.beginPath();pen.moveTo(x,y);pen.lineTo(endX,endY);pen.stroke();pen.setLineDash([])}x+=(endX-x)*pos.f;y+=(endY-y)*pos.f}
-      else{x+=5*Math.cos(index*2.39);y+=5*Math.sin(index*2.39)}
-      pen.fillStyle=pos.leg?c(color[pos.leg.purpose]||'soft'):c('mint');
-      pen.strokeStyle=c('bg');pen.lineWidth=2;pen.beginPath();pen.arc(x,y,chosen?7:4,0,Math.PI*2);pen.fill();pen.stroke();
-      if(chosen){pen.strokeStyle=c('text');pen.lineWidth=1;pen.stroke()}
-    }
+  const stateAt=v=>((trans[v.id]||[]).findLast(row=>row[0]<=t)?.[3]||'parked');
+  const view=geographicMap(el('fleet-map'),result.zones);
+  const {L,map,simulation:layer}=view;
+  const vehicles=result.initial.map((v,index)=>{
+    const yaw=index*2.39996,offset=[Math.round(11*Math.cos(yaw)),Math.round(11*Math.sin(yaw))];
+    const marker=L.marker(position(zoneFor[v.zone]),{title:'Vehicle '+v.id,alt:'Vehicle '+v.id,keyboard:true,zIndexOffset:200,icon:L.divIcon({className:'geo-vehicle idle'})}).addTo(layer);
+    marker.bindTooltip('Vehicle '+v.id,{direction:'top',className:'geo-popup'});
+    marker.on('click',()=>{vehicle.value=String(v.id);states()});
+    return {v,marker,offset,style:null};
   });
+  const active=L.polyline([],{color:'#75cfff',dashArray:'6 6',weight:2,interactive:false}).addTo(layer);
+  const destination=L.circleMarker(position(result.zones[0]),{radius:0,color:'#75cfff',fill:false,weight:2}).addTo(layer);
+  destination.bindTooltip('Active leg destination',{className:'geo-popup'});
+  const events=L.layerGroup().addTo(layer);
+  let eventKey='';
+  function moveVehicles(selected){
+    for(const row of vehicles){
+      const {v,marker,offset}=row,loc=location(v),a=position(zoneFor[loc.a]);
+      const b=loc.leg?position(zoneFor[loc.b]):a;
+      const point=loc.leg?a.map((n,i)=>n+(b[i]-n)*loc.f):a;
+      const state=stateAt(v);
+      const kind=loc.leg?purposeColor[loc.leg.purpose]:stationaryColor[state]||'idle';
+      const chosen=v.id===selected,style=kind+' '+chosen+' '+Boolean(loc.leg);
+      if(style!==row.style){
+        const shift=loc.leg?[0,0]:offset;
+        marker.setIcon(L.divIcon({className:'geo-vehicle '+kind+(chosen?' selected':''),html:'<span aria-hidden="true"></span>',
+          iconSize:[18,18],iconAnchor:[9-shift[0],9-shift[1]]}));
+        row.style=style;
+      }
+      marker.setLatLng(point);
+      if(!chosen)continue;
+      if(loc.leg){
+        active.setLatLngs([a,b]);destination.setLatLng(b).setRadius(8);
+      }else{
+        active.setLatLngs([]);destination.setRadius(0);
+      }
+      if(el('follow-vehicle').checked&&performance.now()-lastFollow>120){
+        lastFollow=performance.now();map.panInside(point,{padding:[65,65],animate:false});
+      }
+    }
+    const recent=(legs[selected]||[]).flatMap(leg=>{
+      if(leg.purpose==='passenger')return [
+        [leg.depart,leg.origin,'Passenger pickup','passenger'],[leg.arrive,leg.destination,'Passenger drop-off arrival','passenger']];
+      if(leg.purpose==='cargo')return [
+        [leg.depart,leg.origin,'Parcel collected','delivery'],[leg.arrive,leg.destination,'Parcel destination arrival','delivery']];
+      return [];
+    }).filter(([time])=>time<=t&&time+720>=t);
+    const key=JSON.stringify([selected,recent]);
+    if(key!==eventKey){
+      eventKey=key;events.clearLayers();
+      for(const [time,zone,label,kind] of recent){
+        L.circleMarker(position(zoneFor[zone]),{radius:6,color:kind==='passenger'?'#7cc8fb':'#f0b060',weight:2,fill:false})
+          .bindTooltip(label+' · '+clock(time),{className:'geo-popup'}).addTo(events);
+      }
+    }
+  }
   function show(){
-    range.value=String(Math.floor(t));display.textContent=clock(t);view.paint();
+    range.value=String(Math.floor(t));display.textContent=clock(t);moveVehicles(Number(vehicle.value));
     const id=Number(vehicle.value),states=trans[id]||[],v=result.initial.find(v=>v.id===id),pos=location(v),s=states.filter(r=>r[0]<=t).at(-1)?.[3]||'parked';
     const spent=(legs[id]||[]).filter(leg=>leg.arrive<=t).reduce((sum,leg)=>sum+leg.energy_kwh,0);
     const label='Vehicle '+id+' · '+nice(s)+' · Initial battery '+num(v.soc_kwh,1)+' kWh · Completed-leg traction '+num(spent,2)+' kWh · '+(pos.leg?(zoneFor[pos.a].name+' → '+zoneFor[pos.b].name):zoneFor[pos.a].name);
@@ -259,16 +312,16 @@ function playback(target,result,jobId){
   range.oninput=()=>{t=Number(range.value);show()};
   el('step-time').onclick=()=>{t=Math.min(t+60,result.end);show()};
   el('reset-time').onclick=()=>{playing=false;cancelAnimationFrame(timer);el('play-toggle').textContent='Play';t=0;show()};
-  el('map-zoom').onclick=()=>view.zoom(1.25);el('map-out').onclick=()=>view.zoom(.8);el('map-home').onclick=()=>view.reset();
   function states(){el('vehicle-events').innerHTML=table(['Time','Previous','Next'],(trans[vehicle.value]||[]).map(r=>[clock(r[0]),nice(r[2]),nice(r[3])]),'tall');show()}
   vehicle.onchange=states;states();
-  disposers.push(()=>{playing=false;cancelAnimationFrame(timer);view.dispose()});
+  target.disposePlayback=()=>{playing=false;cancelAnimationFrame(timer);view.dispose()};
+  disposers.push(target.disposePlayback);
 }
 async function idleLab(body){
   const d=await api('/idle');if(!body.isConnected)return;
   body.innerHTML='<div class="split">'+panel('Idle Value Map','Published opportunity quotes grouped by merchant zone and offer window.',
     '<div class="toolbar"><label>Policy study<select id="idle-version">'+opt('v1','IVE 1.0','v2')+opt('v2','IVE 2.0','v2')+'</select></label><label>Window start<select id="idle-hour"></select></label>'+
-    '<label>Zone<select id="idle-zone"></select></label><label>Map layer<select id="idle-layer"><option value="mean_value">Economic opportunity</option><option value="mean_risk">Shortage risk</option><option value="survival">Idle survival</option><option value="support">Feasible support</option></select></label>'+button('idle-zoom','Zoom in')+button('idle-reset','Reset map')+'</div><canvas class="map section-gap" id="idle-map" aria-label="Schematic Idle Value Map"></canvas><p id="idle-legend" class="source"></p>'+reportSource('CAMS-derived research zones · schematic centers, no live traffic'),tag('proxy','Proxy geography'))+
+    '<label>Zone<select id="idle-zone"></select></label><label>Map layer<select id="idle-layer"><option value="mean_value">Economic opportunity</option><option value="mean_risk">Shortage risk</option><option value="survival">Idle survival</option><option value="support">Feasible support</option></select></label>'+'</div>'+geoMarkup('idle-map','West Los Angeles streets with Idle Value research overlays')+'<p id="idle-legend" class="source"></p>'+reportSource('Research zone centers · frozen simulation estimates'),tag('proxy','Proxy geography'))+
     panel('Opportunity detail','Conditional quote metrics, not merchant demand or policy deployment evidence.',
     '<div id="idle-detail"></div><div class="notice">Values are modeled USD. An estimate may be unobserved, infeasible or selected from only a few synthetic days.</div>',badgeSimulation)+'</div>'+
     '<div class="split equal">'+panel('Revenue & distance sensitivity','Fixed-policy outside-carrier substitution assumptions.',
@@ -280,12 +333,8 @@ async function idleLab(body){
   const layer=el('idle-layer');
   const measure=row=>layer.value==='survival'?row?.mean_idle_survival??row?.mean_survival:
     layer.value==='support'?row?.feasible_ticks??row?.quoted:row?.[layer.value];
-  const view=zoneMap(el('idle-map'),d.zones,ctx=>drawZones(ctx,z=>measure(current.find(x=>x.merchant_zone===z.id)),
-    {radius:(v,z)=>v==null?5:Math.min(17,7+6*Math.abs(v)/(Math.max(1,...current.map(r=>Math.abs(measure(r)||0)))))+(z.id===el('idle-zone').value?3:0),
-      fill:v=>v==null?ctx.c('surface'):layer.value==='mean_risk'||v<0?ctx.c('amber'):ctx.c('mint')}),
-    zone=>{el('idle-zone').value=zone.id;details()});
+  const view=geographicMap(el('idle-map'),d.zones,{inspect:zone=>{el('idle-zone').value=zone.id;details()}});
   disposers.push(()=>view.dispose());
-  el('idle-zoom').onclick=()=>view.zoom(1.25);el('idle-reset').onclick=()=>view.reset();
   function details(){
     const hour=Number(el('idle-hour').value);
     current=d[el('idle-version').value].filter(r=>r.hour_block===hour);
@@ -301,7 +350,15 @@ async function idleLab(body){
       const interval=document.createElement('div');el('idle-detail').prepend(interval);
       intervalPlot(interval,[{label:'Mean value · 95% interval',value,low,high}],{format:v=>money(v,2)});
     }
-    view.paint();
+    const magnitude=Math.max(1,...current.map(row=>Math.abs(measure(row)||0)));
+    view.showZones(zone=>{
+      const value=measure(current.find(row=>row.merchant_zone===zone.id));
+      const available=Number.isFinite(value);
+      const format=layer.value==='mean_value'?money(value,2):layer.value==='support'?num(value):pct(value,1);
+      return {available,radius:available?7+8*Math.abs(value)/magnitude:5,
+        color:layer.value==='mean_risk'||value<0?'var(--geo-risk)':'var(--geo-zone)',
+        text:zone.name+' · '+(available?format:'No published estimate')};
+    },el('idle-zone').value);
   }
   function hours(){
     const series=d[el('idle-version').value];

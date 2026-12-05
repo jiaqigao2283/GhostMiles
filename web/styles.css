@@ -1003,3 +1003,68 @@ legend {
 .risk-row .row { justify-content: space-between; gap: 4px; font-size: .73rem; }
 .risk-row svg { display: block; width: 100%; height: 22px; }
 button[aria-pressed="true"] { border-color: var(--mint); color: var(--mint); }
+
+/* Shared, local TIGER/Line street cartography. */
+.geo-map {
+  --geo-local: #44525c;
+  --geo-arterial: #80939b;
+  --geo-highway: #c6ac79;
+  --geo-case: #1a232b;
+  --geo-zone: #61e0b5;
+  --geo-zone-border: #0b2024;
+  --geo-risk: #eab775;
+  --geo-missing: #a1b0bc;
+  --geo-bg: #1c2832;
+  background: var(--geo-bg);
+  isolation: isolate;
+  height: 400px;
+}
+:root[data-theme="light"] .geo-map {
+  --geo-local: #b6c1bd;
+  --geo-arterial: #758c87;
+  --geo-highway: #ba864c;
+  --geo-case: #f7f4ed;
+  --geo-zone: #168569;
+  --geo-zone-border: #f5fff9;
+  --geo-risk: #b1771c;
+  --geo-missing: #596877;
+  --geo-bg: #e9eeeb;
+}
+#overview-map { height: 320px; }
+#fleet-map, #preview-map { height: 420px; }
+.geo-footer { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0 12px; }
+.geo-footer output { margin: 0; }
+.geo-map .leaflet-control-zoom a { color: var(--text); background: var(--raised); border-color: var(--border); }
+.geo-map .leaflet-control-zoom a:hover { color: var(--mint); background: var(--surface); }
+.geo-map .leaflet-control-attribution { background: var(--surface); color: var(--muted); font-size: 10px; }
+.geo-map .leaflet-control-attribution a { color: var(--text); }
+.geo-map .geo-place-label, .geo-map .geo-road-label {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  text-shadow: 0 1px 2px var(--geo-bg), 0 -1px 2px var(--geo-bg), 1px 0 2px var(--geo-bg), -1px 0 2px var(--geo-bg);
+}
+.geo-map .geo-place-label { color: var(--text); font-weight: 750; font-size: 12px; }
+.geo-map .geo-road-label { color: var(--muted); font-size: 9px; font-weight: 625; }
+.geo-map .geo-place-label::before, .geo-map .geo-road-label::before { display: none; }
+.geo-map .geo-popup { background: var(--surface); color: var(--text); border-color: var(--border); }
+.geo-map .leaflet-interactive:focus { outline: 2px solid var(--mint); outline-offset: 2px; }
+.geo-vehicle { --vehicle: #64dfb0; }
+.geo-vehicle.passenger { --vehicle: #79c8fb; }
+.geo-vehicle.delivery { --vehicle: #f1b266; }
+.geo-vehicle.reposition { --vehicle: #a1b0bc; }
+.geo-vehicle.charging { --vehicle: #bd9ce5; }
+.geo-vehicle span {
+  display: block;
+  margin: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 48%;
+  background: var(--vehicle);
+  border: 2px solid #162029;
+  box-shadow: 0 1px 3px #0008;
+}
+.geo-vehicle.selected span { outline: 2px solid var(--text); }
+@media (max-width: 560px) {
+  .geo-map, #overview-map, #fleet-map, #preview-map { height: 345px; }
+}

@@ -1,4 +1,5 @@
 """Exercise the actual loopback HTTP server with an isolated registry."""
+import gzip
 import http.client
 import json
 from pathlib import Path
@@ -87,6 +88,24 @@ class WebTest(unittest.TestCase):
         self.assertFalse(second["has_next"])
         self.assertFalse({j["id"] for j in first["jobs"]} & {j["id"] for j in second["jobs"]})
         self.assertEqual(self.request("/api/v1/jobs/history?offset=-1")[0], 422)
+
+    def test_local_geographic_streets(self):
+        connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        try:
+            connection.request("GET", "/api/v1/geography/west-la")
+            response = connection.getresponse()
+            self.assertEqual(response.status, 200)
+            self.assertEqual(response.getheader("Content-Encoding"), "gzip")
+            self.assertEqual(response.getheader("X-Content-Type-Options"), "nosniff")
+            roads = json.loads(gzip.decompress(response.read()))
+        finally:
+            connection.close()
+        self.assertGreater(len(roads), 5000)
+        freeway = [row for row in roads if row[0] == 3 and row[1] == "I- 405"]
+        self.assertTrue(freeway)
+        self.assertTrue(any(34.043 < lat < 34.046 and -118.446 < lon < -118.442
+                            for _, _, path in freeway for lat, lon in path))
+        self.assertEqual(self.request("/api/v1/geography/unauthorized")[0], 404)
 
     def test_boundary(self):
         self.assertEqual(self.request("/api/v1/health", headers={"Host": "elsewhere.example"})[0], 403)

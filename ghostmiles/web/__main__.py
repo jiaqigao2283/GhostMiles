@@ -19,7 +19,11 @@ from .service import Platform, QueueFull
 CACHE_CONTROL="no-store"
 STATIC={"/":("index.html","text/html"),"/styles.css":("styles.css","text/css"),
         "/app.js":("app.js","text/javascript"),"/charts.js":("charts.js","text/javascript"),
-        "/workspace.js":("workspace.js","text/javascript"), "/research.js":("research.js","text/javascript")}
+        "/workspace.js":("workspace.js","text/javascript"), "/research.js":("research.js","text/javascript"),
+        "/geo-map.js":("geo-map.js","text/javascript"),
+        "/vendor/leaflet.js":("vendor/leaflet.js","text/javascript"),
+        "/vendor/leaflet.css":("vendor/leaflet.css","text/css"),
+        "/geography/west-la-fallback.js":("geography/west-la-fallback.js","text/javascript")}
 
 
 class HTTPProblem(Exception):
@@ -90,6 +94,11 @@ class Handler(BaseHTTPRequestHandler):
         if method=="GET" and path in STATIC:
             file,mime=STATIC[path]
             return self.send_bytes(200,(ROOT/"web"/file).read_bytes(),mime)
+        if method == "GET" and path == "/api/v1/geography/zones":
+            return self.send_json(200, {"zones": data.zones()})
+        if method == "GET" and path == "/api/v1/geography/west-la":
+            streets = ROOT / "web/geography/west-la-streets.json.gz"
+            return self.send_bytes(200, streets.read_bytes(), "application/json", encoding="gzip")
         if method=="GET" and path=="/api/v1/health":
             return self.send_json(200,{"status":"ready","provider":"offline_rules_v1","local_only":True})
         if method=="GET" and path=="/api/v1/readiness":
@@ -215,10 +224,12 @@ class Handler(BaseHTTPRequestHandler):
     def send_json(self,status,data):
         self.send_bytes(status,json.dumps(data,ensure_ascii=False,allow_nan=False).encode(),"application/json")
 
-    def send_bytes(self,status,payload,mime,download=None):
+    def send_bytes(self,status,payload,mime,download=None,*,encoding=None):
         self.send_response(status)
         self.send_header("Content-Type",mime+"; charset=utf-8")
         self.send_header("Content-Length",str(len(payload)))
+        if encoding:
+            self.send_header("Content-Encoding",encoding)
         self.send_header("Cache-Control",CACHE_CONTROL)
         self.send_header("X-Content-Type-Options","nosniff")
         self.send_header("X-Frame-Options","DENY")

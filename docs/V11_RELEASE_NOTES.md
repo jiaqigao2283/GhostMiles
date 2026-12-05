@@ -29,3 +29,7 @@ node tests/web_browser.cjs
 ```
 
 With the server running, the browser test requires Playwright and a compatible browser. Set `GHOSTMILES_BROWSER=firefox` for Firefox. Set `GHOSTMILES_SCREENSHOTS` to a local output directory to preserve separate captures.
+
+## Geographic update after the owner-review checkpoint
+
+The Command Center, Fleet Simulation and Idle Value Lab now use a common local West LA street basemap. The upgrade is documented separately with the data, renderer, fallback, reproduction procedure and browser checks. See [West Los Angeles basemap](WEST_LA_BASEMAP.md).

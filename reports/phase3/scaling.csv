@@ -1,0 +1,6 @@
+idle_vehicles,candidate_moves,move_budget,status,chosen,mean_ms,max_ms
+12,60,3,optimal,3,0.180667,0.2025
+48,240,9,optimal,9,1.355714,1.416833
+150,750,30,optimal,30,11.265035714285714,12.784375
+500,2500,40,optimal,40,41.556494,43.014167
+800,4000,40,graph_limit,0,0.0008275714285714286,0.002959

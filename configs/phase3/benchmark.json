@@ -1,0 +1,30 @@
+{
+  "test_seeds": {"first": 46000, "replications": 24},
+  "development_seeds": {"first": 44000, "replications": 8},
+  "warmup_seconds": 7200,
+  "interval_seconds": 1800,
+  "max_reposition_miles": 3.0,
+  "move_budget": 3,
+  "forecast_horizon_seconds": 1800,
+  "balance_penalty": 0.55,
+  "flow_penalties": [0.25, 0.55, 1.0, 2.0],
+  "service_guard_pp": 1.0,
+  "resolution_guard_seconds": 30,
+  "scenarios": [
+    {"id":"medium"},
+    {"id":"low","scale":0.6},
+    {"id":"high","scale":1.45},
+    {"id":"large_fleet","vehicles":24},
+    {"id":"event","event":true},
+    {"id":"weekend","weekend":true},
+    {"id":"one_charger","chargers":1},
+    {"id":"battery","capacity_kwh":46,"target_kwh":38},
+    {"id":"congestion","speed_multiplier":0.73},
+    {"id":"fast_control","interval_seconds":900},
+    {"id":"forecast_error","forecast":"naive"},
+    {"id":"expensive_miles","nonenergy_mile":0.85},
+    {"id":"volatile","dispersion":4,"scale":1.15},
+    {"id":"concentrated","campus_origin_weight":2.5},
+    {"id":"no_warmup","warmup_seconds":0}
+  ]
+}

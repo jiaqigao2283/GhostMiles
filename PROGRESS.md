@@ -13,3 +13,6 @@
 - **Phase 3.3** implemented gamma-Poisson demand scenarios and a fit/tune/test forecasting split. The held-out test favors a seasonal model and a modest causal adjustment. See [demand and forecast methods](docs/PHASE3_DEMAND.md).
 
 - **Phases 3.4–3.5** implemented independent idle controls, nearest-pickup dispatch retained for all policies, and exact small min-cost flow with a bounded fallback. Verified policy admission and checked solver optimality against exhaustive tiny cases. The legacy 60-run suite reproduced byte-for-byte. See [formulation and architecture](docs/PHASE3_OPTIMIZATION.md).
+
+- **Phase 3.6** evaluated 2,160 locked synthetic runs, with independently paired-day confidence intervals and a bounded scaling probe. Rebuilt the route matrix and repeated the complete scientific benchmark with byte-identical results.
+- **Phase 3.7** delivered the integrated research paper, scientific audit, methodology documents, results, and publication-ready figures. The full automated validation suite passed. [Phase 3 session summary](SESSION_SUMMARY_PHASE3.md)

@@ -28,3 +28,7 @@ Step 3 restores missing pinned public files and reruns the Phase 0 audit. Downlo
 The default database is `data/derived/ghostmiles.sqlite`. Run `sqlite3 data/derived/ghostmiles.sqlite < sql/research.sql` for examples. Raw and generated database files are held locally outside Git. Provenance and reproducible report artifacts are tracked. Simulation requests and traces are synthetic and tagged `simulated`. Real derived tables and the reference JSON use `observed_regulatory_filing`.
 
 [Roadmap](ROADMAP.md) · [Progress](PROGRESS.md) · [Decisions](DECISIONS.md) · [Session report](SESSION_SUMMARY.md)
+
+## Phase 3 · Fleet optimization
+
+The [Phase 3 research report](reports/PHASE3_FINDINGS.md) compares parking, cruising, demand-seeking, greedy balancing and exact min-cost flow against common synthetic demand. See the [scientific audit](reports/PHASE3_AUDIT.md), [road-network documentation](docs/PHASE3_GEOGRAPHY.md), [forecast methodology](docs/PHASE3_DEMAND.md), [flow formulation](docs/PHASE3_OPTIMIZATION.md), and [reproduction instructions](docs/PHASE3_EXPERIMENTS.md). The local road snapshot and cache live under `data/derived/phase3/`. Scientific results are tracked, while elapsed timings are host dependent. [Phase 3 session report](SESSION_SUMMARY_PHASE3.md)

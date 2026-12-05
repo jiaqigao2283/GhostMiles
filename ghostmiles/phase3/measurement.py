@@ -42,6 +42,12 @@ def measure(result: Result, start: int = 0) -> dict[str, int | float | None]:
     expenditure = vehicle_hours * costs.vehicle_hour + total * costs.nonenergy_mile + energy * costs.electricity_kwh
     return {
         "requests": len(jobs), "completed_trips": len(completed), "unserved": len(expired),
+        "people_requested": sum(job.request.party for job in jobs),
+        "people_unserved": sum(job.request.party for job in expired),
+        "morning_requested": sum(21600 <= j.request.arrival < 36000 for j in jobs),
+        "morning_completed": sum(21600 <= j.request.arrival < 36000 for j in completed),
+        "afternoon_requested": sum(54000 <= j.request.arrival < 68400 for j in jobs),
+        "afternoon_completed": sum(54000 <= j.request.arrival < 68400 for j in completed),
         "served_rate": len(completed)/len(jobs) if jobs else None,
         "expiration_rate": len(expired)/len(jobs) if jobs else None,
         "wait_mean_served_s": mean(served) if served else None,

@@ -9,3 +9,8 @@
 | 2 | Adopt an eight-zone proxy, exogenous synthetic demand, and oldest-feasible nearest-pickup dispatch. | Provides deterministic decisions and test cases under transparent assumptions. |
 | 2 | Reserve a parking slot before moving, check traction energy to the depot, and drain the event queue after demand closes. | Exposes capacity interactions and makes mileage, energy and request outcomes fully accountable. |
 | 2 | Calibrate occupied length only in one sensitivity variant and isolate historical reference output. | The published passenger aggregates do not identify local OD, road distance, pickup policy, or actual delivery performance. |
+| 3 | Use local CAMS street centerlines after public OSM acquisition failed for the requested extract. | Provides a reproducible local distance proxy. Unknown direction and unclear downstream reuse terms limit interpretation and distribution. |
+| 3 | Retain shared earliest-pickup dispatch and expose only causal snapshots to idle policies. | Isolates relocation decisions under matched workloads. |
+| 3 | Use exact optional integral flow per epoch with explicit conservative feasibility and bounded greedy fallback. | Enables optimization without assuming a global stochastic solution or adding solver dependencies. |
+| 3 | Report completion, empty and total miles, and expiry-inclusive resolution jointly. | Lower mileage or a served-only wait improvement can reflect lower service. Replicate and resample at the whole-day level. |
+| 3 | Hold out separate forecast and controller evaluation seeds and preserve the negative result. | The selected flow controller offered no clear medium-demand empty-mile reduction. |

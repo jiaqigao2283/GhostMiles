@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "data_class": "simulated",
+  "spec_sha256": "5b677cf305630acddea45cb018cb2d3f464c85e7314660a5be7e4ec7e0a94670",
+  "road_sha256": "5ab9ddf21f1d653f0a29aa13c845eae862079d6ec69c4d2520b1dfc14299f3a9",
+  "matrix_sha256": "659d2d517badfa3a0c1e4d538ad67afb1abb6b7bb5891636c8f9264fc2d1c061",
+  "runs": 1200,
+  "survival": {
+    "train_spells": 6807,
+    "local_curves": 31,
+    "matched": {
+      "horizon_s": 1200,
+      "days": 8,
+      "spell_count": 2283,
+      "unresolved_censored_excluded": 22,
+      "mean_daily_brier": 0.17183152539161373,
+      "reliability": [
+        {
+          "bin": 0,
+          "n": 801,
+          "predicted": 0.12777958365221606,
+          "observed": 0.09737827715355805
+        },
+        {
+          "bin": 1,
+          "n": 1040,
+          "predicted": 0.2959259873128091,
+          "observed": 0.2865384615384615
+        },
+        {
+          "bin": 2,
+          "n": 410,
+          "predicted": 0.45226069039137057,
+          "observed": 0.5097560975609756
+        },
+        {
+          "bin": 3,
+          "n": 32,
+          "predicted": 0.6087049084680793,
+          "observed": 0.8125
+        }
+      ]
+    },
+    "surge": {
+      "horizon_s": 1200,
+      "days": 8,
+      "spell_count": 2187,
+      "unresolved_censored_excluded": 25,
+      "mean_daily_brier": 0.15457633563092782,
+      "reliability": [
+        {
+          "bin": 0,
+          "n": 625,
+          "predicted": 0.11594788018851082,
+          "observed": 0.048
+        },
+        {
+          "bin": 1,
+          "n": 1074,
+          "predicted": 0.30597920108126714,
+          "observed": 0.21787709497206703
+        },
+        {
+          "bin": 2,
+          "n": 445,
+          "predicted": 0.4512323500260615,
+          "observed": 0.43595505617977526
+        },
+        {
+          "bin": 3,
+          "n": 43,
+          "predicted": 0.6087049084680793,
+          "observed": 0.5348837209302325
+        }
+      ]
+    }
+  }
+}

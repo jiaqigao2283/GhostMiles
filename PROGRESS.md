@@ -16,3 +16,5 @@
 
 - **Phase 3.6** evaluated 2,160 locked synthetic runs, with independently paired-day confidence intervals and a bounded scaling probe. Rebuilt the route matrix and repeated the complete scientific benchmark with byte-identical results.
 - **Phase 3.7** delivered the integrated research paper, scientific audit, methodology documents, results, and publication-ready figures. The full automated validation suite passed. [Phase 3 session summary](SESSION_SUMMARY_PHASE3.md)
+
+- **Phase 4 IVE research checkpoint:** Built sequential parcel custody, empirical idle-window estimation, risk and valuation screens, matched system accounts and a versioned Idle Value Map. Reviewed 1,200 simulations. Measured route/traffic validation, best-action opportunity estimation and external carrier counterfactuals remain open. See [Phase 4 summary](SESSION_SUMMARY_PHASE4.md).

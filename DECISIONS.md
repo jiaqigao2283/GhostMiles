@@ -14,3 +14,7 @@
 | 3 | Use exact optional integral flow per epoch with explicit conservative feasibility and bounded greedy fallback. | Enables optimization without assuming a global stochastic solution or adding solver dependencies. |
 | 3 | Report completion, empty and total miles, and expiry-inclusive resolution jointly. | Lower mileage or a served-only wait improvement can reflect lower service. Replicate and resample at the whole-day level. |
 | 3 | Hold out separate forecast and controller evaluation seeds and preserve the negative result. | The selected flow controller offered no clear medium-demand empty-mile reduction. |
+| 4 | Use sequential single parcel custody and return undelivered cargo before restoring passenger eligibility. | Separates cargo exposure from passenger pickup and completely empty mileage. |
+| 4 | Compare matched fleet-day accounts and retain a fixed whole-day service threshold. | Prevents forecast opportunity charges from being debited again and exposes failures hidden by conditional waits. |
+| 4 | Use conditional Kaplan–Meier survival and a separate regional reserve proxy. | An idle vehicle and fleet-wide spare capacity have different meanings. |
+| 4 | Keep modeled gross contribution, net mileage and threshold violations separate. | The baseline shows positive contribution, additional travel and occasional passenger degradation. |

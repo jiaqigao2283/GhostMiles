@@ -2,10 +2,13 @@
 from collections import Counter
 from math import isfinite, sqrt
 
-from ghostmiles.phase3.policy import Stay
+from ghostmiles.phase3.demand import Forecast
+from ghostmiles.phase3.policy import Policy, Stay
 from ghostmiles.phase3.reposition import FleetSimulation
+from ghostmiles.simulation.config import Scenario
 from ghostmiles.simulation.engine import EPSILON, Event, Result
 from ghostmiles.simulation.model import Purpose, Request, State, Vehicle
+from ghostmiles.simulation.policy import Candidate
 
 from .model import Economic, Offer, Parcel, ParcelOutcome as O, ServiceDraw
 from .survival import Availability
@@ -15,9 +18,10 @@ from .valuation import Quote, book_quote, poisson_tail
 class DualFleet(FleetSimulation):
     """One explicit event calendar, one request at a time per vehicle."""
 
-    def __init__(self, scenario, strategy, *, weekend, forecast, availability: Availability,
-                 economics: Economic = Economic(), reposition=None, curb_slots: int = 1,
-                 cargo_capacity: int = 65):
+    def __init__(self, scenario: Scenario, strategy: str, *, weekend: bool,
+                 forecast: Forecast, availability: Availability,
+                 economics: Economic = Economic(), reposition: Policy | None = None, curb_slots: int = 1,
+                 cargo_capacity: int = 65) -> None:
         super().__init__(scenario, reposition or Stay(), weekend=weekend)
         self.strategy, self.forecast, self.availability = strategy, forecast, availability
         self.econ, self.curb_slots, self.cargo_capacity = economics, curb_slots, cargo_capacity
@@ -30,7 +34,7 @@ class DualFleet(FleetSimulation):
         self.handling_seconds = 0
         self.dedicated = {len(self.vehicles)-1,len(self.vehicles)-2} if strategy == "dedicated" else set()
 
-    def candidates(self, request: Request):
+    def candidates(self, request: Request) -> tuple[Candidate, ...]:
         return tuple(c for c in super().candidates(request) if c.vehicle_id not in self.dedicated)
 
     def run_dual(self, requests: list[Request], parcels: list[tuple[Offer, ServiceDraw]]) -> Result:
@@ -183,6 +187,8 @@ class DualFleet(FleetSimulation):
             else:
                 self.finish_parcel(vehicle,O.COMPLETED)
         elif vehicle.state is State.RETURNING:
+            if parcel.failure is None:
+                raise RuntimeError("Returning cargo requires a failed handoff")
             self.finish_parcel(vehicle,parcel.failure)
         else:
             raise RuntimeError("Parcel handoff in invalid state")

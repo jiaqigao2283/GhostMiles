@@ -1,5 +1,6 @@
 """Analytical checks for parcel custody, causal quotes and financial conservation."""
 import unittest
+from dataclasses import replace
 
 from ghostmiles.ive.engine import DualFleet
 from ghostmiles.ive.experiment import paired_account
@@ -118,7 +119,7 @@ class IveTests(unittest.TestCase):
         raw=fixture()
         raw["fleet"]["vehicles"]=2
         engine=dual(payload=raw)
-        engine.run_dual([],[(offer(),draw()),(offer(2),draw())])
+        engine.run_dual([],[(offer(),draw()),(replace(offer(2),pickup_by=1100,deliver_by=1600),draw())])
         first,second=engine.parcels[1],engine.parcels[2]
         self.assertGreaterEqual(second.started,first.finished)
         self.assertFalse(any(engine.curb.values()))
@@ -129,3 +130,17 @@ class IveTests(unittest.TestCase):
         self.assertEqual(engine.parcels[1].outcome,ParcelOutcome.LATE_RETURN)
         self.assertEqual(result.ledger.legs[-1].purpose,Purpose.CARGO_RETURN)
         self.assertGreater(result.end,1000)
+
+    def test_guard_rejects_candidate_after_passenger_reserve_is_reached(self):
+        guarded=dual("ive")
+        permissive=dual("greedy")
+        guarded.run_dual([],[(offer(),draw())])
+        permissive.run_dual([],[(offer(),draw())])
+        self.assertEqual(guarded.parcels[1].outcome,ParcelOutcome.EXPIRED)
+        self.assertEqual(permissive.parcels[1].outcome,ParcelOutcome.COMPLETED)
+
+    def test_parcel_inputs_fail_closed_on_invalid_time_windows(self):
+        engine=dual()
+        impossible=replace(offer(),deliver_by=600)
+        with self.assertRaisesRegex(ValueError,"Invalid parcel"):
+            engine.run_dual([],[(impossible,draw())])

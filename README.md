@@ -32,3 +32,7 @@ The default database is `data/derived/ghostmiles.sqlite`. Run `sqlite3 data/deri
 ## Phase 3 · Fleet optimization
 
 The [Phase 3 research report](reports/PHASE3_FINDINGS.md) compares parking, cruising, demand-seeking, greedy balancing and exact min-cost flow against common synthetic demand. See the [scientific audit](reports/PHASE3_AUDIT.md), [road-network documentation](docs/PHASE3_GEOGRAPHY.md), [forecast methodology](docs/PHASE3_DEMAND.md), [flow formulation](docs/PHASE3_OPTIMIZATION.md), and [reproduction instructions](docs/PHASE3_EXPERIMENTS.md). The local road snapshot and cache live under `data/derived/phase3/`. Scientific results are tracked, while elapsed timings are host dependent. [Phase 3 session report](SESSION_SUMMARY_PHASE3.md)
+
+## Phase 4 · Idle Value Engine
+
+IVE integrates sequential parcel custody, probabilistic availability, economic quotes and passenger-first admission into the existing event engine. The paired benchmark measures actual modeled fleet miles and contribution under common synthetic demand, including where delivery adds both. See the [research report](reports/PHASE4_FINDINGS.md), [architecture](docs/IVE_ARCHITECTURE.md), [formulation](docs/IVE_FORMULATION.md), [Idle Value Map](reports/phase4/idle_value_map.csv), [reproduction instructions](docs/PHASE4_REPRODUCTION.md) and [session summary](SESSION_SUMMARY_PHASE4.md).

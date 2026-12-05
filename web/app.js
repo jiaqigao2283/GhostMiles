@@ -455,21 +455,46 @@ async function experiments(body){
 }
 async function libraryPage(body,initial){
   const docs=await api('/library');if(!body.isConnected)return;
-  body.innerHTML='<div class="split">'+panel('Selected document','Approved project documentation','<article id="library-content" class="report-text"></article>')+
-    panel('Find a document','Filter the approved research corpus','<label>Search by title<input id="library-search" type="search" placeholder="Try IVE, audit, or learning"></label><div id="library-list" class="library-list section-gap"></div>')+'</div>';
+  const category=d=>d.id.startsWith('phase')?'Research findings':d.id.startsWith('ive')?'Idle Value Engine':
+    d.id.startsWith('learn')?'Learning guides':d.id.startsWith('audit')||['validation','evaluate','reproduce','webreproduce'].includes(d.id)?'Validation & reproduction':
+    ['data','provenance'].includes(d.id)?'Data & provenance':d.id==='agent'?'Agent & web':'Simulation & optimization';
+  body.innerHTML='<div class="doc-layout">'+panel('Find a document','Approved research corpus',
+    '<label>Search by title<input id="library-search" type="search" placeholder="Try IVE, audit, or learning"></label>'+
+    '<label>Category<select id="library-category"><option value="">All categories</option>'+[...new Set(docs.map(category))].map(v=>opt(v,v,'')).join('')+'</select></label>'+
+    '<div id="library-list" class="library-list scroll-pane section-gap"></div>')+
+    panel('Selected document','Original approved Markdown','<div class="row"><a class="button" id="doc-download">Download Markdown</a><span id="doc-source" class="source"></span></div>'+
+      '<article id="library-content" class="report-text"></article>')+
+    '<div class="doc-outline">'+panel('On this page','','<div id="doc-outline"></div>')+'</div></div>';
   let chosen=docs.some(d=>d.id===initial)?initial:'phase45';
   async function open(id){
     chosen=id;paint();
     const d=await api('/library/'+id);if(!body.isConnected||chosen!==id)return;
-    safeMarkdown(el('library-content'),d.markdown);
+    const docPath=new URL(d.path,'https://docs.invalid/');
+    const headings=safeMarkdown(el('library-content'),d.markdown,href=>{
+      const resolved=new URL(href,docPath);
+      const linked=docs.find(item=>'/'+item.path===resolved.pathname);
+      return resolved.origin===docPath.origin&&linked?'#library/'+linked.id:undefined;
+    });
+    history.replaceState(null,'','#library/'+id);
+    const download=el('doc-download');
+    if(download.href.startsWith('blob:'))URL.revokeObjectURL(download.href);
+    const url=URL.createObjectURL(new Blob([d.markdown],{type:'text/markdown'}));
+    download.href=url;download.download=d.path.split('/').at(-1);
+    disposers.push(()=>URL.revokeObjectURL(url));
+    el('doc-source').textContent=d.path;
+    el('doc-outline').replaceChildren(...headings.map(heading=>{
+      const jump=document.createElement('button');jump.className='button';jump.textContent=heading.textContent;
+      jump.onclick=()=>{heading.tabIndex=-1;heading.focus();heading.scrollIntoView({block:'start'})};
+      return jump;
+    }));
   }
   function paint(){
     const q=el('library-search').value.toLowerCase();
     const target=el('library-list');
-    target.innerHTML=docs.filter(d=>d.title.toLowerCase().includes(q)).map(d=>'<button type="button" class="button '+(d.id===chosen?'active':'')+'" data-doc="'+esc(d.id)+'">'+esc(d.title)+'</button>').join('')||noData('No document matches this filter.');
+    target.innerHTML=docs.filter(d=>d.title.toLowerCase().includes(q)&&(!el('library-category').value||category(d)===el('library-category').value)).map(d=>'<button type="button" class="button '+(d.id===chosen?'active':'')+'" data-doc="'+esc(d.id)+'">'+esc(d.title)+'</button>').join('')||noData('No document matches this filter.');
     target.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>open(b.dataset.doc).catch(e=>problem(el('library-content'),e)));
   }
-  el('library-search').oninput=paint;
+  el('library-search').oninput=paint;el('library-category').onchange=paint;
   await open(chosen);
 }
 const pages={

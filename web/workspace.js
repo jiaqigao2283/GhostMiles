@@ -31,24 +31,69 @@ export function readForm(form,numeric=[]){
   numeric.forEach(k=>{if(k in data)data[k]=Number(data[k])});
   return data;
 }
-export function safeMarkdown(target,raw){
-  target.replaceChildren();let list=null,block=null;
-  for(const line of raw.split('\n')){
-    if(line.startsWith('```')){
-      if(block){target.append(block);block=null}else block=document.createElement('pre');
-      continue;
+function inlineMarkdown(target,text,resolveLink){
+  const pattern=/`([^`]+)`|\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]]+)\]\(([^)]+)\)|\\\((.*?)\\\)/g;
+  let offset=0;
+  for(const match of text.matchAll(pattern)){
+    target.append(text.slice(offset,match.index));
+    const [,code,strong,em,label,href,math]=match;
+    const link=href&&(/^https?:\/\//i.test(href)?href:resolveLink?.(href));
+    if(href&&!link)target.append(label);
+    else{
+      const node=document.createElement(code?'code':strong?'strong':em?'em':math?'code':'a');
+      node.textContent=code??strong??em??math??label;
+      if(link){node.href=link;node.rel='noreferrer'}
+      if(math)node.setAttribute('aria-label','Mathematical expression: '+math);
+      target.append(node);
     }
-    if(block){block.textContent+=line+'\n';continue}
-    if(!line.trim()){list=null;continue}
-    const md=line.match(/^(#{1,5})\s+(.*)$/);
-    if(md){const node=document.createElement(md[1].length===1?'h2':'h3');node.textContent=md[2];target.append(node);list=null;continue}
-    const item=line.match(/^\s*[-*]\s+(.*)$/);
-    if(item){if(!list){list=document.createElement('ul');target.append(list)}const li=document.createElement('li');li.textContent=item[1];list.append(li);continue}
-    list=null;const p=document.createElement('p');
-    const matches=[...line.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)];let offset=0;
-    for(const m of matches){p.append(line.slice(offset,m.index));if(/^https?:\/\//.test(m[2])){const a=document.createElement('a');a.href=m[2];a.rel='noreferrer';a.textContent=m[1];p.append(a)}else p.append(m[1]);offset=m.index+m[0].length}
-    p.append(line.slice(offset));target.append(p);
+    offset=match.index+match[0].length;
   }
+  target.append(text.slice(offset));
+}
+
+export function safeMarkdown(target,raw,resolveLink){
+  const lines=raw.replaceAll('\r','').split('\n');
+  const headings=[];
+  const cells=line=>line.trim().replace(/^\||\|$/g,'').split('|').map(cell=>cell.trim());
+  const put=(parent,tag,text)=>{
+    const node=document.createElement(tag);inlineMarkdown(node,text,resolveLink);parent.append(node);return node;
+  };
+  target.replaceChildren();
+  for(let i=0;i<lines.length;i++){
+    const line=lines[i];
+    if(!line.trim())continue;
+    if(/^\s*```/.test(line)){
+      const code=[];
+      while(++i<lines.length&&!/^\s*```/.test(lines[i]))code.push(lines[i]);
+      const pre=document.createElement('pre'), content=document.createElement('code');
+      content.textContent=code.join('\n');pre.append(content);target.append(pre);continue;
+    }
+    const heading=line.match(/^(#{1,6})\s+(.+)$/);
+    if(heading){
+      const node=put(target,'h'+Math.min(6,heading[1].length+1),heading[2]);
+      headings.push(node);continue;
+    }
+    if(line.trim().startsWith('|')&&lines[i+1]?.includes('|')&&cells(lines[i+1]).every(c=>/^:?-{3,}:?$/.test(c))){
+      const wrap=document.createElement('div');wrap.className='table-wrap';
+      const grid=document.createElement('table'),header=grid.createTHead().insertRow();
+      for(const cell of cells(line))put(header,'th',cell).scope='col';
+      const body=grid.createTBody();i+=2;
+      while(i<lines.length&&lines[i].trim().startsWith('|')){
+        const row=body.insertRow();for(const cell of cells(lines[i]))put(row,'td',cell);i++;
+      }
+      i--;wrap.append(grid);target.append(wrap);continue;
+    }
+    const item=line.match(/^\s*(?:([-*+])|(\d+)[.)])\s+(.+)/);
+    if(item){
+      const ordered=Boolean(item[2]), list=document.createElement(ordered?'ol':'ul');
+      const matcher=ordered?/^\s*\d+[.)]\s+(.+)/:/^\s*[-*+]\s+(.+)/;
+      do{put(list,'li',lines[i].match(matcher)[1]);i++}while(i<lines.length&&matcher.test(lines[i]));
+      i--;target.append(list);continue;
+    }
+    if(/^>\s?/.test(line)){put(target,'blockquote',line.replace(/^>\s?/,''));continue}
+    put(target,'p',line);
+  }
+  return headings;
 }
 export async function watchJob(id,container,onComplete,{compact=false}={}){
   sessionStorage.setItem('ghost-current-job',id);

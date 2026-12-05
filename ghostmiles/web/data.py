@@ -14,7 +14,7 @@ from ghostmiles.ingest import ROOT
 from time import monotonic
 
 LIBRARY = {
-    **{f"phase{p}": (f"Phase {p} findings", f"reports/PHASE{p}_FINDINGS.md")
+    **{f"phase{p}": (f"Phase {'4.5' if p == '45' else p} findings", f"reports/PHASE{p}_FINDINGS.md")
        for p in ("0", "1", "2", "3", "4", "45", "5")},
     "data": ("Data dictionary", "docs/DATA_DICTIONARY.md"),
     "provenance": ("Analytical database", "docs/ANALYTICAL_DATABASE.md"),

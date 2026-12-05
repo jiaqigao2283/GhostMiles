@@ -9,3 +9,5 @@
 - **Phase 3.1** independently audited the Phase 2 checkpoint and added drained-cohort measurement, expiry-aware resolution, and warm-up boundary tests. See [scientific audit](reports/PHASE3_AUDIT.md).
 
 - **Phase 3.2** built a ten-zone LA County street-distance cache with snap and connectivity validation. Public OSM endpoints were unavailable for this extract. See [geographic methods and limitations](docs/PHASE3_GEOGRAPHY.md).
+
+- **Phase 3.3** implemented gamma-Poisson demand scenarios and a fit/tune/test forecasting split. The held-out test favors a seasonal model and a modest causal adjustment. See [demand and forecast methods](docs/PHASE3_DEMAND.md).

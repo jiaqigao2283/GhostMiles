@@ -27,7 +27,10 @@ def summarize(result: Result) -> dict:
     parking = sum(leg.miles for leg in legs if leg.purpose is Purpose.PARKING)
     charging = sum(leg.miles for leg in legs if leg.purpose is Purpose.CHARGER)
     reposition = sum(leg.miles for leg in legs if leg.purpose is Purpose.REPOSITION)
-    empty = pickup + parking + charging + reposition
+    parcel = sum(leg.miles for leg in legs if leg.purpose in {
+        Purpose.PARCEL_PICKUP, Purpose.CARGO, Purpose.CARGO_RETURN,
+    })
+    empty = pickup + parking + charging + reposition + parcel
     total = empty + occupied
     draw = sum(leg.energy_kwh for leg in legs)
     residual = result.initial_kwh + result.ledger.supplied_kwh - draw - sum(

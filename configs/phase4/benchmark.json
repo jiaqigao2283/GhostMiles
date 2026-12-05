@@ -1,0 +1,30 @@
+{
+  "first_seed": 55000,
+  "replications": 16,
+  "survival_train_days": 24,
+  "parcel_hourly": 3.4,
+  "revenue": 13,
+  "actual_failure_per_stop": 0.04,
+  "max_completion_loss_pp": 1,
+  "max_resolution_increase_s": 30,
+  "economics": {"max_risk": 0.68},
+  "scenarios": [
+    {"id":"base"},
+    {"id":"passenger_low","passenger_scale":0.68},
+    {"id":"passenger_high","passenger_scale":1.30},
+    {"id":"parcel_high","delivery_scale":1.7},
+    {"id":"small_fleet","vehicles":9},
+    {"id":"larger_fleet","vehicles":24},
+    {"id":"surprise","surprise":true,"campus_weight":1.8},
+    {"id":"low_price","revenue":7},
+    {"id":"high_price","revenue":19},
+    {"id":"long_distance","distance":"long"},
+    {"id":"slow_handoff","handling":1.65},
+    {"id":"failure","failure":0.16},
+    {"id":"operating_cost","mile_cost":0.80,"electricity":0.45},
+    {"id":"naive_forecast","forecast":"naive"},
+    {"id":"low_battery","capacity":46,"target":38,"chargers":1},
+    {"id":"stricter_risk","risk":0.40},
+    {"id":"directional_stress","directional_proxy":true,"speed":0.80}
+  ]
+}

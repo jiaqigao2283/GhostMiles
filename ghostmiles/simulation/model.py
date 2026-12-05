@@ -11,6 +11,13 @@ class State(str, Enum):
     PICKUP = "pickup_service"
     OCCUPIED = "occupied"
     DROPOFF = "dropoff_service"
+    TO_MERCHANT = "to_merchant"
+    LOADING = "parcel_loading"
+    TO_RECIPIENT = "to_recipient"
+    UNLOADING = "parcel_unloading"
+    TO_RETURN = "parcel_return"
+    RETURNING = "return_handoff"
+    PARCEL_DONE = "parcel_done"
     TO_PARK = "to_parking"
     TO_REPOSITION = "to_reposition"
     TO_CHARGE = "to_charger"
@@ -28,6 +35,9 @@ class Outcome(str, Enum):
 
 class Purpose(str, Enum):
     PICKUP = "pickup"
+    PARCEL_PICKUP = "parcel_pickup"
+    CARGO = "cargo"
+    CARGO_RETURN = "cargo_return"
     PASSENGER = "passenger"
     PARKING = "parking"
     REPOSITION = "reposition"

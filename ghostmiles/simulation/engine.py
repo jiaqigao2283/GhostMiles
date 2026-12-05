@@ -12,11 +12,18 @@ from .policy import Candidate, DispatchPolicy, NearestPickup
 
 EPSILON = 1e-9
 TRANSITIONS = {
-    State.PARKED: {State.TO_PICKUP, State.TO_CHARGE, State.TO_REPOSITION},
+    State.PARKED: {State.TO_PICKUP, State.TO_CHARGE, State.TO_REPOSITION, State.TO_MERCHANT},
     State.TO_PICKUP: {State.PICKUP},
     State.PICKUP: {State.OCCUPIED},
     State.OCCUPIED: {State.DROPOFF},
     State.DROPOFF: {State.PARKED, State.TO_PARK, State.TO_CHARGE},
+    State.TO_MERCHANT: {State.LOADING},
+    State.LOADING: {State.TO_RECIPIENT, State.PARCEL_DONE},
+    State.TO_RECIPIENT: {State.UNLOADING},
+    State.UNLOADING: {State.TO_RETURN, State.PARCEL_DONE},
+    State.TO_RETURN: {State.RETURNING},
+    State.RETURNING: {State.PARCEL_DONE},
+    State.PARCEL_DONE: {State.PARKED, State.TO_PARK, State.TO_CHARGE},
     State.TO_PARK: {State.PARKED},
     State.TO_REPOSITION: {State.PARKED},
     State.TO_CHARGE: {State.CHARGE_QUEUE},
@@ -158,7 +165,7 @@ class Simulation:
                          if vehicle.energy_kwh + EPSILON >= self.energy.reserve_kwh +
                          self.consume(miles) + self.to_depot_energy(zone)]
         if not available:
-            if self.energy and vehicle.state is State.DROPOFF:
+            if self.energy and vehicle.state in {State.DROPOFF, State.PARCEL_DONE}:
                 self.depart(vehicle, self.energy.depot, State.TO_CHARGE, Purpose.CHARGER)
                 return
             raise RuntimeError("No reachable parking. Check parking and depot configuration.")

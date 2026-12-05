@@ -40,3 +40,17 @@ python3 scripts/audit_cpuc.py --download
 | `reports/PHASE0_FINDINGS.md` | Phase 0 研究结论和证据边界 |
 
 真实申报衍生表附有 `data_class=observed_regulatory_filing`。Phase 0 没有生成模拟记录。研究使用公开下载，本地执行。
+
+## Phase 1 · Analytical database
+
+Run from the repository root with Python 3.12. The analytical database and automated tests use the standard library. For static figures, install the pinned visualization dependencies.
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements-viz.txt
+.venv/bin/python -m ghostmiles.ingest
+.venv/bin/python -m ghostmiles.analysis
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+The ingester verifies the pinned files directly. Use the Phase 0 download command if those are missing. The default database location is `data/derived/ghostmiles.sqlite`. It is generated locally and excluded from Git. See the [database documentation](docs/ANALYTICAL_DATABASE.md), [SQL examples](sql/research.sql), and [Phase 1 findings](reports/PHASE1_FINDINGS.md).

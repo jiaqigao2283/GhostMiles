@@ -8,3 +8,8 @@
 - 真实调度效果及配送收益仍待样本外数据验证。当前覆盖证据仅到申报 ODD，分区需求频次和客货衔接参数需要另找数据。
 
 [研究结果](reports/PHASE0_FINDINGS.md) · [下一阶段](ROADMAP.md)
+
+## 2026-12-05 · Phase 1 complete
+
+- Established a local Phase 0 checkpoint and independently reproduced the filed monthly, geographic, and trip-level disclosure results.
+- Built and tested the SQLite data pipeline and longitudinal analysis. See [Phase 1 findings](reports/PHASE1_FINDINGS.md).

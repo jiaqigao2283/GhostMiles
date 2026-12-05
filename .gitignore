@@ -2,3 +2,7 @@
 __pycache__/
 .venv/
 data/real/raw/
+
+.Rhistory
+
+data/derived/

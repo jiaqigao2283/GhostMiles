@@ -16,3 +16,8 @@
 ## Phase 2 · 外部验证与试点条件
 
 寻求同一区域的匿名或聚合小时级客运 OD、空车移动或可用状态、配送 OD 和时间窗。拿到合规且可比的数据后做样本外校准，评估停靠交接、清洁及充电成本，再判断是否具备真实运营试点条件。
+
+## Development milestones
+
+- Phase 1, data intelligence and research foundation, complete. The independent ingestion, database, analysis, and validation results are described in [Phase 1 findings](reports/PHASE1_FINDINGS.md).
+- Phase 2, an extensible passenger operations simulator for a synthetic UCLA and West Los Angeles scenario. The strategy comparisons and external validation in the original plan remain future research.

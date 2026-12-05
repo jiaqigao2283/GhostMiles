@@ -19,7 +19,7 @@ from .service import Platform, QueueFull
 CACHE_CONTROL="no-store"
 STATIC={"/":("index.html","text/html"),"/styles.css":("styles.css","text/css"),
         "/app.js":("app.js","text/javascript"),"/charts.js":("charts.js","text/javascript"),
-        "/workspace.js":("workspace.js","text/javascript")}
+        "/workspace.js":("workspace.js","text/javascript"), "/research.js":("research.js","text/javascript")}
 
 
 class HTTPProblem(Exception):

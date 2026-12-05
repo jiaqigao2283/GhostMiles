@@ -1,0 +1,25 @@
+# Phase 2 · Scenario, assumptions and calibration
+
+## Data classes
+
+| Input | Classification | Interpretation |
+| --- | --- | --- |
+| CPUC Waymo California monthly P1/P2/P3 and completed trips | Observed regulatory filing | Fleet-level monthly totals and ratio anchors, covering multiple markets |
+| UCLA, Westwood and West Los Angeles place names and approximate centroids | Geographic proxy | Approximate scenario anchors. The UCLA map supports the campus context. Centroids, zones, and travel assumptions were manually set for the study. |
+| Interzonal circuity, intrazonal distance and hourly speed | Synthetic proxy | Simplified distances and travel times with a transparent formula |
+| OD pairs and weights, arrivals, party size, wait tolerance, parking, charging, cost | Synthetic | Illustrative assumptions for testing the model behavior, with no passenger or Waymo trip records used |
+
+[UCLA Facilities campus maps](https://map.ucla.edu/downloads/) · [CPUC filing archive](https://www.cpuc.ca.gov/regulatory-services/licensing/transportation-licensing-and-analysis-branch/autonomous-vehicle-programs/quarterly-reporting)
+
+## Baseline model
+
+- **Space and speed.** Eight named zones span a UCLA-centered scenario. Interzonal road distance approximates great-circle distance times 1.32, chosen to represent modest street circuity. Intrazonal pickup or passenger movement uses a fixed 0.55 mile proxy because a centroid cannot represent an actual curb location. Parking already in-zone and charger access at the same zone centroid add zero road miles. Hour-of-day speed varies from 14 to 27 mph as a synthetic urban-traffic pattern. Seconds are rounded up for each leg and speed is integrated across hour boundaries. Edge-level restrictions, road congestion feedback and parking access time are outside this model.
+- **Demand.** Piecewise Poisson arrivals use five daily regimes with weighted OD and party-size draws. Independent seeded arrival and mark streams allow identical request streams across variants with unchanged demand, even if dispatch behaves differently. The afternoon reversal in OD and a peak rate of 38 requests/hour deliberately exercise a directional peak. Time is a scenario clock beginning at midnight with no calendar or DST. Real demand, passenger patience and trip-party behavior remain unobserved.
+- **Fleet and dispatch.** Start 12 vehicles at the campus zone and distribute any excess to the closest zones with free parking. Each has four seats. Requests have up to 15 minutes from request to pickup completion. A transparent oldest-feasible queue chooses the eligible parked vehicle with earliest pickup ETA, ties by vehicle ID, and assumes 35-second pickup and 25-second drop-off stops. A full destination parking zone triggers a reserved movement to the nearest reachable slot. Thus P1-like simulated travel comprises parking and charger drive legs only. This may differ substantially from company filing boundaries and dispatch practices.
+- **Charging.** The base scenario uses a 65 kWh pack starting at 80%, traction draw of 0.34 kWh/mile, 8 kWh reserve, and proactive charging below 18 kWh. The centrally placed synthetic depot has two 45 kW plugs and a 52 kWh target. Fixed efficiency and charger power approximate energy and queue effects. The model omits HVAC, taper, conversion loss, battery degradation, and real asset data. Charger waiting is represented as a separate depot queue with no modeled curb-space limit.
+- **Costs.** The defaults are illustrative USD parameters: 6 per active fleet hour, 0.38 per traveled mile excluding energy, and 0.25 per traction kWh. The fleet-hour rate applies through the common operating end, including drain. Electricity is valued against traction consumption so differences in initial and final charge do not masquerade as energy savings. The cost function omits revenues, parking fees, charger infrastructure and detailed labor or capital costs.
+- **Observation window.** Demand stops at 24 hours in the bundled scenario. Service, expiries, parking and charging finish after that boundary when needed. Served-only wait percentiles omit expiry. Report completion and waits jointly. Parking occupancy and charging behavior are sensitive to the initial conditions and finite simulation window.
+
+## Calibration
+
+Compute 2025 P3 miles per completed trip directly from the pinned SQLite filing data. Under fixed synthetic OD and intrazonal assumptions, solve for a circuity multiplier matching **expected offered** passenger mileage to this observed **completed-trip** aggregate. Because the target denominator and the synthetic expectation describe different populations, the solved parameter is a sensitivity setting rather than a validated road geometry estimate. Report achieved simulated mileage among completed trips and among expired requests to show selection effects. Baseline circuity remains 1.32. Keep the 2026 H1 aggregate as a separate period comparison and do not claim regional or out-of-sample model validation. P1, P2, empty share, and demand volume are excluded from calibration. These fields require finer real data for identification.

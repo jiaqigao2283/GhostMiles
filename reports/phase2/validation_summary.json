@@ -1,0 +1,1521 @@
+{
+  "data_class": "simulated",
+  "seeds": [
+    4101,
+    4102,
+    4103,
+    4104,
+    4105,
+    4106,
+    4107,
+    4108,
+    4109,
+    4110,
+    4111,
+    4112
+  ],
+  "scenario_parameters": {
+    "baseline": {
+      "circuity": 1.32,
+      "expected_offered_trip_miles": 2.756071287231295
+    },
+    "larger_fleet": {
+      "circuity": 1.32,
+      "expected_offered_trip_miles": 2.756071287231295
+    },
+    "demand_stress": {
+      "circuity": 1.32,
+      "expected_offered_trip_miles": 2.756071287231295
+    },
+    "single_charger": {
+      "circuity": 1.32,
+      "expected_offered_trip_miles": 2.756071287231295
+    },
+    "reference_trip_length": {
+      "circuity": 1.6788202662066403,
+      "expected_offered_trip_miles": 3.496081222785527
+    }
+  },
+  "scenarios": {
+    "baseline": {
+      "by_arrival_hour": [
+        {
+          "hour": 0,
+          "offered": 22,
+          "completed": 22
+        },
+        {
+          "hour": 1,
+          "offered": 18,
+          "completed": 18
+        },
+        {
+          "hour": 2,
+          "offered": 27,
+          "completed": 27
+        },
+        {
+          "hour": 3,
+          "offered": 25,
+          "completed": 25
+        },
+        {
+          "hour": 4,
+          "offered": 25,
+          "completed": 25
+        },
+        {
+          "hour": 5,
+          "offered": 24,
+          "completed": 24
+        },
+        {
+          "hour": 6,
+          "offered": 371,
+          "completed": 363
+        },
+        {
+          "hour": 7,
+          "offered": 364,
+          "completed": 303
+        },
+        {
+          "hour": 8,
+          "offered": 375,
+          "completed": 298
+        },
+        {
+          "hour": 9,
+          "offered": 342,
+          "completed": 291
+        },
+        {
+          "hour": 10,
+          "offered": 319,
+          "completed": 317
+        },
+        {
+          "hour": 11,
+          "offered": 285,
+          "completed": 285
+        },
+        {
+          "hour": 12,
+          "offered": 317,
+          "completed": 317
+        },
+        {
+          "hour": 13,
+          "offered": 276,
+          "completed": 276
+        },
+        {
+          "hour": 14,
+          "offered": 286,
+          "completed": 284
+        },
+        {
+          "hour": 15,
+          "offered": 451,
+          "completed": 338
+        },
+        {
+          "hour": 16,
+          "offered": 477,
+          "completed": 178
+        },
+        {
+          "hour": 17,
+          "offered": 456,
+          "completed": 160
+        },
+        {
+          "hour": 18,
+          "offered": 457,
+          "completed": 175
+        },
+        {
+          "hour": 19,
+          "offered": 139,
+          "completed": 138
+        },
+        {
+          "hour": 20,
+          "offered": 124,
+          "completed": 124
+        },
+        {
+          "hour": 21,
+          "offered": 147,
+          "completed": 147
+        },
+        {
+          "hour": 22,
+          "offered": 146,
+          "completed": 146
+        },
+        {
+          "hour": 23,
+          "offered": 152,
+          "completed": 152
+        }
+      ],
+      "metrics": {
+        "requests": {
+          "n": 12,
+          "mean": 468.75,
+          "sd_across_days": 25.534735700075835,
+          "min": 416,
+          "max": 516
+        },
+        "served_fraction": {
+          "n": 12,
+          "mean": 0.7893840467229205,
+          "sd_across_days": 0.0341798363198243,
+          "min": 0.7515923566878981,
+          "max": 0.8798076923076923
+        },
+        "wait_p95_seconds_served": {
+          "n": 12,
+          "mean": 859.0958333333333,
+          "sd_across_days": 8.661788035371039,
+          "min": 844.3,
+          "max": 871.4
+        },
+        "occupied_miles_per_completed": {
+          "n": 12,
+          "mean": 2.6328649020142607,
+          "sd_across_days": 0.045177674428392434,
+          "min": 2.5361181761803175,
+          "max": 2.6871358197797854
+        },
+        "pickup_miles_per_completed": {
+          "n": 12,
+          "mean": 1.6623449268075798,
+          "sd_across_days": 0.0510557548338129,
+          "min": 1.607590082594049,
+          "max": 1.7824531010367604
+        },
+        "empty_miles_per_completed": {
+          "n": 12,
+          "mean": 1.7411097394011685,
+          "sd_across_days": 0.05928156610223019,
+          "min": 1.6585768176271372,
+          "max": 1.8592226242432015
+        },
+        "empty_share": {
+          "n": 12,
+          "mean": 0.3979955024944062,
+          "sd_across_days": 0.008375012501609292,
+          "min": 0.3845319987808411,
+          "max": 0.41057943225009075
+        },
+        "total_miles": {
+          "n": 12,
+          "mean": 1615.5098672646802,
+          "sd_across_days": 55.122571114916326,
+          "min": 1531.6695401751208,
+          "max": 1704.8844165086202
+        },
+        "charge_sessions": {
+          "n": 12,
+          "mean": 9.75,
+          "sd_across_days": 1.1381803659589922,
+          "min": 7,
+          "max": 11
+        },
+        "charge_queue_max_seconds": {
+          "n": 12,
+          "mean": 2018.6666666666667,
+          "sd_across_days": 1335.045748847264,
+          "min": 0,
+          "max": 3926
+        },
+        "estimated_cost_usd": {
+          "n": 12,
+          "mean": 2505.2320882780764,
+          "sd_across_days": 42.877032042100296,
+          "min": 2447.0663361814313,
+          "max": 2586.9712536765082
+        },
+        "expired_mean_offered_miles": {
+          "n": 12,
+          "mean": 3.114887209652154,
+          "sd_across_days": 0.09306436407407045,
+          "min": 2.9725866901301794,
+          "max": 3.265448886565039
+        }
+      },
+      "paired_difference_vs_baseline": {
+        "requests": {
+          "n": 12,
+          "mean": 0,
+          "sd_across_days": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "served_fraction": {
+          "n": 12,
+          "mean": 0.0,
+          "sd_across_days": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "wait_p95_seconds_served": {
+          "n": 12,
+          "mean": 0.0,
+          "sd_across_days": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "occupied_miles_per_completed": {
+          "n": 12,
+          "mean": 0.0,
+          "sd_across_days": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "pickup_miles_per_completed": {
+          "n": 12,
+          "mean": 0.0,
+          "sd_across_days": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "empty_miles_per_completed": {
+          "n": 12,
+          "mean": 0.0,
+          "sd_across_days": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "empty_share": {
+          "n": 12,
+          "mean": 0.0,
+          "sd_across_days": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "total_miles": {
+          "n": 12,
+          "mean": 0.0,
+          "sd_across_days": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "charge_sessions": {
+          "n": 12,
+          "mean": 0,
+          "sd_across_days": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "charge_queue_max_seconds": {
+          "n": 12,
+          "mean": 0,
+          "sd_across_days": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "estimated_cost_usd": {
+          "n": 12,
+          "mean": 0.0,
+          "sd_across_days": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "expired_mean_offered_miles": {
+          "n": 12,
+          "mean": 0.0,
+          "sd_across_days": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      }
+    },
+    "larger_fleet": {
+      "by_arrival_hour": [
+        {
+          "hour": 0,
+          "offered": 22,
+          "completed": 22
+        },
+        {
+          "hour": 1,
+          "offered": 18,
+          "completed": 18
+        },
+        {
+          "hour": 2,
+          "offered": 27,
+          "completed": 27
+        },
+        {
+          "hour": 3,
+          "offered": 25,
+          "completed": 25
+        },
+        {
+          "hour": 4,
+          "offered": 25,
+          "completed": 25
+        },
+        {
+          "hour": 5,
+          "offered": 24,
+          "completed": 24
+        },
+        {
+          "hour": 6,
+          "offered": 371,
+          "completed": 366
+        },
+        {
+          "hour": 7,
+          "offered": 364,
+          "completed": 313
+        },
+        {
+          "hour": 8,
+          "offered": 375,
+          "completed": 302
+        },
+        {
+          "hour": 9,
+          "offered": 342,
+          "completed": 294
+        },
+        {
+          "hour": 10,
+          "offered": 319,
+          "completed": 319
+        },
+        {
+          "hour": 11,
+          "offered": 285,
+          "completed": 285
+        },
+        {
+          "hour": 12,
+          "offered": 317,
+          "completed": 317
+        },
+        {
+          "hour": 13,
+          "offered": 276,
+          "completed": 276
+        },
+        {
+          "hour": 14,
+          "offered": 286,
+          "completed": 286
+        },
+        {
+          "hour": 15,
+          "offered": 451,
+          "completed": 438
+        },
+        {
+          "hour": 16,
+          "offered": 477,
+          "completed": 339
+        },
+        {
+          "hour": 17,
+          "offered": 456,
+          "completed": 296
+        },
+        {
+          "hour": 18,
+          "offered": 457,
+          "completed": 303
+        },
+        {
+          "hour": 19,
+          "offered": 139,
+          "completed": 139
+        },
+        {
+          "hour": 20,
+          "offered": 124,
+          "completed": 124
+        },
+        {
+          "hour": 21,
+          "offered": 147,
+          "completed": 147
+        },
+        {
+          "hour": 22,
+          "offered": 146,
+          "completed": 146
+        },
+        {
+          "hour": 23,
+          "offered": 152,
+          "completed": 152
+        }
+      ],
+      "metrics": {
+        "requests": {
+          "n": 12,
+          "mean": 468.75,
+          "sd_across_days": 25.534735700075835,
+          "min": 416,
+          "max": 516
+        },
+        "served_fraction": {
+          "n": 12,
+          "mean": 0.8870843678135869,
+          "sd_across_days": 0.0368877510854285,
+          "min": 0.8274428274428275,
+          "max": 0.9735576923076923
+        },
+        "wait_p95_seconds_served": {
+          "n": 12,
+          "mean": 850.8666666666667,
+          "sd_across_days": 14.425188407991792,
+          "min": 827.6,
+          "max": 870.2
+        },
+        "occupied_miles_per_completed": {
+          "n": 12,
+          "mean": 2.660210165345671,
+          "sd_across_days": 0.041690157317169706,
+          "min": 2.5724024018253684,
+          "max": 2.7120970083293847
+        },
+        "pickup_miles_per_completed": {
+          "n": 12,
+          "mean": 1.5816925878351487,
+          "sd_across_days": 0.050889046752363144,
+          "min": 1.4828377806260753,
+          "max": 1.6597153077853168
+        },
+        "empty_miles_per_completed": {
+          "n": 12,
+          "mean": 1.7308964271534766,
+          "sd_across_days": 0.062034863767362676,
+          "min": 1.6506573061523435,
+          "max": 1.839517454957266
+        },
+        "empty_share": {
+          "n": 12,
+          "mean": 0.3940969343945756,
+          "sd_across_days": 0.008191680337676843,
+          "min": 0.38124993847624067,
+          "max": 0.40414614853582714
+        },
+        "total_miles": {
+          "n": 12,
+          "mean": 1823.080945504521,
+          "sd_across_days": 75.18732488388302,
+          "min": 1729.6336852188108,
+          "max": 1929.313517164086
+        },
+        "charge_sessions": {
+          "n": 12,
+          "mean": 9.916666666666666,
+          "sd_across_days": 1.5642792899510294,
+          "min": 7,
+          "max": 12
+        },
+        "charge_queue_max_seconds": {
+          "n": 12,
+          "mean": 1683.3333333333333,
+          "sd_across_days": 1442.7109792668002,
+          "min": 229,
+          "max": 4887
+        },
+        "estimated_cost_usd": {
+          "n": 12,
+          "mean": 3481.555139659602,
+          "sd_across_days": 69.44531289345183,
+          "min": 3396.279663626747,
+          "max": 3593.541300327313
+        },
+        "expired_mean_offered_miles": {
+          "n": 12,
+          "mean": 3.384951303760461,
+          "sd_across_days": 0.24466303141606596,
+          "min": 3.079202607891168,
+          "max": 3.9948269672206633
+        }
+      },
+      "paired_difference_vs_baseline": {
+        "requests": {
+          "n": 12,
+          "mean": 0,
+          "sd_across_days": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "served_fraction": {
+          "n": 12,
+          "mean": 0.09770032109066636,
+          "sd_across_days": 0.021635083645523148,
+          "min": 0.057446808510638325,
+          "max": 0.12610619469026552
+        },
+        "wait_p95_seconds_served": {
+          "n": 12,
+          "mean": -8.229166666666666,
+          "sd_across_days": 18.711122826389737,
+          "min": -33.35000000000002,
+          "max": 25.90000000000009
+        },
+        "occupied_miles_per_completed": {
+          "n": 12,
+          "mean": 0.027345263331410408,
+          "sd_across_days": 0.015871880153072466,
+          "min": 0.0007528779528738205,
+          "max": 0.06198931643439565
+        },
+        "pickup_miles_per_completed": {
+          "n": 12,
+          "mean": -0.08065233897243125,
+          "sd_across_days": 0.04239432939665131,
+          "min": -0.1501496528594075,
+          "max": -0.02037930218623707
+        },
+        "empty_miles_per_completed": {
+          "n": 12,
+          "mean": -0.010213312247691805,
+          "sd_across_days": 0.04131074826132955,
+          "min": -0.06717727835641862,
+          "max": 0.05476351025065984
+        },
+        "empty_share": {
+          "n": 12,
+          "mean": -0.0038985680998305746,
+          "sd_across_days": 0.006461683830013763,
+          "min": -0.01316710426063572,
+          "max": 0.004867930172751056
+        },
+        "total_miles": {
+          "n": 12,
+          "mean": 207.5710782398406,
+          "sd_across_days": 53.40047536945827,
+          "min": 113.7817273766982,
+          "max": 291.5340252927674
+        },
+        "charge_sessions": {
+          "n": 12,
+          "mean": 0.16666666666666666,
+          "sd_across_days": 1.5275252316519468,
+          "min": -2,
+          "max": 3
+        },
+        "charge_queue_max_seconds": {
+          "n": 12,
+          "mean": -335.3333333333333,
+          "sd_across_days": 1912.6067567747966,
+          "min": -3109,
+          "max": 3499
+        },
+        "estimated_cost_usd": {
+          "n": 12,
+          "mean": 976.3230513815258,
+          "sd_across_days": 70.16199909580072,
+          "min": 869.638503230165,
+          "max": 1116.4933217611365
+        },
+        "expired_mean_offered_miles": {
+          "n": 12,
+          "mean": 0.27006409410830706,
+          "sd_across_days": 0.26858867632648503,
+          "min": -0.0947722619040694,
+          "max": 1.022240277090484
+        }
+      }
+    },
+    "demand_stress": {
+      "by_arrival_hour": [
+        {
+          "hour": 0,
+          "offered": 29,
+          "completed": 29
+        },
+        {
+          "hour": 1,
+          "offered": 38,
+          "completed": 38
+        },
+        {
+          "hour": 2,
+          "offered": 42,
+          "completed": 42
+        },
+        {
+          "hour": 3,
+          "offered": 32,
+          "completed": 32
+        },
+        {
+          "hour": 4,
+          "offered": 36,
+          "completed": 36
+        },
+        {
+          "hour": 5,
+          "offered": 41,
+          "completed": 41
+        },
+        {
+          "hour": 6,
+          "offered": 548,
+          "completed": 505
+        },
+        {
+          "hour": 7,
+          "offered": 548,
+          "completed": 417
+        },
+        {
+          "hour": 8,
+          "offered": 552,
+          "completed": 405
+        },
+        {
+          "hour": 9,
+          "offered": 519,
+          "completed": 404
+        },
+        {
+          "hour": 10,
+          "offered": 445,
+          "completed": 438
+        },
+        {
+          "hour": 11,
+          "offered": 442,
+          "completed": 442
+        },
+        {
+          "hour": 12,
+          "offered": 442,
+          "completed": 394
+        },
+        {
+          "hour": 13,
+          "offered": 452,
+          "completed": 241
+        },
+        {
+          "hour": 14,
+          "offered": 452,
+          "completed": 278
+        },
+        {
+          "hour": 15,
+          "offered": 672,
+          "completed": 257
+        },
+        {
+          "hour": 16,
+          "offered": 729,
+          "completed": 198
+        },
+        {
+          "hour": 17,
+          "offered": 699,
+          "completed": 184
+        },
+        {
+          "hour": 18,
+          "offered": 659,
+          "completed": 204
+        },
+        {
+          "hour": 19,
+          "offered": 203,
+          "completed": 201
+        },
+        {
+          "hour": 20,
+          "offered": 231,
+          "completed": 231
+        },
+        {
+          "hour": 21,
+          "offered": 206,
+          "completed": 206
+        },
+        {
+          "hour": 22,
+          "offered": 219,
+          "completed": 219
+        },
+        {
+          "hour": 23,
+          "offered": 214,
+          "completed": 214
+        }
+      ],
+      "metrics": {
+        "requests": {
+          "n": 12,
+          "mean": 704.1666666666666,
+          "sd_across_days": 34.524914148621676,
+          "min": 619,
+          "max": 752
+        },
+        "served_fraction": {
+          "n": 12,
+          "mean": 0.6702049105812129,
+          "sd_across_days": 0.033121365534229404,
+          "min": 0.6336633663366337,
+          "max": 0.752827140549273
+        },
+        "wait_p95_seconds_served": {
+          "n": 12,
+          "mean": 876.0416666666666,
+          "sd_across_days": 5.994877864148741,
+          "min": 868.0,
+          "max": 886.4
+        },
+        "occupied_miles_per_completed": {
+          "n": 12,
+          "mean": 2.6368140738164003,
+          "sd_across_days": 0.03678628016191593,
+          "min": 2.5884986423125875,
+          "max": 2.6880099486796447
+        },
+        "pickup_miles_per_completed": {
+          "n": 12,
+          "mean": 1.73170925129196,
+          "sd_across_days": 0.0654709980438621,
+          "min": 1.6371503310487225,
+          "max": 1.8294872226901657
+        },
+        "empty_miles_per_completed": {
+          "n": 12,
+          "mean": 1.8309991869382434,
+          "sd_across_days": 0.06368836992616536,
+          "min": 1.7288992577338345,
+          "max": 1.9220927745127978
+        },
+        "empty_share": {
+          "n": 12,
+          "mean": 0.40973241037466046,
+          "sd_across_days": 0.008459040762615801,
+          "min": 0.3914273934414189,
+          "max": 0.4261287704630078
+        },
+        "total_miles": {
+          "n": 12,
+          "mean": 2106.2018677872975,
+          "sd_across_days": 110.45043847819959,
+          "min": 1932.3827634211805,
+          "max": 2253.777812121961
+        },
+        "charge_sessions": {
+          "n": 12,
+          "mean": 14.25,
+          "sd_across_days": 1.4222261679238195,
+          "min": 12,
+          "max": 16
+        },
+        "charge_queue_max_seconds": {
+          "n": 12,
+          "mean": 9088.75,
+          "sd_across_days": 2059.6987919684675,
+          "min": 5584,
+          "max": 12405
+        },
+        "estimated_cost_usd": {
+          "n": 12,
+          "mean": 2726.0672018544265,
+          "sd_across_days": 63.86079302583963,
+          "min": 2630.297984990849,
+          "max": 2834.066682636712
+        },
+        "expired_mean_offered_miles": {
+          "n": 12,
+          "mean": 3.007925076669018,
+          "sd_across_days": 0.07016106494407554,
+          "min": 2.9141940378942848,
+          "max": 3.165448502054323
+        }
+      },
+      "paired_difference_vs_baseline": {
+        "requests": {
+          "n": 12,
+          "mean": 235.41666666666666,
+          "sd_across_days": 16.27300236774413,
+          "min": 203,
+          "max": 271
+        },
+        "served_fraction": {
+          "n": 12,
+          "mean": -0.11917913614170764,
+          "sd_across_days": 0.021133494140853644,
+          "min": -0.14479751580776468,
+          "max": -0.07565355279360053
+        },
+        "wait_p95_seconds_served": {
+          "n": 12,
+          "mean": 16.945833333333326,
+          "sd_across_days": 7.496406967624047,
+          "min": 2.6000000000000227,
+          "max": 30.0
+        },
+        "occupied_miles_per_completed": {
+          "n": 12,
+          "mean": 0.003949171802139495,
+          "sd_across_days": 0.03927414910963686,
+          "min": -0.0488912753070343,
+          "max": 0.09038128934909118
+        },
+        "pickup_miles_per_completed": {
+          "n": 12,
+          "mean": 0.0693643244843803,
+          "sd_across_days": 0.10227015164636216,
+          "min": -0.07858044168917622,
+          "max": 0.20784880158072028
+        },
+        "empty_miles_per_completed": {
+          "n": 12,
+          "mean": 0.08988944753707483,
+          "sd_across_days": 0.10258248634932728,
+          "min": -0.05585468697277163,
+          "max": 0.23331114240908524
+        },
+        "empty_share": {
+          "n": 12,
+          "mean": 0.011736907880254296,
+          "sd_across_days": 0.013189753306398298,
+          "min": -0.008587305674601586,
+          "max": 0.02867515274147986
+        },
+        "total_miles": {
+          "n": 12,
+          "mean": 490.6920005226171,
+          "sd_across_days": 119.05052584186511,
+          "min": 336.13717827802566,
+          "max": 700.6768204112905
+        },
+        "charge_sessions": {
+          "n": 12,
+          "mean": 4.5,
+          "sd_across_days": 1.507556722888818,
+          "min": 1,
+          "max": 7
+        },
+        "charge_queue_max_seconds": {
+          "n": 12,
+          "mean": 7070.083333333333,
+          "sd_across_days": 1590.030671993087,
+          "min": 5371,
+          "max": 10216
+        },
+        "estimated_cost_usd": {
+          "n": 12,
+          "mean": 220.83511357635018,
+          "sd_across_days": 84.00678434480056,
+          "min": 96.28378789928183,
+          "max": 348.23472149124973
+        },
+        "expired_mean_offered_miles": {
+          "n": 12,
+          "mean": -0.10696213298313569,
+          "sd_across_days": 0.1306314809607184,
+          "min": -0.2849880452770548,
+          "max": 0.07738307923480114
+        }
+      }
+    },
+    "single_charger": {
+      "by_arrival_hour": [
+        {
+          "hour": 0,
+          "offered": 22,
+          "completed": 22
+        },
+        {
+          "hour": 1,
+          "offered": 18,
+          "completed": 18
+        },
+        {
+          "hour": 2,
+          "offered": 27,
+          "completed": 27
+        },
+        {
+          "hour": 3,
+          "offered": 25,
+          "completed": 25
+        },
+        {
+          "hour": 4,
+          "offered": 25,
+          "completed": 25
+        },
+        {
+          "hour": 5,
+          "offered": 24,
+          "completed": 24
+        },
+        {
+          "hour": 6,
+          "offered": 371,
+          "completed": 363
+        },
+        {
+          "hour": 7,
+          "offered": 364,
+          "completed": 303
+        },
+        {
+          "hour": 8,
+          "offered": 375,
+          "completed": 298
+        },
+        {
+          "hour": 9,
+          "offered": 342,
+          "completed": 291
+        },
+        {
+          "hour": 10,
+          "offered": 319,
+          "completed": 317
+        },
+        {
+          "hour": 11,
+          "offered": 285,
+          "completed": 285
+        },
+        {
+          "hour": 12,
+          "offered": 317,
+          "completed": 317
+        },
+        {
+          "hour": 13,
+          "offered": 276,
+          "completed": 276
+        },
+        {
+          "hour": 14,
+          "offered": 286,
+          "completed": 284
+        },
+        {
+          "hour": 15,
+          "offered": 451,
+          "completed": 326
+        },
+        {
+          "hour": 16,
+          "offered": 477,
+          "completed": 146
+        },
+        {
+          "hour": 17,
+          "offered": 456,
+          "completed": 96
+        },
+        {
+          "hour": 18,
+          "offered": 457,
+          "completed": 123
+        },
+        {
+          "hour": 19,
+          "offered": 139,
+          "completed": 137
+        },
+        {
+          "hour": 20,
+          "offered": 124,
+          "completed": 124
+        },
+        {
+          "hour": 21,
+          "offered": 147,
+          "completed": 147
+        },
+        {
+          "hour": 22,
+          "offered": 146,
+          "completed": 146
+        },
+        {
+          "hour": 23,
+          "offered": 152,
+          "completed": 152
+        }
+      ],
+      "metrics": {
+        "requests": {
+          "n": 12,
+          "mean": 468.75,
+          "sd_across_days": 25.534735700075835,
+          "min": 416,
+          "max": 516
+        },
+        "served_fraction": {
+          "n": 12,
+          "mean": 0.7606998376242468,
+          "sd_across_days": 0.03679950471372576,
+          "min": 0.7297297297297297,
+          "max": 0.8725961538461539
+        },
+        "wait_p95_seconds_served": {
+          "n": 12,
+          "mean": 853.3416666666667,
+          "sd_across_days": 15.76337575367393,
+          "min": 829.5,
+          "max": 875.75
+        },
+        "occupied_miles_per_completed": {
+          "n": 12,
+          "mean": 2.62961738205299,
+          "sd_across_days": 0.05315247684109148,
+          "min": 2.526290885315903,
+          "max": 2.7232271848540868
+        },
+        "pickup_miles_per_completed": {
+          "n": 12,
+          "mean": 1.6448203308244842,
+          "sd_across_days": 0.061196332249230774,
+          "min": 1.5878107150028402,
+          "max": 1.7983878773375683
+        },
+        "empty_miles_per_completed": {
+          "n": 12,
+          "mean": 1.7177370457434333,
+          "sd_across_days": 0.06326278171037802,
+          "min": 1.649403667361569,
+          "max": 1.8765699713345183
+        },
+        "empty_share": {
+          "n": 12,
+          "mean": 0.39504122673119046,
+          "sd_across_days": 0.006751154595368065,
+          "min": 0.3856017240429463,
+          "max": 0.40796798372070947
+        },
+        "total_miles": {
+          "n": 12,
+          "mean": 1547.258310217105,
+          "sd_across_days": 62.96655259121941,
+          "min": 1438.258455880906,
+          "max": 1641.7961232068
+        },
+        "charge_sessions": {
+          "n": 12,
+          "mean": 9.75,
+          "sd_across_days": 1.2880570286640685,
+          "min": 8,
+          "max": 12
+        },
+        "charge_queue_max_seconds": {
+          "n": 12,
+          "mean": 8917,
+          "sd_across_days": 3148.5731544766286,
+          "min": 4942,
+          "max": 13384
+        },
+        "estimated_cost_usd": {
+          "n": 12,
+          "mean": 2473.4084475842874,
+          "sd_across_days": 53.71421472993226,
+          "min": 2404.230181984621,
+          "max": 2562.1833197831966
+        },
+        "expired_mean_offered_miles": {
+          "n": 12,
+          "mean": 3.0618668149775217,
+          "sd_across_days": 0.09400911573505112,
+          "min": 2.897963771112747,
+          "max": 3.2287613399041972
+        }
+      },
+      "paired_difference_vs_baseline": {
+        "requests": {
+          "n": 12,
+          "mean": 0,
+          "sd_across_days": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "served_fraction": {
+          "n": 12,
+          "mean": -0.028684209098673825,
+          "sd_across_days": 0.014033607168247305,
+          "min": -0.04680851063829783,
+          "max": -0.007211538461538436
+        },
+        "wait_p95_seconds_served": {
+          "n": 12,
+          "mean": -5.754166666666663,
+          "sd_across_days": 11.53424660291991,
+          "min": -26.649999999999977,
+          "max": 10.299999999999955
+        },
+        "occupied_miles_per_completed": {
+          "n": 12,
+          "mean": -0.0032475199612712244,
+          "sd_across_days": 0.016572833350838555,
+          "min": -0.024815531886100306,
+          "max": 0.03609136507430133
+        },
+        "pickup_miles_per_completed": {
+          "n": 12,
+          "mean": -0.01752459598309571,
+          "sd_across_days": 0.028959355866923348,
+          "min": -0.055389229100993864,
+          "max": 0.020296456879643987
+        },
+        "empty_miles_per_completed": {
+          "n": 12,
+          "mean": -0.0233726936577352,
+          "sd_across_days": 0.036207745671309854,
+          "min": -0.08686244320622771,
+          "max": 0.017453812189190288
+        },
+        "empty_share": {
+          "n": 12,
+          "mean": -0.0029542757632156865,
+          "sd_across_days": 0.0044835625819349845,
+          "min": -0.01100939640980253,
+          "max": 0.0025956877495921793
+        },
+        "total_miles": {
+          "n": 12,
+          "mean": -68.25155704757532,
+          "sd_across_days": 31.295899438812246,
+          "min": -111.40408595204076,
+          "max": -10.5207436757496
+        },
+        "charge_sessions": {
+          "n": 12,
+          "mean": 0,
+          "sd_across_days": 1.4770978917519928,
+          "min": -3,
+          "max": 2
+        },
+        "charge_queue_max_seconds": {
+          "n": 12,
+          "mean": 6898.333333333333,
+          "sd_across_days": 2020.010546027076,
+          "min": 3795,
+          "max": 9993
+        },
+        "estimated_cost_usd": {
+          "n": 12,
+          "mean": -31.82364069378923,
+          "sd_across_days": 38.47471454303234,
+          "min": -103.92289996769932,
+          "max": 19.88038854102342
+        },
+        "expired_mean_offered_miles": {
+          "n": 12,
+          "mean": -0.05302039467463201,
+          "sd_across_days": 0.06860235944475654,
+          "min": -0.21026802937315425,
+          "max": 0.03317225473146879
+        }
+      }
+    },
+    "reference_trip_length": {
+      "by_arrival_hour": [
+        {
+          "hour": 0,
+          "offered": 22,
+          "completed": 22
+        },
+        {
+          "hour": 1,
+          "offered": 18,
+          "completed": 18
+        },
+        {
+          "hour": 2,
+          "offered": 27,
+          "completed": 27
+        },
+        {
+          "hour": 3,
+          "offered": 25,
+          "completed": 25
+        },
+        {
+          "hour": 4,
+          "offered": 25,
+          "completed": 25
+        },
+        {
+          "hour": 5,
+          "offered": 24,
+          "completed": 24
+        },
+        {
+          "hour": 6,
+          "offered": 371,
+          "completed": 317
+        },
+        {
+          "hour": 7,
+          "offered": 364,
+          "completed": 232
+        },
+        {
+          "hour": 8,
+          "offered": 375,
+          "completed": 231
+        },
+        {
+          "hour": 9,
+          "offered": 342,
+          "completed": 232
+        },
+        {
+          "hour": 10,
+          "offered": 319,
+          "completed": 311
+        },
+        {
+          "hour": 11,
+          "offered": 285,
+          "completed": 283
+        },
+        {
+          "hour": 12,
+          "offered": 317,
+          "completed": 315
+        },
+        {
+          "hour": 13,
+          "offered": 276,
+          "completed": 276
+        },
+        {
+          "hour": 14,
+          "offered": 286,
+          "completed": 273
+        },
+        {
+          "hour": 15,
+          "offered": 451,
+          "completed": 221
+        },
+        {
+          "hour": 16,
+          "offered": 477,
+          "completed": 120
+        },
+        {
+          "hour": 17,
+          "offered": 456,
+          "completed": 118
+        },
+        {
+          "hour": 18,
+          "offered": 457,
+          "completed": 125
+        },
+        {
+          "hour": 19,
+          "offered": 139,
+          "completed": 131
+        },
+        {
+          "hour": 20,
+          "offered": 124,
+          "completed": 124
+        },
+        {
+          "hour": 21,
+          "offered": 147,
+          "completed": 147
+        },
+        {
+          "hour": 22,
+          "offered": 146,
+          "completed": 146
+        },
+        {
+          "hour": 23,
+          "offered": 152,
+          "completed": 152
+        }
+      ],
+      "metrics": {
+        "requests": {
+          "n": 12,
+          "mean": 468.75,
+          "sd_across_days": 25.534735700075835,
+          "min": 416,
+          "max": 516
+        },
+        "served_fraction": {
+          "n": 12,
+          "mean": 0.6931906585537205,
+          "sd_across_days": 0.028324529546237646,
+          "min": 0.6284501061571125,
+          "max": 0.75
+        },
+        "wait_p95_seconds_served": {
+          "n": 12,
+          "mean": 859.3833333333333,
+          "sd_across_days": 12.901926095343171,
+          "min": 836.0,
+          "max": 873.0
+        },
+        "occupied_miles_per_completed": {
+          "n": 12,
+          "mean": 3.235730229492433,
+          "sd_across_days": 0.07526505977130164,
+          "min": 3.077461538305745,
+          "max": 3.3681586860224493
+        },
+        "pickup_miles_per_completed": {
+          "n": 12,
+          "mean": 1.8317171768293714,
+          "sd_across_days": 0.07079713775415125,
+          "min": 1.7189981794807536,
+          "max": 1.9790894648255901
+        },
+        "empty_miles_per_completed": {
+          "n": 12,
+          "mean": 1.962969689650299,
+          "sd_across_days": 0.09160820619948161,
+          "min": 1.8022916650467045,
+          "max": 2.162867708919667
+        },
+        "empty_share": {
+          "n": 12,
+          "mean": 0.3774708496671506,
+          "sd_across_days": 0.01062299980915012,
+          "min": 0.3548923127976439,
+          "max": 0.3910427386312088
+        },
+        "total_miles": {
+          "n": 12,
+          "mean": 1687.043388294419,
+          "sd_across_days": 84.7441557441578,
+          "min": 1546.142144730906,
+          "max": 1787.899880559789
+        },
+        "charge_sessions": {
+          "n": 12,
+          "mean": 10.583333333333334,
+          "sd_across_days": 1.378954368902449,
+          "min": 9,
+          "max": 13
+        },
+        "charge_queue_max_seconds": {
+          "n": 12,
+          "mean": 2587.75,
+          "sd_across_days": 1307.0599989706252,
+          "min": 851,
+          "max": 5295
+        },
+        "estimated_cost_usd": {
+          "n": 12,
+          "mean": 2539.2318422235717,
+          "sd_across_days": 56.92670014644716,
+          "min": 2455.336097299871,
+          "max": 2625.417378047521
+        },
+        "expired_mean_offered_miles": {
+          "n": 12,
+          "mean": 4.002040453126784,
+          "sd_across_days": 0.13777385051657362,
+          "min": 3.799199178960623,
+          "max": 4.233368406112817
+        }
+      },
+      "paired_difference_vs_baseline": {
+        "requests": {
+          "n": 12,
+          "mean": 0,
+          "sd_across_days": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "served_fraction": {
+          "n": 12,
+          "mean": -0.09619338816920002,
+          "sd_across_days": 0.02429757098954617,
+          "min": -0.1298076923076923,
+          "max": -0.05498981670061098
+        },
+        "wait_p95_seconds_served": {
+          "n": 12,
+          "mean": 0.2875000000000038,
+          "sd_across_days": 13.870998604020086,
+          "min": -31.0,
+          "max": 15.75
+        },
+        "occupied_miles_per_completed": {
+          "n": 12,
+          "mean": 0.6028653274781721,
+          "sd_across_days": 0.03746062967207653,
+          "min": 0.5413433621254273,
+          "max": 0.6810228662426638
+        },
+        "pickup_miles_per_completed": {
+          "n": 12,
+          "mean": 0.16937225002179165,
+          "sd_across_days": 0.05222454823650663,
+          "min": 0.07123180050139233,
+          "max": 0.23254698416931774
+        },
+        "empty_miles_per_completed": {
+          "n": 12,
+          "mean": 0.22185995024913066,
+          "sd_across_days": 0.06412443993388166,
+          "min": 0.09867340773672373,
+          "max": 0.315880829769873
+        },
+        "empty_share": {
+          "n": 12,
+          "mean": -0.020524652827255543,
+          "sd_across_days": 0.006874328300163407,
+          "min": -0.03557712542079072,
+          "max": -0.010682031400793657
+        },
+        "total_miles": {
+          "n": 12,
+          "mean": 71.53352102973867,
+          "sd_across_days": 50.411208872066425,
+          "min": 14.47260455578521,
+          "max": 155.3971671850743
+        },
+        "charge_sessions": {
+          "n": 12,
+          "mean": 0.8333333333333334,
+          "sd_across_days": 1.6966991126265962,
+          "min": -2,
+          "max": 3
+        },
+        "charge_queue_max_seconds": {
+          "n": 12,
+          "mean": 569.0833333333334,
+          "sd_across_days": 1968.0601181843706,
+          "min": -1682,
+          "max": 4465
+        },
+        "estimated_cost_usd": {
+          "n": 12,
+          "mean": 33.999753945495094,
+          "sd_across_days": 46.9429624627256,
+          "min": -50.05907681714689,
+          "max": 117.9796827410596
+        },
+        "expired_mean_offered_miles": {
+          "n": 12,
+          "mean": 0.8871532434746306,
+          "sd_across_days": 0.10355559704495877,
+          "min": 0.6872409775688113,
+          "max": 1.0377793209400883
+        }
+      }
+    }
+  }
+}

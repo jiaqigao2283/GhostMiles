@@ -1,0 +1,822 @@
+{
+  "version": 1,
+  "name": "west-la-baseline",
+  "seed": 4101,
+  "horizon_seconds": 86400,
+  "zones": [
+    {
+      "id": "campus",
+      "name": "UCLA campus",
+      "latitude": 34.071,
+      "longitude": -118.445,
+      "parking_slots": 9
+    },
+    {
+      "id": "medical",
+      "name": "Westwood medical district",
+      "latitude": 34.067,
+      "longitude": -118.446,
+      "parking_slots": 5
+    },
+    {
+      "id": "village",
+      "name": "Westwood Village",
+      "latitude": 34.06,
+      "longitude": -118.444,
+      "parking_slots": 5
+    },
+    {
+      "id": "sawtelle",
+      "name": "Sawtelle",
+      "latitude": 34.039,
+      "longitude": -118.442,
+      "parking_slots": 6
+    },
+    {
+      "id": "brentwood",
+      "name": "Brentwood",
+      "latitude": 34.053,
+      "longitude": -118.471,
+      "parking_slots": 8
+    },
+    {
+      "id": "century",
+      "name": "Century City",
+      "latitude": 34.058,
+      "longitude": -118.415,
+      "parking_slots": 7
+    },
+    {
+      "id": "expo",
+      "name": "Westwood/Rancho Park",
+      "latitude": 34.036,
+      "longitude": -118.425,
+      "parking_slots": 7
+    },
+    {
+      "id": "santa_monica",
+      "name": "East Santa Monica",
+      "latitude": 34.028,
+      "longitude": -118.478,
+      "parking_slots": 7
+    },
+    {
+      "id": "beverly_hills",
+      "name": "Beverly Hills civic area",
+      "latitude": 34.073,
+      "longitude": -118.4,
+      "parking_slots": 8
+    },
+    {
+      "id": "culver_city",
+      "name": "Culver City downtown",
+      "latitude": 34.024,
+      "longitude": -118.395,
+      "parking_slots": 9
+    }
+  ],
+  "network": {
+    "circuity": 1.32,
+    "intrazonal_miles": 0.55,
+    "mph_by_hour": [
+      27,
+      27,
+      27,
+      27,
+      27,
+      25,
+      21,
+      17,
+      15,
+      16,
+      20,
+      21,
+      21,
+      20,
+      19,
+      17,
+      15,
+      14,
+      16,
+      19,
+      22,
+      24,
+      25,
+      26
+    ]
+  },
+  "fleet": {
+    "vehicles": 12,
+    "seats": 4,
+    "start_zone": "campus",
+    "max_wait_seconds": 900,
+    "pickup_seconds": 35,
+    "dropoff_seconds": 25
+  },
+  "energy": {
+    "capacity_kwh": 65,
+    "initial_fraction": 0.8,
+    "kwh_per_mile": 0.34,
+    "reserve_kwh": 8,
+    "charge_below_kwh": 18,
+    "target_kwh": 52,
+    "charger_kw": 45,
+    "chargers": 2,
+    "depot": "expo"
+  },
+  "costs": {
+    "vehicle_hour": 6,
+    "nonenergy_mile": 0.38,
+    "electricity_kwh": 0.25
+  },
+  "demand": {
+    "party_weights": [
+      0.75,
+      0.18,
+      0.055,
+      0.015
+    ],
+    "windows": [
+      {
+        "start": 0,
+        "end": 21600,
+        "requests_per_hour": 2,
+        "od_weights": [
+          [
+            "expo",
+            "campus",
+            4
+          ],
+          [
+            "sawtelle",
+            "campus",
+            4
+          ],
+          [
+            "brentwood",
+            "campus",
+            3
+          ],
+          [
+            "santa_monica",
+            "campus",
+            3
+          ],
+          [
+            "century",
+            "medical",
+            3
+          ],
+          [
+            "village",
+            "medical",
+            2
+          ],
+          [
+            "expo",
+            "medical",
+            3
+          ],
+          [
+            "sawtelle",
+            "medical",
+            2
+          ],
+          [
+            "brentwood",
+            "village",
+            2
+          ],
+          [
+            "campus",
+            "century",
+            1
+          ],
+          [
+            "santa_monica",
+            "expo",
+            2
+          ],
+          [
+            "village",
+            "village",
+            1
+          ],
+          [
+            "medical",
+            "medical",
+            1
+          ],
+          [
+            "campus",
+            "expo",
+            4
+          ],
+          [
+            "campus",
+            "sawtelle",
+            4
+          ],
+          [
+            "campus",
+            "brentwood",
+            3
+          ],
+          [
+            "campus",
+            "santa_monica",
+            3
+          ],
+          [
+            "medical",
+            "century",
+            3
+          ],
+          [
+            "medical",
+            "village",
+            2
+          ],
+          [
+            "medical",
+            "expo",
+            3
+          ],
+          [
+            "medical",
+            "sawtelle",
+            2
+          ],
+          [
+            "village",
+            "brentwood",
+            2
+          ],
+          [
+            "century",
+            "campus",
+            1
+          ],
+          [
+            "expo",
+            "santa_monica",
+            2
+          ],
+          [
+            "village",
+            "village",
+            1
+          ],
+          [
+            "medical",
+            "medical",
+            1
+          ],
+          [
+            "village",
+            "sawtelle",
+            2
+          ],
+          [
+            "sawtelle",
+            "century",
+            2
+          ],
+          [
+            "campus",
+            "village",
+            4
+          ],
+          [
+            "beverly_hills",
+            "medical",
+            2
+          ],
+          [
+            "culver_city",
+            "campus",
+            3
+          ],
+          [
+            "medical",
+            "beverly_hills",
+            2
+          ],
+          [
+            "campus",
+            "culver_city",
+            3
+          ]
+        ]
+      },
+      {
+        "start": 21600,
+        "end": 36000,
+        "requests_per_hour": 30,
+        "od_weights": [
+          [
+            "expo",
+            "campus",
+            4
+          ],
+          [
+            "sawtelle",
+            "campus",
+            4
+          ],
+          [
+            "brentwood",
+            "campus",
+            3
+          ],
+          [
+            "santa_monica",
+            "campus",
+            3
+          ],
+          [
+            "century",
+            "medical",
+            3
+          ],
+          [
+            "village",
+            "medical",
+            2
+          ],
+          [
+            "expo",
+            "medical",
+            3
+          ],
+          [
+            "sawtelle",
+            "medical",
+            2
+          ],
+          [
+            "brentwood",
+            "village",
+            2
+          ],
+          [
+            "campus",
+            "century",
+            1
+          ],
+          [
+            "santa_monica",
+            "expo",
+            2
+          ],
+          [
+            "village",
+            "village",
+            1
+          ],
+          [
+            "medical",
+            "medical",
+            1
+          ],
+          [
+            "beverly_hills",
+            "medical",
+            2
+          ],
+          [
+            "culver_city",
+            "campus",
+            3
+          ]
+        ]
+      },
+      {
+        "start": 36000,
+        "end": 54000,
+        "requests_per_hour": 25,
+        "od_weights": [
+          [
+            "expo",
+            "campus",
+            4
+          ],
+          [
+            "sawtelle",
+            "campus",
+            4
+          ],
+          [
+            "brentwood",
+            "campus",
+            3
+          ],
+          [
+            "santa_monica",
+            "campus",
+            3
+          ],
+          [
+            "century",
+            "medical",
+            3
+          ],
+          [
+            "village",
+            "medical",
+            2
+          ],
+          [
+            "expo",
+            "medical",
+            3
+          ],
+          [
+            "sawtelle",
+            "medical",
+            2
+          ],
+          [
+            "brentwood",
+            "village",
+            2
+          ],
+          [
+            "campus",
+            "century",
+            1
+          ],
+          [
+            "santa_monica",
+            "expo",
+            2
+          ],
+          [
+            "village",
+            "village",
+            1
+          ],
+          [
+            "medical",
+            "medical",
+            1
+          ],
+          [
+            "campus",
+            "expo",
+            4
+          ],
+          [
+            "campus",
+            "sawtelle",
+            4
+          ],
+          [
+            "campus",
+            "brentwood",
+            3
+          ],
+          [
+            "campus",
+            "santa_monica",
+            3
+          ],
+          [
+            "medical",
+            "century",
+            3
+          ],
+          [
+            "medical",
+            "village",
+            2
+          ],
+          [
+            "medical",
+            "expo",
+            3
+          ],
+          [
+            "medical",
+            "sawtelle",
+            2
+          ],
+          [
+            "village",
+            "brentwood",
+            2
+          ],
+          [
+            "century",
+            "campus",
+            1
+          ],
+          [
+            "expo",
+            "santa_monica",
+            2
+          ],
+          [
+            "village",
+            "village",
+            1
+          ],
+          [
+            "medical",
+            "medical",
+            1
+          ],
+          [
+            "village",
+            "sawtelle",
+            2
+          ],
+          [
+            "sawtelle",
+            "century",
+            2
+          ],
+          [
+            "campus",
+            "village",
+            4
+          ],
+          [
+            "beverly_hills",
+            "medical",
+            2
+          ],
+          [
+            "culver_city",
+            "campus",
+            3
+          ],
+          [
+            "medical",
+            "beverly_hills",
+            2
+          ],
+          [
+            "campus",
+            "culver_city",
+            3
+          ]
+        ]
+      },
+      {
+        "start": 54000,
+        "end": 68400,
+        "requests_per_hour": 38,
+        "od_weights": [
+          [
+            "campus",
+            "expo",
+            4
+          ],
+          [
+            "campus",
+            "sawtelle",
+            4
+          ],
+          [
+            "campus",
+            "brentwood",
+            3
+          ],
+          [
+            "campus",
+            "santa_monica",
+            3
+          ],
+          [
+            "medical",
+            "century",
+            3
+          ],
+          [
+            "medical",
+            "village",
+            2
+          ],
+          [
+            "medical",
+            "expo",
+            3
+          ],
+          [
+            "medical",
+            "sawtelle",
+            2
+          ],
+          [
+            "village",
+            "brentwood",
+            2
+          ],
+          [
+            "century",
+            "campus",
+            1
+          ],
+          [
+            "expo",
+            "santa_monica",
+            2
+          ],
+          [
+            "village",
+            "village",
+            1
+          ],
+          [
+            "medical",
+            "medical",
+            1
+          ],
+          [
+            "medical",
+            "beverly_hills",
+            2
+          ],
+          [
+            "campus",
+            "culver_city",
+            3
+          ]
+        ]
+      },
+      {
+        "start": 68400,
+        "end": 86400,
+        "requests_per_hour": 12,
+        "od_weights": [
+          [
+            "expo",
+            "campus",
+            4
+          ],
+          [
+            "sawtelle",
+            "campus",
+            4
+          ],
+          [
+            "brentwood",
+            "campus",
+            3
+          ],
+          [
+            "santa_monica",
+            "campus",
+            3
+          ],
+          [
+            "century",
+            "medical",
+            3
+          ],
+          [
+            "village",
+            "medical",
+            2
+          ],
+          [
+            "expo",
+            "medical",
+            3
+          ],
+          [
+            "sawtelle",
+            "medical",
+            2
+          ],
+          [
+            "brentwood",
+            "village",
+            2
+          ],
+          [
+            "campus",
+            "century",
+            1
+          ],
+          [
+            "santa_monica",
+            "expo",
+            2
+          ],
+          [
+            "village",
+            "village",
+            1
+          ],
+          [
+            "medical",
+            "medical",
+            1
+          ],
+          [
+            "campus",
+            "expo",
+            4
+          ],
+          [
+            "campus",
+            "sawtelle",
+            4
+          ],
+          [
+            "campus",
+            "brentwood",
+            3
+          ],
+          [
+            "campus",
+            "santa_monica",
+            3
+          ],
+          [
+            "medical",
+            "century",
+            3
+          ],
+          [
+            "medical",
+            "village",
+            2
+          ],
+          [
+            "medical",
+            "expo",
+            3
+          ],
+          [
+            "medical",
+            "sawtelle",
+            2
+          ],
+          [
+            "village",
+            "brentwood",
+            2
+          ],
+          [
+            "century",
+            "campus",
+            1
+          ],
+          [
+            "expo",
+            "santa_monica",
+            2
+          ],
+          [
+            "village",
+            "village",
+            1
+          ],
+          [
+            "medical",
+            "medical",
+            1
+          ],
+          [
+            "village",
+            "sawtelle",
+            2
+          ],
+          [
+            "sawtelle",
+            "century",
+            2
+          ],
+          [
+            "campus",
+            "village",
+            4
+          ],
+          [
+            "beverly_hills",
+            "medical",
+            2
+          ],
+          [
+            "culver_city",
+            "campus",
+            3
+          ],
+          [
+            "medical",
+            "beverly_hills",
+            2
+          ],
+          [
+            "campus",
+            "culver_city",
+            3
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -408,7 +408,18 @@ function experimentResult(target,receipt,jobId){
     '<div class="toolbar section-gap">'+link('/api/v1/jobs/'+jobId+'/report.json','Manifest JSON')+
       link('/api/v1/jobs/'+jobId+'/report.md','Download report')+link('/api/v1/receipts/'+receipt.id,'Full evidence')+'</div>',badgeSimulation)+
     '<div class="section-gap">'+panel('Paired effects','Signed means and nominal 95% intervals. Completion bounds are fractions.',
-      contrasts.length?table(['Policy','Metric','Difference','95% lower','95% upper','Days'],contrasts,'tall'):noData('At least two paired days are required for intervals.'))+'</div>';
+      '<label>Interval metric<select id="experiment-metric">'+keys.map(k=>opt(k,metricLabels[k], 'total_miles')).join('')+'</select></label><div id="experiment-forest"></div>'+
+      (contrasts.length?table(['Policy','Metric','Difference','95% lower','95% upper','Days'],contrasts,'tall'):noData('At least two paired days are required for intervals.')))+'</div>';
+  const cfg=receipt.key.arguments;
+  if(cfg)target.insertAdjacentHTML('beforeend',panel('Reproduction configuration','Source and implementation hashes are available in the full evidence receipt.',
+    table(['Field','Value'],Object.entries(cfg).map(([k,v])=>[nice(k),Array.isArray(v)?v.join(', '):v]))));
+  function forest(){
+    const key=el('experiment-metric').value;
+    const items=Object.entries(a.paired_effects).filter(([,o])=>o[key]?.ci95_low!=null);
+    intervalPlot(el('experiment-forest'),items.map(([name,o])=>({label:policyLabels[name]||name,value:o[key].mean,low:o[key].ci95_low,high:o[key].ci95_high,extra:o[key].n+' paired days'})),
+      {format:v=>key==='served_rate'?signed(v*100,2)+' pp':num(v,2)});
+  }
+  el('experiment-metric').onchange=forest;forest();
 }
 async function experiments(body){
   const jobs=await api('/jobs');if(!body.isConnected)return;
@@ -420,7 +431,16 @@ async function experiments(body){
     field('Fleet size','vehicles',numberInput(12,6,24))+field('Passenger demand multiplier','passenger_scale',numberInput(1,.4,1.8,.1))+
     field('Parcel demand multiplier','delivery_scale',numberInput(1,.4,1.8,.1))+'</div>'+
     '<p class="grid-note" id="studio-budget">16 policy-days · maximum 96 per experiment</p><button class="button primary" type="submit">Run paired experiment</button></form>',badgeSimulation)+
-    panel('Previous work','Open a durable job to inspect results, evidence or progress.',jobLinks(jobs))+'</div><div id="studio-job" class="section-gap"></div><div id="studio-output" class="section-gap"></div>';
+    panel('Experiment registry','Open a durable job to inspect results, evidence or progress.',
+      '<div class="research-controls"><label>Search registry<input id="registry-query" type="search" placeholder="Question or ID"></label>'+
+      '<label>Status<select id="registry-status"><option value="">All statuses</option>'+[...new Set(jobs.map(j=>j.status))].map(v=>opt(v,nice(v),'')).join('')+'</select></label></div>'+
+      '<div class="scroll-pane" id="registry-results"></div>')+'</div><div id="studio-job" class="section-gap"></div><div id="studio-output" class="section-gap"></div>';
+  function renderRegistry(){
+    const q=el('registry-query').value.trim().toLowerCase(), status=el('registry-status').value;
+    el('registry-results').innerHTML=jobs.filter(j=>(!status||j.status===status)&&(j.question+' '+j.id).toLowerCase().includes(q))
+      .map(j=>'<a class="list-row" href="#job/'+esc(j.id)+'"><span>'+esc(j.question)+'<small class="source">'+esc(j.created.slice(0,16).replace('T',' '))+' UTC · '+esc(j.id.slice(0,8))+'</small></span>'+tag('sim',j.status)+'</a>').join('')||noData('No records match these filters.');
+  }
+  el('registry-query').oninput=renderRegistry;el('registry-status').onchange=renderRegistry;renderRegistry();
   const form=el('studio-form');
   form.oninput=()=>el('studio-budget').textContent=(Number(form.elements.replications.value)*2)+' policy-days · maximum 96 per experiment';
   form.onsubmit=async e=>{

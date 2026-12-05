@@ -1,0 +1,98 @@
+"""Exercise the actual loopback HTTP server with an isolated registry."""
+import http.client
+import json
+from pathlib import Path
+import tempfile
+from threading import Thread
+from time import monotonic, sleep
+import unittest
+
+from ghostmiles.agent.registry import Registry
+from ghostmiles.ingest import ROOT
+from ghostmiles.web.__main__ import make_server
+from ghostmiles.web.service import Platform
+
+
+class WebTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.temp = tempfile.TemporaryDirectory(dir=ROOT / "data/derived")
+        cls.platform = Platform(Registry(Path(cls.temp.name) / "registry.sqlite"))
+        cls.server = make_server(0, cls.platform)
+        cls.thread = Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.thread.join()
+        cls.server.server_close()
+        cls.platform.close()
+        cls.temp.cleanup()
+
+    def request(self, path, body=None, headers=None):
+        connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port)
+        try:
+            connection.request("POST" if body is not None else "GET", path,
+                               json.dumps(body) if body is not None else None,
+                               {"Content-Type": "application/json"} | (headers or {}))
+            response = connection.getresponse()
+            raw = response.read()
+            if response.headers["Content-Type"].startswith("application/json"):
+                raw = json.loads(raw)
+            return response.status, raw
+        finally:
+            connection.close()
+
+    def wait_job(self, jid):
+        deadline = monotonic() + 45
+        while monotonic() < deadline:
+            status, result = self.request("/api/v1/jobs/" + jid)
+            self.assertEqual(status, 200)
+            if result["status"] not in {"queued", "running"}:
+                return result
+            sleep(.025)
+        self.fail("Job did not reach a terminal state")
+
+    def test_history_and_csv(self):
+        code, history = self.request("/api/v1/history")
+        self.assertEqual(code, 200)
+        self.assertEqual(history["summary"]["completed_trips"], 22_686_943)
+        self.assertAlmostEqual(history["summary"]["empty_share"], .446011773667)
+        query = "?grain=quarter&start=2025-01&end=2025-03"
+        self.assertEqual(len(self.request("/api/v1/history"+query)[1]["series"]), 1)
+        self.assertIn(b"empty_per_trip", self.request("/api/v1/history.csv"+query)[1])
+
+    def test_boundary(self):
+        self.assertEqual(self.request("/api/v1/health", headers={"Host": "elsewhere.example"})[0], 403)
+        self.assertEqual(self.request("/api/v1/agent", {}, {"Origin": "https://example.com"})[0], 403)
+        self.assertEqual(self.request("/api/v1/history?sql=select")[0], 422)
+        self.assertGreaterEqual(self.request("/api/v1/library/unknown-file")[0], 400)
+        self.assertEqual(self.request("/api/v1/playback", {"vehicles": 999})[0], 422)
+        self.assertEqual(self.request("/api/v1/decisions/99999")[0], 404)
+
+    def test_playback_receipt_and_reproduction(self):
+        receipt_ids = []
+        for _ in range(2):
+            code, job = self.request("/api/v1/playback", {"hours": 6})
+            self.assertEqual(code, 202)
+            result = self.wait_job(job["id"])
+            self.assertEqual(result["status"], "completed", result["report"])
+            receipt_ids.append(result["report"]["receipt"])
+        self.assertEqual(*receipt_ids)
+        code, receipt = self.request("/api/v1/receipts/"+receipt_ids[0])
+        self.assertEqual(code, 200)
+        output = receipt["output"]
+        self.assertEqual(output["data_class"], "synthetic_simulation")
+        self.assertEqual(len(output["initial"]), 12)
+        self.assertTrue(output["legs"])
+        self.assertTrue(output["transitions"])
+        self.assertTrue(all(leg["miles"] >= 0 for leg in output["legs"]))
+
+    def test_published_research(self):
+        for phase in ("3", "45"):
+            code, benchmark = self.request("/api/v1/benchmark?phase="+phase)
+            self.assertEqual(code, 200)
+            self.assertTrue(benchmark["effects"])
+        self.assertEqual(self.request("/api/v1/idle")[0], 200)
+        self.assertTrue(self.request("/api/v1/decisions/0")[1]["actions"])

@@ -1,0 +1,393 @@
+import {lineChart,zoneMap,drawZones} from './charts.js';
+import {el,esc,num,pct,money,signed,tag,opt,stat,table,nice,button,api,problem,hero,panel,field,readForm,safeMarkdown,watchJob,metricLabels} from './workspace.js';
+
+const main=el('main');
+let generation=0, disposers=[];
+const policyLabels={stay:'Stay and Wait',cruise:'Random Cruising',demand:'Demand Repositioning',balance:'Supply–Demand Balance',flow:'Minimum-cost Flow',reposition:'Passenger Flow Repositioning',dedicated:'Dedicated Fleet',offpeak:'Fixed Off-peak',greedy:'Greedy Delivery',opportunity:'Opportunity Cost',ive1:'IVE 1.0',ive2:'IVE 2.0'};
+const cases=['base','surge','forecast_failure','parcel_surge','charger_failure','slow_roads','handoff_tail','small_fleet','weak_margin','compound'];
+const selectedOptions=(items,chosen)=>items.map(v=>opt(v,nice(v),chosen)).join('');
+const select=(options)=>'<select>'+options+'</select>';
+const numberInput=(v,min,max,step=1)=>'<input type="number" value="'+v+'" min="'+min+'" max="'+max+'" step="'+step+'" required>';
+const chartLabels={total_miles:'Total vehicle miles',completed_trips:'Completed trips',occupied_miles:'Passenger-occupied miles',empty_miles:'Empty miles',empty_share:'Empty-mile share',empty_per_trip:'Empty miles per completed trip'};
+const metricValue=(k,v)=>k==='served_rate'?pct(v,2):k==='contribution'?money(v):num(v,1);
+const badgeSimulation=tag('sim','Synthetic simulation');
+const byKey=(rows,key)=>rows.reduce((groups,row)=>{
+  const value=key(row);
+  (groups[value]??=[]).push(row);
+  return groups;
+},Object.create(null));
+const compact=(v)=>v>=1e6?num(v/1e6,1)+'M':v>=1000?num(v/1000,0)+'k':num(v,0);
+const reportSource=(text)=>'<div class="source">'+esc(text)+'</div>';
+const link=(url,label,primary=false)=>'<a class="button '+(primary?'primary':'')+'" href="'+esc(url)+'">'+esc(label)+'</a>';
+const noData=(message)=>'<p class="empty">'+esc(message)+'</p>';
+function loading(target,message='Loading approved research data…'){target.innerHTML=noData(message)}
+function clean(){disposers.forEach(f=>f());disposers=[]}
+function pageHeader(title,description,actions='',eyebrow=''){main.innerHTML=hero(title,description,actions,eyebrow)+'<div id="body"></div>';return el('body')}
+function historyPlot(id,rows,key){
+  const last=Math.max(...rows.map(x=>x[key]||0)), defaultStep=last>1e6?1e6:last>1000?100000:1;
+  const opts=key==='empty_share'?{key,floor:.35,ceiling:Math.max(.55,Math.ceil(last*20)/20),format:v=>pct(v,0)}:
+    {key,step:defaultStep,format:key==='empty_per_trip'?v=>num(v,1):compact};
+  lineChart(el(id),rows,opts);
+}
+function jobLinks(jobs){
+  return jobs.length?jobs.map(j=>'<a class="list-row" href="#job/'+esc(j.id)+'"><span>'+esc(j.question)+'</span>'+tag(j.status==='completed'?'sim':j.status==='queued'?'proxy':'',j.status)+'</a>').join(''):noData('No local jobs have been recorded.');
+}
+
+async function overview(body){
+  loading(body);const d=await api('/overview');if(!body.isConnected)return;
+  const a=d.history.summary;
+  const reportEffects=d.ive_effects.map(r=>{
+    const format=v=>r.metric==='served_rate'?signed(v*100,2)+' pp':r.metric==='contribution'?money(v,1):signed(v)+' mi';
+    return '<div class="inline-stat"><span>'+esc(metricLabels[r.metric])+'</span><b class="'+(r.metric==='total_miles'?'danger':'')+'">'+esc(format(r.mean))+'</b><small>95% paired interval '+esc(format(r.ci95_low)+' to '+format(r.ci95_high))+'</small></div>';
+  }).join('');
+  body.innerHTML='<div class="metrics">'+stat('Completed trips',compact(a.completed_trips),'Completed driverless trips')+
+    stat('Total fleet mileage',compact(a.total_miles),'Vehicle miles reported')+
+    stat('Empty-mile share',pct(a.empty_share,2),'Pickup and pre-acceptance miles')+
+    stat('Reporting coverage',num(d.history.month_count)+' months',d.history.query.start+' through '+d.history.query.end)+'</div>'+
+    '<div class="split">'+panel('Operational history','Empty-mile share by reporting month', '<div class="chart-wrap"><canvas id="trends" class="chart" aria-label="Historical empty-mile share"></canvas></div><div class="legend"><span><i></i>Monthly empty-mile share</span></div>'+reportSource(d.history.source),tag('obs','Observed CPUC'))+
+    panel('IVE 2.0 vs IVE 1.0','Base case · paired independent simulation days',reportEffects+
+      '<div class="notice"><strong>More mileage, uncertain economics.</strong> The contribution interval spans a gain and a loss.</div><a href="#benchmark">Review paired benchmarks →</a>',badgeSimulation)+'</div>'+
+    '<div class="split equal">'+panel('Recent research','Persistent local experiment registry',jobLinks(d.jobs.slice(0,3)),link('#experiments','Open studio'))+
+    panel('Research scope','Driverless deployment filings and reproducible scenario analysis',
+      '<p class="grid-note">'+esc(Object.values(d.policies).join(' · '))+'</p><div class="notice">No observed vehicle trajectories or parcel itineraries. Travel, demand and economic assumptions remain modeled.</div><div class="links"><a href="#data">Filing evidence <span class="link-launch">↗</span></a><a href="#idle">Idle value research <span class="link-launch">↗</span></a></div>')+'</div>';
+  historyPlot('trends',d.history.series,'empty_share');
+}
+async function historical(body){
+  body.innerHTML=panel('Reporting window','Date bounds apply to filed months. Use full quarters for quarterly views.',
+    '<form id="history-form" class="toolbar history-controls">'+
+    field('Reporting grain','grain',select(opt('month','Monthly','month')+opt('quarter','Quarterly','month')))+
+    field('Start month','start','<input type="month" value="2025-01" required>')+field('End month','end','<input type="month" value="2026-09" required>')+
+    '<label>Trend metric'+select(Object.entries(chartLabels).map(([k,v])=>opt(k,v,'empty_share')).join('')).replace('<select','<select id="trend-metric"')+'</label>'+
+    '<button class="button primary" type="submit">Apply filters</button><a class="button" id="history-download" href="/api/v1/history.csv">Download CSV</a></form>',tag('obs','Observed CPUC'))+
+    '<div id="history-content" class="section-gap"></div>';
+  const form=el('history-form'),target=el('history-content');let latest;
+  function paint(){
+    const m=el('trend-metric').value;if(!latest)return;
+    target.innerHTML=panel(chartLabels[m],latest.query.start+' to '+latest.query.end,
+      '<canvas id="history-chart" class="chart" aria-label="'+esc(chartLabels[m])+' by period"></canvas>'+
+      table(['Period','Completed','Fleet mi','Occupied mi','Empty mi','Empty share','Empty mi/trip'],latest.series.map(r=>[r.period,num(r.completed_trips),num(r.total_miles,1),num(r.occupied_miles,1),num(r.empty_miles,1),pct(r.empty_share,2),num(r.empty_per_trip,2)]),'tall')+reportSource(latest.source))+
+      '<div class="section-gap">'+panel('Reporting coverage','Reported tract rows by month and county. This does not establish where Waymo accepted trips.',
+      table(['Month','County FIPS','Reported tracts'],latest.coverage_rows.map(r=>[r.month,r.county_fips,num(r.reported_tracts)]),'tall')+
+      '<div class="row section-gap">'+link('#library/data','Data dictionary')+link('/api/v1/provenance','Source manifest')+'</div>',tag('proxy','Reporting footprint'))+'</div>';
+    historyPlot('history-chart',latest.series,m);
+  }
+  async function apply(e){
+    e?.preventDefault();loading(target);const q=new URLSearchParams(readForm(form)).toString();
+    try{latest=await api('/history?'+q);el('history-download').href='/api/v1/history.csv?'+q;paint()}catch(error){latest=null;problem(target,error)}
+  }
+  form.onsubmit=apply;el('trend-metric').onchange=paint;await apply();
+}
+async function benchmarkPage(body){
+  const formatter=(m,v)=>m==='served_rate'?signed(v*100,2)+' pp':m==='contribution'?money(v,2):signed(v,2);
+  body.innerHTML=panel('Comparison controls','Baseline and intervals are defined in the frozen experiment outputs.',
+    '<div class="toolbar"><label>Published research<select id="bench-phase">'+opt('45','Phase 4.5 · Idle value','45')+opt('3','Phase 3 · Repositioning','45')+'</select></label><label>Condition<select id="bench-case"></select></label><label>Paired metric<select id="bench-metric">'+Object.entries(metricLabels).map(([k,v])=>opt(k,v,'total_miles')).join('')+'</select></label></div>',badgeSimulation)+
+    '<div id="bench-output" class="section-gap"></div>';
+  let d;
+  function paint(){
+    const c=el('bench-case').value,m=el('bench-metric').value,target=el('bench-output');
+    const group=d.summary.filter(r=>r.case===c);
+    const risks=d.risk.filter(r=>r.case===c&&r.completion_tolerance_pp===1);
+    const comparisons=d.effects.filter(r=>r.case===c&&r.metric===m);
+    target.innerHTML=panel('Absolute policy outcomes','Mean across comparable simulation days. Pareto labels use the source phase’s objectives.',
+      table(['Policy','Completion','Fleet mi','Fully empty mi','Served wait P95','Packages','Modeled USD','Energy kWh','Pareto'],group.map(r=>[d.policies[r.policy]||r.policy,pct(r.served_rate,2),num(r.total_miles,1),num(r.completely_empty_miles??r.empty_miles,1),num(r.wait_p95_served_s,1),num(r.parcels_delivered,2),money(r.contribution),num(r.traction_kwh,1),r.frontier?'On frontier':'—']))+reportSource(d.source))+
+      '<div class="section-gap">'+panel('Paired effects · '+(metricLabels[m]||m),'A nominal interval spanning zero does not establish an advantage.',
+        comparisons.length?table(['Policy','Reference','Mean difference','95% lower','95% upper','Days'],comparisons.map(r=>[d.policies[r.policy]||r.policy,d.policies[r.reference]||r.reference,formatter(m,r.mean),formatter(m,r.ci95_low),formatter(m,r.ci95_high),r.n]),'tall'):noData('This metric was not paired in the selected publication.'))+'</div>'+
+      (risks.length?'<div class="section-gap">'+panel('Passenger protection','Daily breaches of completion or all-request resolution tolerance',
+        table(['Policy','Violations','Rate','95% lower','95% upper'],risks.map(r=>[d.policies[r.policy]||r.policy,r.violations+' / '+r.n,pct(r.rate),pct(r.ci95_low),pct(r.ci95_high)])))+'</div>':'');
+  }
+  async function load(){
+    const phase=el('bench-phase').value;loading(el('bench-output'));
+    try{const incoming=await api('/benchmark?phase='+phase);
+      if(!body.isConnected||el('bench-phase').value!==phase)return;
+      d=incoming;
+      const all=[...new Set(d.summary.map(r=>r.case))];
+      el('bench-case').innerHTML=selectedOptions(all,d.phase==='45'?'base':'medium');
+      const metrics=new Set(d.effects.map(row=>row.metric));
+      el('bench-metric').innerHTML=[...metrics].map(k=>opt(k,metricLabels[k]||nice(k),d.phase==='45'?'total_miles':'empty_miles')).join('');
+      paint();
+    }catch(e){problem(el('bench-output'),e)}
+  }
+  el('bench-phase').onchange=load;el('bench-case').onchange=paint;el('bench-metric').onchange=paint;await load();
+}
+
+async function simulation(body){
+  const names=['vehicles','passenger_scale','delivery_scale','battery_kwh','chargers','mile_cost','hours','seed'];
+  body.innerHTML=panel('Simulation configuration','Run a real local simulation with pinned model settings.',
+    '<form id="sim-form"><div class="form-grid three">'+field('Operating condition','case',select(selectedOptions(cases,'base')))+
+    field('Policy','policy',select(Object.entries(policyLabels).filter(([k])=>k!=='reposition').map(([k,v])=>opt(k,v,'stay')).join('')))+
+    field('Fleet size','vehicles',numberInput(12,6,24))+field('Passenger demand multiplier','passenger_scale',numberInput(1,.4,1.8,.1))+
+    field('Parcel demand multiplier','delivery_scale',numberInput(1,0,1.8,.1))+field('Battery capacity (kWh)','battery_kwh',numberInput(65,45,85))+
+    field('Depot charging plugs','chargers',numberInput(2,1,5))+field('Non-energy cost (USD/mi)','mile_cost',numberInput(.38,.10,1.5,.01))+
+    field('Demand horizon (hours)','hours',select([6,12,24].map(v=>opt(String(v),v+' hours','24')).join('')))+
+    field('Random seed','seed',numberInput(65000,65000,99999))+'</div><button class="button primary" id="launch-sim" type="submit">Run simulation</button></form>',badgeSimulation)+
+    '<div class="section-gap" id="sim-job"></div><div class="section-gap" id="sim-output"></div>';
+  const form=el('sim-form'), job=el('sim-job'), out=el('sim-output'), start=el('launch-sim');
+  form.onsubmit=async(e)=>{
+    e.preventDefault();start.disabled=true;out.innerHTML='';
+    try{
+      const row=await api('/playback',readForm(form,names));
+      await watchJob(row.id,job,async found=>{
+        start.disabled=false;
+        if(found.status!=='completed')return problem(out,found.report?.error||nice(found.status));
+        const r=await api('/receipts/'+found.report.receipt);
+        playback(out,r.output,row.id);
+      },{compact:true});
+    }catch(error){start.disabled=false;problem(job,error)}
+  };
+}
+function clock(time){const s=Math.floor(time);return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')}
+function playback(target,result,jobId){
+  const m=result.metrics;
+  target.innerHTML='<div class="metrics">'+stat('Passenger completions',num(m.completed_trips),num(m.requests)+' requests')+
+    stat('Fleet miles',num(m.total_miles,1),'Actual simulated legs')+stat('Packages delivered',num(m.parcels_delivered),num(m.parcels_offered)+' offers')+
+    stat('Traction energy',num(m.traction_kwh,1)+' kWh','Simulated battery consumption')+'</div>'+
+    panel('West LA playback','Schematic movement between modeled zone centers. The event ledger supplies all movement times and purposes.',
+      '<canvas id="fleet-map" class="map" aria-label="Schematic simulation playback between West LA zones"></canvas>'+
+      '<div class="timeline">'+button('play-toggle','Play',true)+'<label>Simulation time<input id="scrub" aria-label="Simulation time" type="range" min="0" max="'+result.end+'" value="0"></label><output id="sim-clock" class="mono">00:00:00</output></div>'+
+      '<div class="toolbar section-gap"><label>Playback speed<select id="speed">'+[60,300,900].map(x=>opt(String(x),x+'×','300')).join('')+'</select></label><label>Vehicle<select id="vehicle">'+result.initial.map(v=>opt(String(v.id),'Vehicle '+v.id,'0')).join('')+'</select></label>'+
+      button('reset-time','Reset')+button('map-zoom','Zoom in')+button('map-out','Zoom out')+button('map-home','Reset map')+
+      link('/api/v1/jobs/'+jobId+'/report.json','Manifest')+'</div>'+
+      '<div class="legend"><span><i></i>Stationary or passenger</span><span><i class="blue"></i>Empty movement</span><span><i class="amber"></i>Cargo</span></div><div id="vehicle-state" class="notice" aria-live="polite"></div>',tag('proxy','Zone geometry'))+
+    '<div class="section-gap">'+panel('Vehicle event inspection','Verified state transitions for the selected vehicle','<div id="vehicle-events"></div>')+'</div>';
+  const range=el('scrub'),display=el('sim-clock'),vehicle=el('vehicle'),note=el('vehicle-state');
+  let t=0,playing=false,timer=0,last=0,lastLabel='',view;
+  const legs=byKey(result.legs,x=>x.vehicle),trans=byKey(result.transitions,x=>x[1]);
+  const zoneFor=Object.fromEntries(result.zones.map(z=>[z.id,z]));
+  function location(v){
+    const ls=legs[v.id]||[];let prior;
+    for(const leg of ls){
+      if(t>=leg.depart&&t<leg.arrive)return {leg,a:leg.origin,b:leg.destination,f:(t-leg.depart)/(leg.arrive-leg.depart)};
+      if(leg.arrive<=t)prior=leg;else break;
+    }
+    return {a:prior?.destination||v.zone};
+  }
+  view=zoneMap(el('fleet-map'),result.zones,ctx=>{
+    drawZones(ctx);
+    const {ctx:pen,c,point}=ctx;
+    for(const [index,v] of result.initial.entries()){
+      const pos=location(v);let [x,y]=point(zoneFor[pos.a]);
+      const chosen=String(v.id)===vehicle.value;
+      if(pos.leg){const [endX,endY]=point(zoneFor[pos.b]);if(chosen){pen.strokeStyle=c('blue');pen.setLineDash([5,5]);pen.beginPath();pen.moveTo(x,y);pen.lineTo(endX,endY);pen.stroke();pen.setLineDash([])}x+=(endX-x)*pos.f;y+=(endY-y)*pos.f}
+      else{x+=5*Math.cos(index*2.39);y+=5*Math.sin(index*2.39)}
+      pen.fillStyle=pos.leg?(pos.leg.purpose.includes('cargo')?c('amber'):pos.leg.purpose==='passenger'?c('mint'):c('blue')):c('mint');
+      pen.strokeStyle=c('bg');pen.lineWidth=2;pen.beginPath();pen.arc(x,y,chosen?7:4,0,Math.PI*2);pen.fill();pen.stroke();
+      if(chosen){pen.strokeStyle=c('text');pen.lineWidth=1;pen.stroke()}
+    }
+  });
+  function show(){
+    range.value=String(Math.floor(t));display.textContent=clock(t);view.paint();
+    const id=Number(vehicle.value),states=trans[id]||[],v=result.initial.find(v=>v.id===id),pos=location(v),s=states.filter(r=>r[0]<=t).at(-1)?.[3]||'parked';
+    const label='Vehicle '+id+' · '+nice(s)+' · '+(pos.leg?(zoneFor[pos.a].name+' → '+zoneFor[pos.b].name):zoneFor[pos.a].name);
+    if(label!==lastLabel){note.textContent=label;lastLabel=label}
+  }
+  function frame(now){
+    if(!playing||!target.isConnected)return;
+    if(last)t=Math.min(result.end,t+(now-last)/1000*Number(el('speed').value));
+    last=now;show();
+    if(t>=result.end){playing=false;el('play-toggle').textContent='Play';return}
+    timer=requestAnimationFrame(frame);
+  }
+  el('play-toggle').onclick=()=>{if(t>=result.end)t=0;playing=!playing;last=0;el('play-toggle').textContent=playing?'Pause':'Play';if(playing)timer=requestAnimationFrame(frame);else cancelAnimationFrame(timer)};
+  range.oninput=()=>{t=Number(range.value);show()};
+  el('reset-time').onclick=()=>{playing=false;cancelAnimationFrame(timer);el('play-toggle').textContent='Play';t=0;show()};
+  el('map-zoom').onclick=()=>view.zoom(1.25);el('map-out').onclick=()=>view.zoom(.8);el('map-home').onclick=()=>view.reset();
+  function states(){el('vehicle-events').innerHTML=table(['Time','Previous','Next'],(trans[vehicle.value]||[]).map(r=>[clock(r[0]),nice(r[2]),nice(r[3])]),'tall');show()}
+  vehicle.onchange=states;states();
+  disposers.push(()=>{playing=false;cancelAnimationFrame(timer);view.dispose()});
+}
+async function idleLab(body){
+  const d=await api('/idle');if(!body.isConnected)return;
+  body.innerHTML='<div class="split">'+panel('Idle Value Map','Published opportunity quotes grouped by merchant zone and offer window.',
+    '<div class="toolbar"><label>Policy study<select id="idle-version">'+opt('v1','IVE 1.0','v2')+opt('v2','IVE 2.0','v2')+'</select></label><label>Window start<select id="idle-hour"></select></label>'+
+    '<label>Zone<select id="idle-zone"></select></label>'+button('idle-zoom','Zoom in')+button('idle-reset','Reset map')+'</div><canvas class="map section-gap" id="idle-map" aria-label="Schematic Idle Value Map"></canvas>'+reportSource('CAMS-derived research zones · schematic centers, no live traffic'),tag('proxy','Proxy geography'))+
+    panel('Opportunity detail','Conditional quote metrics, not merchant demand or policy deployment evidence.',
+    '<div id="idle-detail"></div><div class="notice">Values are modeled USD. An estimate may be unobserved, infeasible or selected from only a few synthetic days.</div>',badgeSimulation)+'</div>'+
+    '<div class="split equal">'+panel('Revenue & distance sensitivity','Fixed-policy outside-carrier substitution assumptions.',
+      '<div class="toolbar"><label>Outside miles/order<select id="outside-mi"></select></label><label>Outside fee/order<select id="outside-fee"></select></label></div><div id="outside-detail" class="section-gap"></div>')+
+    panel('Decision trace','Frozen Phase 4.5 IVE 2.0 trace. Scores and risk are forecasts at that decision.',
+      '<label>Decision tick<select id="decision-select"></select></label><div id="decision-body" class="section-gap"></div>')+'</div>';
+  let current=[];
+  const view=zoneMap(el('idle-map'),d.zones,ctx=>drawZones(ctx,z=>current.find(x=>x.merchant_zone===z.id)?.mean_value));
+  disposers.push(()=>view.dispose());
+  el('idle-zoom').onclick=()=>view.zoom(1.25);el('idle-reset').onclick=()=>view.reset();
+  function details(){
+    const hour=Number(el('idle-hour').value);
+    current=d[el('idle-version').value].filter(r=>r.hour_block===hour);
+    const z=current.find(r=>r.merchant_zone===el('idle-zone').value);
+    el('idle-detail').innerHTML=z?table(['Metric','Value'],[
+      ['Mean offer value',money(z.mean_value,2)],['Modeled shortage risk',pct(z.mean_risk,1)],['Idle survival',pct(z.mean_idle_survival??z.mean_survival,1)],
+      ['Value interval',z.value_ci95_low==null?'—':money(z.value_ci95_low,2)+' to '+money(z.value_ci95_high,2)],
+      ['Feasible support',num(z.feasible_ticks??z.quoted)],['Quote break-even',money(z.mean_break_even,2)],['Screening outcome',nice(z.screening_label??z.action)]])
+      :noData('No published observation for this zone and window.');
+    view.paint();
+  }
+  function hours(){
+    const series=d[el('idle-version').value];
+    el('idle-hour').innerHTML=[...new Set(series.map(x=>x.hour_block))].sort((a,b)=>a-b).map(h=>opt(String(h),String(h).padStart(2,'0')+':00 – '+String(h+4).padStart(2,'0')+':00','8')).join('');
+    details();
+  }
+  el('idle-zone').innerHTML=d.zones.map(z=>opt(z.id,z.name,'village')).join('');
+  el('idle-hour').onchange=details;el('idle-zone').onchange=details;el('idle-version').onchange=hours;hours();
+  const sensitivity=d.outside.filter(r=>r.case==='base');
+  const outside=(id,key,initial)=>{
+    el(id).innerHTML=[...new Set(sensitivity.map(r=>r[key]))].map(v=>opt(String(v),String(v),String(initial))).join('');
+  };
+  outside('outside-mi','assumed_miles_per_outside_order',5);outside('outside-fee','assumed_fee',10);
+  function sensitivityView(){
+    const found=sensitivity.find(r=>r.assumed_miles_per_outside_order===Number(el('outside-mi').value)&&r.assumed_fee===Number(el('outside-fee').value));
+    el('outside-detail').innerHTML=found?table(['Counterfactual measure','Value'],[
+      ['System mileage change',signed(found.mean_system_delta_miles,1)+' mi/day'],['Modeled contribution change',money(found.mean_delta_contribution,2)+'/day'],
+      ['Outside mileage break-even',num(found.break_even_miles_per_displaced_order,2)+' mi/order'],['Outside fee break-even',money(found.break_even_external_fee,2)+'/order']]):noData('No matched sensitivity row.');
+  }
+  el('outside-mi').onchange=sensitivityView;el('outside-fee').onchange=sensitivityView;sensitivityView();
+  const all=await api('/decisions');if(!body.isConnected)return;
+  const first=all.find(x=>x.selected==='delivery')??all[0];
+  el('decision-select').innerHTML=all.map(x=>opt(String(x.index),clock(x.time)+' · '+nice(x.selected),String(first.index))).join('');
+  async function getDecision(){
+    const target=el('decision-body');loading(target);
+    try{const tick=await api('/decisions/'+el('decision-select').value);
+      target.innerHTML='<p class="grid-note">'+esc('Selected '+nice(tick.selected)+' · '+tick.reason)+'</p>'+
+        (tick.actions.length?table(['Action','Vehicle','Physical','Admissible','Gross USD','Direct cost USD','Positioning USD','Future delivery USD','Opportunity cost USD','Net USD','Risk','Idle survival','Decision rationale'],
+          tick.actions.map(r=>[nice(r.action.kind),r.action.vehicle??'—',r.action.physical?'Yes':'No',r.passes?'Yes':'No',money(r.action.gross,2),
+            money(r.action.direct_cost,2),money(r.positioning,2),money(r.future_delivery,2),money(r.opportunity,2),money(r.value,2),pct(r.risk),pct(r.action.idle_probability),r.rationale]),'tall'):noData('A passenger backlog vetoed optional actions.'));
+    }catch(e){problem(target,e)}
+  }
+  el('decision-select').onchange=getDecision;await getDecision();
+}
+async function researchAgent(body){
+  body.innerHTML=panel('Research question','Offline rules interpret a bounded vocabulary. Review the proposed study before running it.',
+    '<form id="agent-form"><label>Question<textarea name="question" id="agent-question" maxlength="750" required placeholder="Compare IVE 1 and IVE 2 under a demand shock"></textarea></label>'+
+    '<div class="toolbar section-gap"><button class="button primary" type="submit">Review plan</button>'+button('example-question','Use example')+'</div></form>',tag('sim','Offline rules v1'))+
+    '<div id="agent-plan" class="section-gap"></div><div id="agent-job" class="section-gap"></div><div id="agent-output" class="section-gap"></div>';
+  el('example-question').onclick=()=>el('agent-question').value='Compare IVE 1 and IVE 2 under a demand shock';
+  const form=el('agent-form'),target=el('agent-plan');
+  form.onsubmit=async e=>{
+    e.preventDefault();const payload=readForm(form);loading(target,'Preparing the study plan…');
+    try{
+      const p=await api('/plan',payload);
+      target.innerHTML=panel('Proposed research plan',p.objective,table(['Plan field','Value'],[
+        ['Intent',p.intent],['Policies',p.policies.join(', ')||'Filed data'],['Conditions',p.cases.join(', ')||'Reporting period'],
+        ['Primary days',p.seeds.length],['Maximum policy-days',p.max_runs],['Stopping rule',p.stopping_rule]])+
+        '<div class="notice">'+esc(p.assumptions.join(' '))+'</div>'+button('confirm-agent','Run approved plan',true),tag('sim','Plan · not yet executed'));
+      el('confirm-agent').onclick=async()=>{
+        el('confirm-agent').disabled=true;
+        try{
+          const run=await api('/agent',payload);
+          await watchJob(run.id,el('agent-job'),job=>reportView(el('agent-output'),job));
+        }catch(error){problem(el('agent-output'),error);el('confirm-agent').disabled=false}
+      };
+    }catch(error){problem(target,error)}
+  };
+}
+async function reportView(target,job){
+  const r=job.report;
+  if(!r)return;
+  if(r.kind&&job.status==='completed'){
+    const receipt=await api('/receipts/'+r.receipt);
+    if(r.kind==='playback'){playback(target,receipt.output,job.id);return}
+    experimentResult(target,receipt,job.id);return;
+  }
+  if(!r.claims){
+    problem(target,r.error||nice(job.status));return;
+  }
+  target.innerHTML=panel('Research report',r.decision,
+    '<div class="toolbar">'+link('/api/v1/jobs/'+job.id+'/report.md','Download Markdown')+link('/api/v1/jobs/'+job.id+'/report.json','Download JSON')+'</div>'+
+    (!r.claims.length?'<div class="notice">'+esc(r.decision)+'</div>':'')+
+    '<div id="generated-statement" class="section-gap"></div><div id="evidence-output" class="section-gap"></div>',tag('sim',r.provider));
+  el('generated-statement').innerHTML=r.claims.length?table(['Scope','Policy / reference','Metric','Estimate','Interval','Evidence'],r.claims.map(c=>[
+    nice(c.scope),c.policy?(c.policy+(c.baseline?' / '+c.baseline:'')):'Filed record',metricLabels[c.metric]||nice(c.metric),
+    c.unit.startsWith('fraction')?(c.baseline&&c.statistic.includes('difference')?signed(c.value*100,2)+' pp':pct(c.value,2)):num(c.value,3)+' '+c.unit,
+    c.interval?c.interval.map(n=>num(n,4)).join(' to '):'—',c.receipt.slice(0,10)]),'tall'):'';
+  el('evidence-output').innerHTML='<h3>Evidence receipts</h3>'+r.evidence.map(e=>'<div class="row section-gap">'+tag(e.source.tool==='historical'?'obs':'sim',e.scope)+
+    '<a class="mono" href="/api/v1/receipts/'+esc(e.receipt)+'">'+esc(e.receipt)+'</a></div>').join('')+
+    '<h3>Conditional recommendations</h3><ul>'+r.recommendations.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
+    '<p class="notice">Research conditions, methodology and source fingerprints are in the downloadable report.</p>';
+}
+function experimentResult(target,receipt,jobId){
+  const a=receipt.output.analysis;
+  const keys=['served_rate','total_miles','completely_empty_miles','resolution_mean_s','parcels_delivered','contribution','traction_kwh'];
+  const tbody=Object.entries(a.means).map(([p,v])=>[policyLabels[p]||p,...keys.map(k=>metricValue(k,v[k]?.mean)),a.pareto.includes(p)?'On frontier':'—']);
+  const contrasts=Object.entries(a.paired_effects).flatMap(([p,obj])=>keys.filter(k=>obj[k]).map(k=>[policyLabels[p]||p,metricLabels[k],
+    k==='served_rate'?signed(obj[k].mean*100,2)+' pp':signed(obj[k].mean,2),num(obj[k].ci95_low,4),num(obj[k].ci95_high,4),obj[k].n]));
+  target.innerHTML=panel('Experiment results','Paired synthetic days · baseline '+(policyLabels[a.baseline]||a.baseline),
+    table(['Policy',...keys.map(k=>metricLabels[k]),'Pareto'],tbody)+reportSource('Evidence '+receipt.id)+
+    '<div class="toolbar section-gap">'+link('/api/v1/jobs/'+jobId+'/report.json','Manifest JSON')+
+      link('/api/v1/jobs/'+jobId+'/report.md','Download report')+link('/api/v1/receipts/'+receipt.id,'Full evidence')+'</div>',badgeSimulation)+
+    '<div class="section-gap">'+panel('Paired effects','Signed means and nominal 95% intervals. Completion bounds are fractions.',
+      contrasts.length?table(['Policy','Metric','Difference','95% lower','95% upper','Days'],contrasts,'tall'):noData('At least two paired days are required for intervals.'))+'</div>';
+}
+async function experiments(body){
+  const jobs=await api('/jobs');if(!body.isConnected)return;
+  body.innerHTML='<div class="split equal">'+panel('Paired experiment','The first selected policy is the comparison baseline. Both policies see identical exogenous cohorts.',
+    '<form id="studio-form"><div class="form-grid">'+field('Condition','case',select(selectedOptions(cases,'base')))+
+    field('Baseline policy','baseline',select(Object.keys(policyLabels).filter(k=>!['cruise','demand','balance','flow'].includes(k)).map(k=>opt(k,policyLabels[k],'stay')).join('')))+
+    field('Alternative policy','alternate',select(Object.keys(policyLabels).filter(k=>!['cruise','demand','balance','flow'].includes(k)).map(k=>opt(k,policyLabels[k],'ive2')).join('')))+
+    field('Replications','replications',numberInput(8,1,32))+field('First seed','seed',numberInput(65100,65000,99968))+
+    field('Fleet size','vehicles',numberInput(12,6,24))+field('Passenger demand multiplier','passenger_scale',numberInput(1,.4,1.8,.1))+
+    field('Parcel demand multiplier','delivery_scale',numberInput(1,.4,1.8,.1))+'</div>'+
+    '<p class="grid-note" id="studio-budget">16 policy-days · maximum 96 per experiment</p><button class="button primary" type="submit">Run paired experiment</button></form>',badgeSimulation)+
+    panel('Previous work','Open a durable job to inspect results, evidence or progress.',jobLinks(jobs))+'</div><div id="studio-job" class="section-gap"></div><div id="studio-output" class="section-gap"></div>';
+  const form=el('studio-form');
+  form.oninput=()=>el('studio-budget').textContent=(Number(form.elements.replications.value)*2)+' policy-days · maximum 96 per experiment';
+  form.onsubmit=async e=>{
+    e.preventDefault();const obj=readForm(form,['replications','seed','vehicles','passenger_scale','delivery_scale']);
+    if(obj.baseline===obj.alternate)return problem(el('studio-job'),'Choose distinct policies for paired comparison.');
+    try{
+      const job=await api('/experiment',{case:obj.case,policies:[obj.baseline,obj.alternate],seeds:Array.from({length:obj.replications},(_,i)=>obj.seed+i),
+                                         vehicles:obj.vehicles,passenger_scale:obj.passenger_scale,delivery_scale:obj.delivery_scale});
+      await watchJob(job.id,el('studio-job'),found=>reportView(el('studio-output'),found));
+    }catch(e){problem(el('studio-job'),e)}
+  };
+}
+async function libraryPage(body,initial){
+  const docs=await api('/library');if(!body.isConnected)return;
+  body.innerHTML='<div class="split">'+panel('Selected document','Approved project documentation','<article id="library-content" class="report-text"></article>')+
+    panel('Find a document','Filter the approved research corpus','<label>Search by title<input id="library-search" type="search" placeholder="Try IVE, audit, or learning"></label><div id="library-list" class="library-list section-gap"></div>')+'</div>';
+  let chosen=docs.some(d=>d.id===initial)?initial:'phase45';
+  async function open(id){
+    chosen=id;paint();
+    const d=await api('/library/'+id);if(!body.isConnected||chosen!==id)return;
+    safeMarkdown(el('library-content'),d.markdown);
+  }
+  function paint(){
+    const q=el('library-search').value.toLowerCase();
+    const target=el('library-list');
+    target.innerHTML=docs.filter(d=>d.title.toLowerCase().includes(q)).map(d=>'<button type="button" class="button '+(d.id===chosen?'active':'')+'" data-doc="'+esc(d.id)+'">'+esc(d.title)+'</button>').join('')||noData('No document matches this filter.');
+    target.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>open(b.dataset.doc).catch(e=>problem(el('library-content'),e)));
+  }
+  el('library-search').oninput=paint;
+  await open(chosen);
+}
+const pages={
+  overview:['Command Center','Urban mobility operations, fleet economics, and reproducible research.',overview,'Research workspace'],
+  data:['Data Intelligence','Explore published Waymo driverless deployment filings by reporting period.',historical,'Observed data'],
+  simulation:['Fleet Simulation','Run operational scenarios and inspect event-level fleet behavior.',simulation,'Scenario modeling'],
+  idle:['Idle Value Lab','Examine the economics and risks of putting idle autonomous capacity to work.',idleLab,'Passenger-first logistics'],
+  benchmark:['Strategy Benchmark','Compare mileage, passenger service, energy, and contribution under explicit conditions.',benchmarkPage,'Paired policy evidence'],
+  agent:['Research Agent','Run bounded local studies with traceable evidence and documented assumptions.',researchAgent,'Offline research tools'],
+  experiments:['Experiment Studio','Configure paired scenarios and retrieve reproducible local experiment records.',experiments,'Research controls'],
+  library:['Research Library','Browse the research, methods, assumptions, and audits behind GhostMiles.',libraryPage,'Documentation'],
+};
+async function route(){
+  clean();const version=++generation;
+  const [key,initial]=location.hash.slice(1).split('/');
+  const name=key==='job'?'experiments':pages[key]?key:'overview',p=pages[name];
+  document.querySelectorAll('[data-page]').forEach(a=>{const active=a.dataset.page===name;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  el('breadcrumb').textContent=key==='job'?'Local job':p[0];document.title='GhostMiles · '+p[0];
+  main.setAttribute('aria-busy','true');
+  const body=pageHeader(key==='job'?'Local job':p[0],key==='job'?'Inspect a durable local research record.':p[1],
+    name==='overview'?link('#agent','Start research ↗',true):'',p[3]);
+  loading(body);
+  try{
+    if(key==='job'){
+      body.innerHTML='<div id="retained-job"></div><div class="section-gap" id="retained-output"></div>';
+      await watchJob(initial,el('retained-job'),job=>reportView(el('retained-output'),job));
+    }else await p[2](body,initial);
+  }catch(e){if(body.isConnected)problem(body,e)}
+  if(version===generation)main.setAttribute('aria-busy','false');
+}
+const theme=document.documentElement;
+theme.dataset.theme=localStorage.getItem('ghost-theme')||'dark';
+el('appearance').onclick=()=>{theme.dataset.theme=theme.dataset.theme==='dark'?'light':'dark';localStorage.setItem('ghost-theme',theme.dataset.theme);
+ document.querySelectorAll('canvas').forEach(c=>c.dispatchEvent(new Event('ghost-theme')));};
+window.addEventListener('hashchange',route);route();

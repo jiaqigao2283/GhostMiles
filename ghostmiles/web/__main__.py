@@ -1,0 +1,231 @@
+"""Serve the GhostMiles research terminal on loopback only."""
+import argparse
+import csv
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from io import StringIO
+import json
+import logging
+from urllib.parse import parse_qs, urlsplit
+
+from ghostmiles.agent.contracts import DataUnavailable, HistoricalInput, ResearchError
+from ghostmiles.agent.render import markdown
+from ghostmiles.ingest import ROOT
+
+from . import data
+from .playback import PLAY_POLICIES
+from .service import Platform, QueueFull
+
+CACHE_CONTROL="no-store"
+STATIC={"/":("index.html","text/html"),"/styles.css":("styles.css","text/css"),
+        "/app.js":("app.js","text/javascript"),"/charts.js":("charts.js","text/javascript"),
+        "/workspace.js":("workspace.js","text/javascript")}
+
+
+class HTTPProblem(Exception):
+    def __init__(self,status,message):
+        self.status,self.message=status,message
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version="GhostMiles"
+
+    @property
+    def platform(self):
+        return self.server.platform
+
+    def allowed(self):
+        return {f"127.0.0.1:{self.server.server_port}",f"localhost:{self.server.server_port}"}
+
+    def serve(self,method):
+        try:
+            if self.headers.get("Host") not in self.allowed():
+                raise HTTPProblem(403,"Request must address the local research service")
+            if method=="POST":
+                origin=self.headers.get("Origin")
+                if origin and origin not in {f"http://{h}" for h in self.allowed()}:
+                    raise HTTPProblem(403,"Cross-origin mutation is prohibited")
+            request=urlsplit(self.path)
+            self.route(method,request.path,parse_qs(request.query,keep_blank_values=True))
+        except HTTPProblem as exc:
+            self.send_json(exc.status,{"error":{"status":exc.status,"message":exc.message}})
+        except QueueFull as exc:
+            self.send_json(429,{"error":{"status":429,"message":str(exc)}})
+        except (DataUnavailable,FileNotFoundError):
+            self.send_json(503,{"error":{"status":503,"message":"Required pinned research data are unavailable."}})
+        except (ResearchError,ValueError,TypeError):
+            # Do not serialize exception details containing attacker-controlled keys or paths.
+            self.send_json(422,{"error":{"status":422,"message":"Invalid input or unsupported research request. Check field bounds and identifiers."}})
+        except (BrokenPipeError,ConnectionResetError):
+            return
+        except Exception:
+            logging.exception("Local request failed")
+            self.send_json(500,{"error":{"status":500,"message":"The local research service encountered an error."}})
+
+    def do_GET(self):
+        self.serve("GET")
+
+    def do_POST(self):
+        self.serve("POST")
+
+    def route(self,method,path,query):
+        platform=self.platform
+        if method=="GET" and path in STATIC:
+            file,mime=STATIC[path]
+            return self.send_bytes(200,(ROOT/"web"/file).read_bytes(),mime)
+        if method=="GET" and path=="/api/v1/health":
+            return self.send_json(200,{"status":"ready","provider":"offline_rules_v1","local_only":True})
+        if method=="GET" and path=="/api/v1/overview":
+            hist=data.history(platform.tools,HistoricalInput())
+            bench=data.benchmark("45")
+            return self.send_json(200,{
+                "history":hist,"policies":{p:data.POLICY_LABELS[p] for p in PLAY_POLICIES},
+                "ive_effects":[r for r in bench["effects"] if r["case"]=="base" and r["policy"]=="ive2"
+                               and r["reference"]=="ive1" and r["metric"] in {"total_miles","served_rate","contribution"}],
+                "jobs":platform.registry.recent(6),"provider":"offline_rules_v1",
+                "sources":{"historical":"reports/PHASE1_FINDINGS.md","benchmark":"reports/PHASE45_FINDINGS.md"}})
+        if method=="GET" and path in {"/api/v1/history","/api/v1/history.csv"}:
+            if any(k not in {"grain","start","end"} or len(v)!=1 for k,v in query.items()):
+                raise HTTPProblem(422,"Invalid historical filter")
+            req=HistoricalInput(**{k:v[0] for k,v in query.items()})
+            out=data.history(platform.tools,req)
+            if path.endswith(".csv"):
+                buf=StringIO()
+                writer=csv.DictWriter(buf,list(out["series"][0]))
+                writer.writeheader()
+                writer.writerows(out["series"])
+                return self.send_bytes(200,buf.getvalue().encode(),"text/csv","ghostmiles-history.csv")
+            return self.send_json(200,out)
+        if method=="GET" and path=="/api/v1/provenance":
+            return self.send_json(200,json.loads((ROOT/"data/real/sources.json").read_text()))
+        if method=="GET" and path=="/api/v1/benchmark":
+            return self.send_json(200,data.benchmark(query.get("phase",["45"])[0]))
+        if method=="GET" and path=="/api/v1/idle":
+            return self.send_json(200,data.idle())
+        if method=="GET" and path=="/api/v1/decisions":
+            return self.send_json(200,[{k:v for k,v in row.items() if k!="actions"}|{"index":i}
+                                      for i,row in enumerate(data.trace())])
+        if method=="GET" and path.startswith("/api/v1/decisions/"):
+            token=path.rsplit("/",1)[-1]
+            if not token.isdigit() or len(token)>4 or int(token)>=len(data.trace()):
+                raise HTTPProblem(404,"Decision not found")
+            return self.send_json(200,data.trace()[int(token)])
+        if method=="GET" and path=="/api/v1/library":
+            return self.send_json(200,data.catalog())
+        if method=="GET" and path.startswith("/api/v1/library/"):
+            return self.send_json(200,data.document(path.rsplit("/",1)[-1]))
+        if method=="GET" and path=="/api/v1/jobs":
+            return self.send_json(200,platform.registry.recent())
+        if method=="POST" and path=="/api/v1/plan":
+            obj=self.read_json()
+            if set(obj)!={"question"}:
+                raise HTTPProblem(422,"Supply one research question")
+            try:
+                return self.send_json(200,platform.plan(obj["question"]))
+            except ResearchError as exc:
+                raise HTTPProblem(422,str(exc)) from None
+        if method=="POST" and path in {"/api/v1/agent","/api/v1/playback","/api/v1/experiment"}:
+            return self.send_json(202,platform.enqueue(path.rsplit("/",1)[-1],self.read_json()))
+        if path.startswith("/api/v1/jobs/"):
+            ids=path.removeprefix("/api/v1/jobs/").split("/")
+            jid=ids[0]
+            sub=ids[1:]
+            if method=="POST" and sub==["cancel"]:
+                self.read_json()
+                return self.send_json(200,{"cancel_requested":platform.registry.cancel(jid)})
+            if method=="GET":
+                entry=platform.registry.inspect(jid)
+                if not sub:
+                    return self.send_json(200,entry)
+                if sub==["events"]:
+                    return self.send_json(200,platform.registry.events(jid))
+                report=entry["report"]
+                if not report:
+                    raise HTTPProblem(409,"Report is not yet available")
+                if sub==["report.json"]:
+                    return self.send_bytes(200,json.dumps(report,indent=2).encode(),"application/json","ghostmiles-report.json")
+                if sub==["report.md"]:
+                    if "claims" not in report:
+                        return self.send_bytes(200,custom_markdown(report,platform).encode(),
+                                               "text/markdown","ghostmiles-experiment.md")
+                    return self.send_bytes(200,markdown(report).encode(),"text/markdown","ghostmiles-report.md")
+        if method=="GET" and path.startswith("/api/v1/receipts/"):
+            item=platform.registry.receipt(path.rsplit("/",1)[-1])
+            if not item:
+                raise HTTPProblem(404,"Evidence receipt not found")
+            return self.send_json(200,item)
+        raise HTTPProblem(404,"This local endpoint does not exist")
+
+    def read_json(self):
+        if self.headers.get_content_type()!="application/json":
+            raise HTTPProblem(415,"Use application/json")
+        length=int(self.headers.get("Content-Length","0"))
+        if not 0<length<=16_384:
+            raise HTTPProblem(413,"Request exceeds the local content limit")
+        self.connection.settimeout(5)
+        out=json.loads(self.rfile.read(length))
+        if not isinstance(out,dict):
+            raise HTTPProblem(422,"Expected a JSON object")
+        return out
+
+    def send_json(self,status,data):
+        self.send_bytes(status,json.dumps(data,ensure_ascii=False,allow_nan=False).encode(),"application/json")
+
+    def send_bytes(self,status,payload,mime,download=None):
+        self.send_response(status)
+        self.send_header("Content-Type",mime+"; charset=utf-8")
+        self.send_header("Content-Length",str(len(payload)))
+        self.send_header("Cache-Control",CACHE_CONTROL)
+        self.send_header("X-Content-Type-Options","nosniff")
+        self.send_header("X-Frame-Options","DENY")
+        self.send_header("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+        self.send_header("Referrer-Policy","no-referrer")
+        if download:
+            self.send_header("Content-Disposition",f'attachment; filename="{download}"')
+        self.end_headers()
+        self.wfile.write(payload)
+
+
+def custom_markdown(report,platform):
+    lines=["# GhostMiles experiment","",f"Status: {report['status']}","",
+           "Synthetic scenario. See the local evidence receipt for scientific provenance.",""]
+    if rid:=report.get("receipt"):
+        item=platform.registry.receipt(rid)
+        lines.extend([f"Evidence receipt: `{rid}`",f"Output digest: `{item['output_sha256']}`","","## Configuration","",
+                      "```json",json.dumps(report["input"],indent=2),"```",""])
+        out=item["output"]
+        if "analysis" in out:
+            lines+=["## Policy means","", "| Policy | Completion | Total miles | Contribution (modeled USD) |",
+                    "| --- | ---: | ---: | ---: |"]
+            for name,fields in out["analysis"]["means"].items():
+                f=lambda k:fields.get(k,{}).get("mean")
+                lines.append(f"| {name} | {f('served_rate')} | {f('total_miles')} | {f('contribution')} |")
+        else:
+            lines+=["## Playback totals",""]+[f"- {k}: {out['metrics'][k]}" for k in
+                    ("completed_trips","total_miles","parcels_delivered","traction_kwh")]
+    return "\n".join(lines)+"\n"
+
+
+def make_server(port=8766,platform=None):
+    server=ThreadingHTTPServer(("127.0.0.1",port),Handler)
+    server.platform=platform or Platform()
+    return server
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port",type=int,default=8766)
+    args=parser.parse_args()
+    logging.basicConfig(level=logging.INFO)
+    server=make_server(args.port)
+    print(f"GhostMiles research terminal · http://127.0.0.1:{server.server_port}",flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+        server.platform.close()
+
+
+if __name__=="__main__":
+    main()

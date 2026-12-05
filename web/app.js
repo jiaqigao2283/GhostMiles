@@ -220,15 +220,21 @@ async function idleLab(body){
   const d=await api('/idle');if(!body.isConnected)return;
   body.innerHTML='<div class="split">'+panel('Idle Value Map','Published opportunity quotes grouped by merchant zone and offer window.',
     '<div class="toolbar"><label>Policy study<select id="idle-version">'+opt('v1','IVE 1.0','v2')+opt('v2','IVE 2.0','v2')+'</select></label><label>Window start<select id="idle-hour"></select></label>'+
-    '<label>Zone<select id="idle-zone"></select></label>'+button('idle-zoom','Zoom in')+button('idle-reset','Reset map')+'</div><canvas class="map section-gap" id="idle-map" aria-label="Schematic Idle Value Map"></canvas>'+reportSource('CAMS-derived research zones · schematic centers, no live traffic'),tag('proxy','Proxy geography'))+
+    '<label>Zone<select id="idle-zone"></select></label><label>Map layer<select id="idle-layer"><option value="mean_value">Economic opportunity</option><option value="mean_risk">Shortage risk</option><option value="survival">Idle survival</option><option value="support">Feasible support</option></select></label>'+button('idle-zoom','Zoom in')+button('idle-reset','Reset map')+'</div><canvas class="map section-gap" id="idle-map" aria-label="Schematic Idle Value Map"></canvas><p id="idle-legend" class="source"></p>'+reportSource('CAMS-derived research zones · schematic centers, no live traffic'),tag('proxy','Proxy geography'))+
     panel('Opportunity detail','Conditional quote metrics, not merchant demand or policy deployment evidence.',
     '<div id="idle-detail"></div><div class="notice">Values are modeled USD. An estimate may be unobserved, infeasible or selected from only a few synthetic days.</div>',badgeSimulation)+'</div>'+
     '<div class="split equal">'+panel('Revenue & distance sensitivity','Fixed-policy outside-carrier substitution assumptions.',
-      '<div class="toolbar"><label>Outside miles/order<select id="outside-mi"></select></label><label>Outside fee/order<select id="outside-fee"></select></label></div><div id="outside-detail" class="section-gap"></div>')+
+      '<div class="toolbar"><label>Outside miles/order<input type="range" id="outside-mi" value="5"></label><label>Outside fee/order<input type="range" id="outside-fee" value="10"></label></div><div id="outside-detail" class="section-gap"></div><div id="outside-distance"></div><div id="outside-economics"></div>')+
     panel('Decision trace','Frozen Phase 4.5 IVE 2.0 trace. Scores and risk are forecasts at that decision.',
       '<label>Decision tick<select id="decision-select"></select></label><div id="decision-body" class="section-gap"></div>')+'</div>';
   let current=[];
-  const view=zoneMap(el('idle-map'),d.zones,ctx=>drawZones(ctx,z=>current.find(x=>x.merchant_zone===z.id)?.mean_value));
+  const layer=el('idle-layer');
+  const measure=row=>layer.value==='survival'?row?.mean_idle_survival??row?.mean_survival:
+    layer.value==='support'?row?.feasible_ticks??row?.quoted:row?.[layer.value];
+  const view=zoneMap(el('idle-map'),d.zones,ctx=>drawZones(ctx,z=>measure(current.find(x=>x.merchant_zone===z.id)),
+    {radius:(v,z)=>v==null?5:Math.min(17,7+6*Math.abs(v)/(Math.max(1,...current.map(r=>Math.abs(measure(r)||0)))))+(z.id===el('idle-zone').value?3:0),
+      fill:v=>v==null?ctx.c('surface'):layer.value==='mean_risk'||v<0?ctx.c('amber'):ctx.c('mint')}),
+    zone=>{el('idle-zone').value=zone.id;details()});
   disposers.push(()=>view.dispose());
   el('idle-zoom').onclick=()=>view.zoom(1.25);el('idle-reset').onclick=()=>view.reset();
   function details(){
@@ -240,6 +246,12 @@ async function idleLab(body){
       ['Value interval',z.value_ci95_low==null?'—':money(z.value_ci95_low,2)+' to '+money(z.value_ci95_high,2)],
       ['Feasible support',num(z.feasible_ticks??z.quoted)],['Quote break-even',money(z.mean_break_even,2)],['Screening outcome',nice(z.screening_label??z.action)]])
       :noData('No published observation for this zone and window.');
+    el('idle-legend').textContent=layer.selectedOptions[0].text+' · marker size tracks magnitude · hollow = unavailable · amber = '+(layer.value==='mean_risk'?'modeled shortage risk':'negative estimate');
+    const value=z?.mean_value, low=z?.value_ci95_low, high=z?.value_ci95_high;
+    if([value,low,high].every(Number.isFinite)){
+      const interval=document.createElement('div');el('idle-detail').prepend(interval);
+      intervalPlot(interval,[{label:'Mean value · 95% interval',value,low,high}],{format:v=>money(v,2)});
+    }
     view.paint();
   }
   function hours(){
@@ -248,19 +260,33 @@ async function idleLab(body){
     details();
   }
   el('idle-zone').innerHTML=d.zones.map(z=>opt(z.id,z.name,'village')).join('');
-  el('idle-hour').onchange=details;el('idle-zone').onchange=details;el('idle-version').onchange=hours;hours();
+  el('idle-hour').onchange=details;el('idle-zone').onchange=details;el('idle-version').onchange=hours;layer.onchange=details;hours();
   const sensitivity=d.outside.filter(r=>r.case==='base');
-  const outside=(id,key,initial)=>{
-    el(id).innerHTML=[...new Set(sensitivity.map(r=>r[key]))].map(v=>opt(String(v),String(v),String(initial))).join('');
-  };
-  outside('outside-mi','assumed_miles_per_outside_order',5);outside('outside-fee','assumed_fee',10);
   function sensitivityView(){
-    const found=sensitivity.find(r=>r.assumed_miles_per_outside_order===Number(el('outside-mi').value)&&r.assumed_fee===Number(el('outside-fee').value));
-    el('outside-detail').innerHTML=found?table(['Counterfactual measure','Value'],[
-      ['System mileage change',signed(found.mean_system_delta_miles,1)+' mi/day'],['Modeled contribution change',money(found.mean_delta_contribution,2)+'/day'],
-      ['Outside mileage break-even',num(found.break_even_miles_per_displaced_order,2)+' mi/order'],['Outside fee break-even',money(found.break_even_external_fee,2)+'/order']]):noData('No matched sensitivity row.');
+    const distances=Array.from(new Map(sensitivity.map(r=>[r.assumed_miles_per_outside_order,r])).values());
+    const fees=Array.from(new Map(sensitivity.map(r=>[r.assumed_fee,r])).values());
+    if(!distances.length||!fees.length)return;
+    const base=distances[0];
+    const plots=[
+      ['outside-mi','outside-distance',distances,'assumed_miles_per_outside_order','mean_system_delta_miles','Outside miles per order','System change · mi/day',base.break_even_miles_per_displaced_order],
+      ['outside-fee','outside-economics',fees,'assumed_fee','mean_delta_contribution','Outside fee · USD/order','Contribution change · USD/day',base.break_even_external_fee],
+    ];
+    for(const [input,target,rows,key,metric,xLabel,yLabel,threshold] of plots){
+      const control=el(input);
+      const points=rows.map(row=>({x:row[key],y:row[metric],label:'Published assumption'})).sort((a,b)=>a.x-b.x);
+      const lo=points[0],hi=points.at(-1);
+      control.min=lo.x;control.max=hi.x;control.step=.05;
+      const x=Number(control.value);
+      const y=hi.x===lo.x?lo.y:lo.y+(hi.y-lo.y)*(x-lo.x)/(hi.x-lo.x);
+      xyPlot(el(target),[{x,y,label:'Selected',selected:true}],{xLabel,yLabel,xFormat:v=>num(v,2),yFormat:v=>num(v,2),
+        series:[{kind:'frontier',points}],zero:true,guides:[threshold]});
+    }
+    const miles=Number(el('outside-mi').value),fee=Number(el('outside-fee').value);
+    el('outside-detail').innerHTML='<div class="research-grid">'+stat('Outside miles/order',num(miles,2),'Break-even '+num(base.break_even_miles_per_displaced_order,2)+' mi/order')+
+      stat('Outside USD/order',money(fee,2),'Break-even '+money(base.break_even_external_fee,2)+'/order')+
+      '</div><p class="source">Means are affine in the outside-carrier assumption for fixed Phase 4.5 policy decisions. Reference: Stay and Wait. No optimization is rerun.</p>';
   }
-  el('outside-mi').onchange=sensitivityView;el('outside-fee').onchange=sensitivityView;sensitivityView();
+  el('outside-mi').oninput=sensitivityView;el('outside-fee').oninput=sensitivityView;sensitivityView();
   const all=await api('/decisions');if(!body.isConnected)return;
   const first=all.find(x=>x.selected==='delivery')??all[0];
   el('decision-select').innerHTML=all.map(x=>opt(String(x.index),clock(x.time)+' · '+nice(x.selected),String(first.index))).join('');

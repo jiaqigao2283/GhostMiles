@@ -52,7 +52,7 @@ class Registry:
         conn.execute("PRAGMA foreign_keys=ON")
         return conn
 
-    def submit(self,question: str) -> str:
+    def submit(self,question: str, *, web_kind: str | None = None) -> str:
         if not isinstance(question,str) or not 3<=len(question.strip())<=750 or "\x00" in question:
             raise ResearchError("Provide a valid research question of 3–750 characters")
         if re.search(r"(?i)\b(?:sk-[a-z0-9_-]{16,}|gh[pousr]_[a-z0-9]{20,})\b",question):
@@ -61,7 +61,31 @@ class Registry:
         with self.connect() as conn:
             conn.execute("INSERT INTO job(id,created,question,status) VALUES(?,?,?,?)",
                          (jid,now(),question,"queued"))
+            if web_kind is not None:
+                conn.execute("INSERT INTO event VALUES(?,1,?,'queued',?)",
+                             (jid, now(), canonical({"kind": web_kind})))
         return jid
+
+    def recover_web_jobs(self) -> list[str]:
+        """Finalize abandoned web jobs while the caller holds the web worker lock."""
+        with self.connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            rows = conn.execute(
+                """SELECT job.id, job.canceled FROM job JOIN event
+                   ON event.job=job.id AND event.sequence=1 AND event.state='queued'
+                   WHERE job.status IN ('queued','running')"""
+            ).fetchall()
+            for jid, canceled in rows:
+                status = "canceled" if canceled else "incomplete"
+                report = {"status": status, "error": "The local web worker stopped. Submit the study again."}
+                conn.execute("UPDATE job SET status=?,report_json=? WHERE id=?",
+                             (status, canonical(report), jid))
+                conn.execute(
+                    """INSERT INTO event SELECT ?,MAX(sequence)+1,?,'terminal',?
+                       FROM event WHERE job=?""",
+                    (jid, now(), canonical({"status": status, "reason": "worker_restarted"}), jid),
+                )
+        return [jid for jid, _ in rows]
 
     def inspect(self,jid: str) -> dict:
         _id(jid,32)

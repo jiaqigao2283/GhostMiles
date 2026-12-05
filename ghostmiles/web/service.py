@@ -1,6 +1,8 @@
 """Bounded local job scheduling and persistence shared with the agent registry."""
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
+from fcntl import LOCK_EX, LOCK_NB, flock
+import logging
 from threading import BoundedSemaphore
 from time import monotonic
 
@@ -23,11 +25,24 @@ class Platform:
         self.registry=registry or Registry(ROOT/"data/derived/phase5/registry.sqlite")
         self.tools=ResearchTools()
         self.agent=Service(self.registry,self.tools)
-        self.pool=ThreadPoolExecutor(max_workers=1,thread_name_prefix="ghostmiles")
         self.slots=BoundedSemaphore(4)
+        self.worker_lock = self.registry.path.with_suffix(".web.lock").open("a")
+        try:
+            flock(self.worker_lock, LOCK_EX | LOCK_NB)
+            self.registry.recover_web_jobs()
+            self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="ghostmiles")
+        except BlockingIOError as exc:
+            self.worker_lock.close()
+            raise RuntimeError("Another GhostMiles web worker is using this registry.") from exc
+        except Exception:
+            self.worker_lock.close()
+            raise
 
     def close(self):
-        self.pool.shutdown(wait=True,cancel_futures=False)
+        try:
+            self.pool.shutdown(wait=True, cancel_futures=False)
+        finally:
+            self.worker_lock.close()
 
     def plan(self, question):
         interpretation=RulesProvider().interpret(question)
@@ -56,14 +71,31 @@ class Platform:
         if not self.slots.acquire(blocking=False):
             raise QueueFull("Local research queue is full")
         try:
-            jid=self.registry.submit(label)
-            self.registry.event(jid,"queued",{"kind":kind})
-            future=self.pool.submit(target,jid)
+            jid = self.registry.submit(label, web_kind=kind)
+            future = self.pool.submit(self.run_job, target, jid)
             future.add_done_callback(lambda _:self.slots.release())
         except Exception:
             self.slots.release()
             raise
         return {"id":jid,"status":"queued","kind":kind}
+
+    def run_job(self, target, jid):
+        """Surface unexpected worker exceptions instead of retaining a running job."""
+        try:
+            if self.registry.inspect(jid)["cancel_requested"]:
+                status = self.registry.finish(jid, "canceled", {
+                    "status": "canceled", "error": "Canceled before execution.",
+                })
+                self.registry.event(jid, "terminal", {"status": status})
+                return
+            target(jid)
+        except Exception:
+            logging.error("GhostMiles worker failed for job %s", jid)
+            if self.registry.inspect(jid)["status"] in {"queued", "running"}:
+                status = self.registry.finish(jid, "failed", {
+                    "status": "failed", "error": "The local worker failed unexpectedly.",
+                })
+                self.registry.event(jid, "terminal", {"status": status})
 
     def run_custom(self,jid,kind,raw):
         if not self.registry.begin(jid):

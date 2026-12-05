@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import StringIO
 import json
 import logging
+import re
 from urllib.parse import parse_qs, urlsplit
 
 from ghostmiles.agent.contracts import DataUnavailable, HistoricalInput, ResearchError
@@ -27,7 +28,16 @@ class HTTPProblem(Exception):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version="GhostMiles"
+    server_version = "GhostMiles"
+    sys_version = ""
+    timeout = 5
+
+    def log_request(self, code="-", size="-"):
+        # Exclude raw paths, queries and request bodies from application logs.
+        logging.info("Local HTTP %s %s", getattr(self, "command", None) or "invalid", code)
+
+    def log_error(self, format, *args):
+        logging.warning("Local HTTP protocol or connection error")
 
     @property
     def platform(self):
@@ -38,14 +48,20 @@ class Handler(BaseHTTPRequestHandler):
 
     def serve(self,method):
         try:
-            if self.headers.get("Host") not in self.allowed():
+            hosts = self.headers.get_all("Host", [])
+            if len(hosts) != 1 or hosts[0] not in self.allowed():
                 raise HTTPProblem(403,"Request must address the local research service")
             if method=="POST":
-                origin=self.headers.get("Origin")
-                if origin and origin not in {f"http://{h}" for h in self.allowed()}:
+                origins = self.headers.get_all("Origin", [])
+                expected = f"http://{self.headers['Host']}"
+                if origins and origins != [expected]:
                     raise HTTPProblem(403,"Cross-origin mutation is prohibited")
-            request=urlsplit(self.path)
-            self.route(method,request.path,parse_qs(request.query,keep_blank_values=True))
+            if len(self.path) > 2048:
+                raise HTTPProblem(414, "Request target is too long")
+            request = urlsplit(self.path)
+            if request.scheme or request.netloc or request.fragment:
+                raise HTTPProblem(400, "Use a local origin-relative request target")
+            self.route(method, request.path, parse_qs(request.query, keep_blank_values=True, max_num_fields=12))
         except HTTPProblem as exc:
             self.send_json(exc.status,{"error":{"status":exc.status,"message":exc.message}})
         except QueueFull as exc:
@@ -57,6 +73,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(422,{"error":{"status":422,"message":"Invalid input or unsupported research request. Check field bounds and identifiers."}})
         except (BrokenPipeError,ConnectionResetError):
             return
+        except TimeoutError:
+            self.send_json(408,{"error":{"status":408,"message":"Request timed out."}})
         except Exception:
             logging.exception("Local request failed")
             self.send_json(500,{"error":{"status":500,"message":"The local research service encountered an error."}})
@@ -74,6 +92,16 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_bytes(200,(ROOT/"web"/file).read_bytes(),mime)
         if method=="GET" and path=="/api/v1/health":
             return self.send_json(200,{"status":"ready","provider":"offline_rules_v1","local_only":True})
+        if method=="GET" and path=="/api/v1/readiness":
+            inputs = {
+                "analytical_db": platform.tools.db,
+                "road_cache": platform.tools.roads,
+                "simulation_config": platform.tools.scenario,
+                "ive_v1_config": platform.tools.phase4,
+                "ive_v2_config": platform.tools.settings,
+            }
+            missing = [name for name, file in inputs.items() if not file.is_file()]
+            return self.send_json(503 if missing else 200, {"ready": not missing, "missing": missing})
         if method=="GET" and path=="/api/v1/overview":
             hist=data.history(platform.tools,HistoricalInput())
             bench=data.benchmark("45")
@@ -130,7 +158,9 @@ class Handler(BaseHTTPRequestHandler):
             jid=ids[0]
             sub=ids[1:]
             if method=="POST" and sub==["cancel"]:
-                self.read_json()
+                if self.read_json():
+                    raise HTTPProblem(422, "Cancellation accepts an empty object")
+                platform.registry.inspect(jid)
                 return self.send_json(200,{"cancel_requested":platform.registry.cancel(jid)})
             if method=="GET":
                 entry=platform.registry.inspect(jid)
@@ -158,11 +188,17 @@ class Handler(BaseHTTPRequestHandler):
     def read_json(self):
         if self.headers.get_content_type()!="application/json":
             raise HTTPProblem(415,"Use application/json")
-        length=int(self.headers.get("Content-Length","0"))
+        lengths = self.headers.get_all("Content-Length", [])
+        if self.headers.get_all("Transfer-Encoding") or len(lengths) != 1 or not re.fullmatch(r"[0-9]{1,10}", lengths[0]):
+            raise HTTPProblem(400, "Supply exactly one valid Content-Length")
+        length = int(lengths[0])
         if not 0<length<=16_384:
             raise HTTPProblem(413,"Request exceeds the local content limit")
-        self.connection.settimeout(5)
-        out=json.loads(self.rfile.read(length))
+        raw = self.rfile.read(length)
+        if len(raw) != length:
+            raise HTTPProblem(400, "Incomplete JSON body")
+        out = json.loads(raw.decode("utf-8"), parse_constant=reject_nonfinite, object_pairs_hook=unique_object)
+        json.dumps(out, ensure_ascii=False, allow_nan=False).encode("utf-8")
         if not isinstance(out,dict):
             raise HTTPProblem(422,"Expected a JSON object")
         return out
@@ -183,6 +219,17 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Disposition",f'attachment; filename="{download}"')
         self.end_headers()
         self.wfile.write(payload)
+
+
+def reject_nonfinite(value):
+    raise ValueError("Non-finite JSON constant")
+
+
+def unique_object(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("Duplicate JSON object member")
+    return obj
 
 
 def custom_markdown(report,platform):
@@ -207,7 +254,11 @@ def custom_markdown(report,platform):
 
 def make_server(port=8766,platform=None):
     server=ThreadingHTTPServer(("127.0.0.1",port),Handler)
-    server.platform=platform or Platform()
+    try:
+        server.platform = platform or Platform()
+    except Exception:
+        server.server_close()
+        raise
     return server
 
 
@@ -216,7 +267,12 @@ def main():
     parser.add_argument("--port",type=int,default=8766)
     args=parser.parse_args()
     logging.basicConfig(level=logging.INFO)
-    server=make_server(args.port)
+    if not 1 <= args.port <= 65535:
+        parser.error("port must be between 1 and 65535")
+    try:
+        server = make_server(args.port)
+    except (OSError, RuntimeError) as exc:
+        parser.exit(1, f"GhostMiles could not start: {exc}\n")
     print(f"GhostMiles research terminal · http://127.0.0.1:{server.server_port}",flush=True)
     try:
         server.serve_forever()

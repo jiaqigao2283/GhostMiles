@@ -52,31 +52,58 @@ export function safeMarkdown(target,raw){
 }
 export async function watchJob(id,container,onComplete,{compact=false}={}){
   sessionStorage.setItem('ghost-current-job',id);
-  let activities=false,alive=true,completed=false;
+  let activities=false, completed=false, failures=0, latest=[];
   container.innerHTML='<div class="row"><span class="tag sim" id="job-state">Queued</span><span class="mono">'+esc(id)+'</span>'+
-      button('job-cancel','Cancel')+(!compact?button('job-activity','Show activity'):'')+'</div><progress class="progress section-gap" id="job-progress" max="100"></progress><div id="job-events" class="section-gap"></div>';
-  const cancel=container.querySelector('#job-cancel'),progress=container.querySelector('#job-progress');
-  cancel.onclick=async()=>{cancel.disabled=true;try{await api('/jobs/'+id+'/cancel',{})}catch(e){problem(container.querySelector('#job-events'),e)}};
-  if(!compact)container.querySelector('#job-activity').onclick=()=>{activities=!activities;container.querySelector('#job-activity').textContent=activities?'Hide activity':'Show activity';refresh()};
-  async function refresh(){
+    button('job-cancel','Cancel')+(!compact?button('job-activity','Show activity'):'')+'</div><progress class="progress section-gap" id="job-progress" max="100"></progress><div id="job-events" class="section-gap"></div>';
+  const cancel=container.querySelector('#job-cancel');
+  const progress=container.querySelector('#job-progress');
+  const output=container.querySelector('#job-events');
+  const state=container.querySelector('#job-state');
+  cancel.onclick=async()=>{
+    cancel.disabled=true;
+    try{await api('/jobs/'+id+'/cancel',{})}
+    catch(error){cancel.disabled=completed;problem(output,error)}
+  };
+  function showEvents(job){
+    const cohorts=latest.filter(event=>event.state==='cohort_finished').at(-1);
+    if(activities||completed&&job?.status!=='completed'){
+      output.innerHTML=table(['Step','Activity'],latest.map(event=>[event.sequence,
+        nice(event.state)+' '+(event.payload.rationale||event.payload.tool||event.payload.category||'')]),'tall');
+    }else{
+      const last=latest.at(-1);
+      output.textContent=last?nice(last.state)+(cohorts?' · '+cohorts.payload.completed+'/'+cohorts.payload.total+' cohorts':''):'Waiting for worker';
+    }
+  }
+  let latestJob;
+  if(!compact){
+    const toggle=container.querySelector('#job-activity');
+    toggle.onclick=()=>{
+      activities=!activities;
+      toggle.textContent=activities?'Hide activity':'Show activity';
+      showEvents(latestJob);
+    };
+  }
+  async function poll(){
+    if(!container.isConnected)return;
     try{
       const [job,events]=await Promise.all([api('/jobs/'+id),api('/jobs/'+id+'/events')]);
-      if(!alive||!container.isConnected)return;
-      container.querySelector('#job-state').textContent=job.cancel_requested&&job.status==='running'?'Cancellation requested':nice(job.status);
-      const cohorts=events.filter(e=>e.state==='cohort_finished').at(-1);
-      if(cohorts){progress.max=cohorts.payload.total;progress.value=cohorts.payload.completed;}
-      const terminal=!['queued','running'].includes(job.status);
-      if(terminal){progress.max=100;progress.value=100;cancel.disabled=true}
-      if(activities||terminal&&job.status!=='completed'){
-        container.querySelector('#job-events').innerHTML=table(['Step','Activity'],events.map(e=>[e.sequence,nice(e.state)+' '+(e.payload.rationale||e.payload.tool||e.payload.category||'')]),'tall');
-      }else{
-        const last=events.at(-1);
-        container.querySelector('#job-events').textContent=last?nice(last.state)+(cohorts?' · '+cohorts.payload.completed+'/'+cohorts.payload.total+' cohorts':''):'Waiting for worker';
-      }
-      if(terminal&&!completed){completed=true;await onComplete(job)}
-      if(!terminal)setTimeout(refresh,350);
-    }catch(e){if(container.isConnected)problem(container,e)}
+      if(!container.isConnected)return;
+      failures=0;
+      latest=events;
+      latestJob=job;
+      state.textContent=job.cancel_requested&&job.status==='running'?'Cancellation requested':nice(job.status);
+      const cohorts=events.filter(event=>event.state==='cohort_finished').at(-1);
+      if(cohorts){progress.max=cohorts.payload.total;progress.value=cohorts.payload.completed}
+      completed=!['queued','running'].includes(job.status);
+      if(completed){progress.max=100;progress.value=100;cancel.disabled=true}
+      showEvents(job);
+      if(completed)await onComplete(job);
+      else setTimeout(poll,350);
+    }catch(error){
+      if(!container.isConnected)return;
+      problem(output,error);
+      if(!completed&&++failures<=3)setTimeout(poll,400*failures);
+    }
   }
-  await refresh();
-  return ()=>{alive=false};
+  await poll();
 }

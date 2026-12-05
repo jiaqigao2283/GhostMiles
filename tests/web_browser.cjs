@@ -1,9 +1,9 @@
 /* Real browser smoke and workflow tests against the loopback application. */
 const assert = require('node:assert/strict');
-const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const base = 'http://127.0.0.1:8766';
+const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const base = process.env.GHOSTMILES_BASE_URL || 'http://127.0.0.1:8766';
 (async () => {
-  const browser = await chromium.launch({executablePath: process.env.CHROME_BINARY});
+  const browser = await playwright[process.env.GHOSTMILES_BROWSER || 'chromium'].launch({executablePath: process.env.CHROME_BINARY});
   try {
     const page = await browser.newPage({viewport:{width:1440,height:1000}});
     const errors = [];
@@ -13,7 +13,7 @@ const base = 'http://127.0.0.1:8766';
       await page.getByRole('heading',{name:title,exact:true}).waitFor();
       if (ready) await page.locator(ready).first().waitFor();
     };
-    const shot = name => page.screenshot({path:'reports/phase6/screenshots/'+name+'.png',animations:'disabled'});
+    const shot = name => page.screenshot({path:(process.env.GHOSTMILES_SCREENSHOTS || 'data/derived/phase7/screenshots')+'/'+name+'.png',animations:'disabled'});
     await navigate('overview','Command Center','#trends');
     assert.match(await page.locator('main').innerText(),/22\.7M/);
     await shot('command-center');
@@ -77,8 +77,12 @@ const base = 'http://127.0.0.1:8766';
     console.log('PASS offline research plan, execution and evidence report');
     await navigate('experiments','Experiment Studio','#studio-form');
     const retained = page.locator('a[href^="#job/"]').first();
+    const retainedPath=await retained.getAttribute('href');
+    const retainedUrl=base+'/api/v1/jobs/'+retainedPath.split('/').at(-1);
+    await page.route(retainedUrl,route=>route.abort(),{times:1});
     await retained.click();
     await page.getByRole('heading',{name:'Local job',exact:true}).waitFor();
+    await page.locator('#job-state').getByText(/Completed|Canceled/).waitFor();
     await navigate('experiments','Experiment Studio','#studio-form');
     await page.locator('[name=replications]').fill('32');
     await page.getByRole('button',{name:'Run paired experiment'}).click();
@@ -101,7 +105,8 @@ const base = 'http://127.0.0.1:8766';
     await navigate('overview','Command Center','#trends');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await shot('command-center-mobile');
-    await page.locator('#appearance').click();
+    await page.locator('#appearance').focus();
+    await page.keyboard.press('Enter');
     assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
     assert.deepEqual(errors,[]);
     console.log('PASS mobile width, theme switching and no uncaught browser exceptions');

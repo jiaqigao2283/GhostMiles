@@ -7,7 +7,7 @@
 <aside class="sidebar">
   <a class="brand" href="#overview"><span class="brand-icon" aria-hidden="true"><i></i><b></b></span><span>GhostMiles<small>RESEARCH TERMINAL</small></span></a>
   <div class="navigation-label">WORKSPACE</div>
-  <nav aria-label="Research workspace">
+  <nav id="workspace-nav" aria-label="Research workspace">
     <a data-page="overview" href="#overview"><span>◫</span>Command Center</a>
     <a data-page="data" href="#data"><span>▤</span>Data Intelligence</a>
     <a data-page="simulation" href="#simulation"><span>▷</span>Fleet Simulation</a>
@@ -15,12 +15,12 @@
     <a data-page="benchmark" href="#benchmark"><span>⇄</span>Strategy Benchmark</a>
   </nav>
   <div class="navigation-label second">RESEARCH TOOLS</div>
-  <nav aria-label="Research tools">
+  <nav id="tools-nav" aria-label="Research tools">
     <a data-page="agent" href="#agent"><span>✦</span>Research Agent</a>
     <a data-page="experiments" href="#experiments"><span>⊞</span>Experiment Studio</a>
     <a data-page="library" href="#library"><span>▱</span>Research Library</a>
   </nav>
-  <div class="sidebar-foot"><span class="dot"></span><div>Local workspace<small>Offline research mode</small></div><button id="appearance" type="button" aria-label="Toggle appearance" title="Toggle light or dark appearance">☼</button></div>
+  <div class="sidebar-foot"><span class="dot"></span><div>Local workspace<small>Offline research mode</small></div><button id="mobile-nav" type="button" aria-controls="workspace-nav tools-nav" aria-expanded="false">Menu</button><button id="appearance" type="button" aria-label="Toggle appearance" title="Toggle light or dark appearance">☼</button></div>
 </aside>
 <div class="right-shell">
 <header class="topbar"><div>Workspace <span>/</span> <strong id="breadcrumb">Command Center</strong></div><div class="top-status"><span class="dot"></span> Local service</div></header>

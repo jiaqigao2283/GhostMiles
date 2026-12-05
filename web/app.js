@@ -78,9 +78,20 @@ async function historical(body){
       '<canvas id="history-chart" class="chart" aria-label="'+esc(chartLabels[m])+' by period"></canvas>'+
       table(['Period','Completed','Fleet mi','Occupied mi','Empty mi','Empty share','Empty mi/trip'],latest.series.map(r=>[r.period,num(r.completed_trips),num(r.total_miles,1),num(r.occupied_miles,1),num(r.empty_miles,1),pct(r.empty_share,2),num(r.empty_per_trip,2)]),'tall')+reportSource(latest.source))+
       '<div class="section-gap">'+panel('Reporting coverage','Reported tract rows by month and county. This does not establish where Waymo accepted trips.',
-      table(['Month','County FIPS','Reported tracts'],latest.coverage_rows.map(r=>[r.month,r.county_fips,num(r.reported_tracts)]),'tall')+
+      '<div id="coverage-map"></div>'+link(latest.county_reference.source,'Census TIGERweb county reference')+
+      table(['Month','County','County FIPS','Reported tracts'],latest.coverage_rows.map(r=>[r.month,r.county_name||'Unmapped',r.county_fips,num(r.reported_tracts)]),'tall')+
       '<div class="row section-gap">'+link('#library/data','Data dictionary')+link('/api/v1/provenance','Source manifest')+'</div>',tag('proxy','Reporting footprint'))+'</div>';
     historyPlot('history-chart',latest.series,m);
+    coverageMap(el('coverage-map'),latest.county_reference.counties,latest.coverage_rows);
+    const cumulative=latest.series.map((r,i)=>{
+      const window=latest.series.slice(Math.max(0,i-2),i+1);
+      return {...r,change:i?100*(r.empty_miles/latest.series[i-1].empty_miles-1):null,
+        rolling_share:window.length===3?window.reduce((sum,d)=>sum+d.empty_miles,0)/window.reduce((sum,d)=>sum+d.total_miles,0):null};
+    });
+    target.insertAdjacentHTML('beforeend',panel('Period movement','Previous-period growth and trailing three-period mileage-weighted empty share.',
+      table(['Period','Absolute empty mileage','Empty mileage growth','Empty share','Trailing empty share'],cumulative.map(r=>[
+        r.period,num(r.empty_miles,2),r.change==null||!Number.isFinite(r.change)?'—':signed(r.change,2)+'%',pct(r.empty_share,2),pct(r.rolling_share,2)]),'tall')));
+
     const first=latest.series[0],last=latest.series.at(-1);
     const facts='From '+first.period+' to '+last.period+', recorded empty mileage changed '+signed(last.empty_miles-first.empty_miles,0)+' miles and empty share changed '+signed(100*(last.empty_share-first.empty_share),2)+' percentage points.';
     target.insertAdjacentHTML('afterbegin','<div class="notice">'+esc(facts)+' These are descriptive changes in filed aggregates.</div>');
@@ -198,9 +209,10 @@ function playback(target,result,jobId){
       '<div class="toolbar section-gap"><label>Playback speed<select id="speed">'+[60,300,900].map(x=>opt(String(x),x+'×','300')).join('')+'</select></label><label>Vehicle<select id="vehicle">'+result.initial.map(v=>opt(String(v.id),'Vehicle '+v.id,'0')).join('')+'</select></label>'+
       button('reset-time','Reset')+button('step-time','Step 60 s')+button('map-zoom','Zoom in')+button('map-out','Zoom out')+button('map-home','Reset map')+
       link('/api/v1/jobs/'+jobId+'/report.json','Manifest')+'</div>'+
-      '<div class="legend"><span><i></i>Stationary or passenger</span><span><i class="blue"></i>Empty movement</span><span><i class="amber"></i>Cargo</span></div><div id="vehicle-state" class="notice" aria-live="polite"></div>',tag('proxy','Zone geometry'))+
+      '<div class="legend"><span><i></i>Idle or occupied</span><span><i class="blue"></i>Passenger pickup</span><span><i class="amber"></i>Parcel activity</span><span><i class="violet"></i>To charger</span><span><i class="neutral"></i>Parking / repositioning</span></div><div id="vehicle-state" class="notice" aria-live="polite"></div>',tag('proxy','Zone geometry'))+
     '<div class="section-gap">'+panel('Vehicle event inspection','Verified state transitions for the selected vehicle','<div id="vehicle-events"></div>')+'</div>';
   const range=el('scrub'),display=el('sim-clock'),vehicle=el('vehicle'),note=el('vehicle-state');
+  const color={pickup:'blue',passenger:'mint',parcel_pickup:'amber',cargo:'amber',cargo_return:'amber',charger:'violet',parking:'soft',reposition:'soft'};
   let t=0,playing=false,timer=0,last=0,lastLabel='',view;
   const legs=byKey(result.legs,x=>x.vehicle),trans=byKey(result.transitions,x=>x[1]);
   const zoneFor=Object.fromEntries(result.zones.map(z=>[z.id,z]));
@@ -220,7 +232,7 @@ function playback(target,result,jobId){
       const chosen=String(v.id)===vehicle.value;
       if(pos.leg){const [endX,endY]=point(zoneFor[pos.b]);if(chosen){pen.strokeStyle=c('blue');pen.setLineDash([5,5]);pen.beginPath();pen.moveTo(x,y);pen.lineTo(endX,endY);pen.stroke();pen.setLineDash([])}x+=(endX-x)*pos.f;y+=(endY-y)*pos.f}
       else{x+=5*Math.cos(index*2.39);y+=5*Math.sin(index*2.39)}
-      pen.fillStyle=pos.leg?(pos.leg.purpose.includes('cargo')?c('amber'):pos.leg.purpose==='passenger'?c('mint'):c('blue')):c('mint');
+      pen.fillStyle=pos.leg?c(color[pos.leg.purpose]||'soft'):c('mint');
       pen.strokeStyle=c('bg');pen.lineWidth=2;pen.beginPath();pen.arc(x,y,chosen?7:4,0,Math.PI*2);pen.fill();pen.stroke();
       if(chosen){pen.strokeStyle=c('text');pen.lineWidth=1;pen.stroke()}
     }
@@ -228,7 +240,8 @@ function playback(target,result,jobId){
   function show(){
     range.value=String(Math.floor(t));display.textContent=clock(t);view.paint();
     const id=Number(vehicle.value),states=trans[id]||[],v=result.initial.find(v=>v.id===id),pos=location(v),s=states.filter(r=>r[0]<=t).at(-1)?.[3]||'parked';
-    const label='Vehicle '+id+' · '+nice(s)+' · Initial battery '+num(v.soc_kwh,1)+' kWh · '+(pos.leg?(zoneFor[pos.a].name+' → '+zoneFor[pos.b].name):zoneFor[pos.a].name);
+    const spent=(legs[id]||[]).filter(leg=>leg.arrive<=t).reduce((sum,leg)=>sum+leg.energy_kwh,0);
+    const label='Vehicle '+id+' · '+nice(s)+' · Initial battery '+num(v.soc_kwh,1)+' kWh · Completed-leg traction '+num(spent,2)+' kWh · '+(pos.leg?(zoneFor[pos.a].name+' → '+zoneFor[pos.b].name):zoneFor[pos.a].name);
     if(label!==lastLabel){note.textContent=label;lastLabel=label}
   }
   function frame(now){
@@ -529,6 +542,11 @@ async function route(){
   }catch(e){if(body.isConnected)problem(body,e)}
   if(version===generation)main.setAttribute('aria-busy','false');
 }
+const mobileNav=el('mobile-nav'), sidebar=document.querySelector('.sidebar');
+function setMobileMenu(open){sidebar.dataset.open=String(open);mobileNav.setAttribute('aria-expanded',String(open))}
+mobileNav.onclick=()=>setMobileMenu(mobileNav.getAttribute('aria-expanded')!=='true');
+sidebar.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>setMobileMenu(false)));
+sidebar.addEventListener('keydown',e=>{if(e.key==='Escape'){setMobileMenu(false);mobileNav.focus()}});
 const theme=document.documentElement;
 theme.dataset.theme=localStorage.getItem('ghost-theme')||'dark';
 el('appearance').onclick=()=>{theme.dataset.theme=theme.dataset.theme==='dark'?'light':'dark';localStorage.setItem('ghost-theme',theme.dataset.theme);
@@ -636,4 +654,18 @@ function periodComparison(target){
   };
   el('compare-export').onclick=()=>{if(comparison)saveJSON('ghostmiles-period-comparison.json',comparison)};
   form.onsubmit();
+}
+
+function coverageMap(target,counties,rows){
+  const coverage=Object.fromEntries(Object.keys(counties).map(fips=>[fips,0]));
+  rows.forEach(row=>{if(row.county_fips in coverage)coverage[row.county_fips]+=row.reported_tracts});
+  const points=Object.entries(counties).map(([fips,c])=>{
+    const count=coverage[fips],x=22+(c.longitude+125)*29,y=286-(c.latitude-32)*27;
+    const description=c.name+' · '+fips+' · '+num(count)+' reported tract-month rows';
+    return '<circle cx="'+x+'" cy="'+y+'" r="'+(count?6:2.5)+'" fill="var(--'+(count?'mint':'soft')+')" tabindex="0" aria-label="'+esc(description)+'"><title>'+esc(description)+'</title></circle>';
+  }).join('');
+  target.innerHTML='<div class="row"><svg class="coverage-svg" viewBox="0 0 335 297" aria-label="California county internal points with filed tract rows">'+points+'</svg>'+
+    '<div><p class="source">California county internal points · Census TIGERweb. Teal indicates at least one reported tract-month row in the selected window.</p>'+
+    '<output class="plot-detail">Focus or hover a county point.</output></div></div>';
+  for(const p of target.querySelectorAll('circle'))p.onfocus=p.onpointerenter=()=>{target.querySelector('output').textContent=p.getAttribute('aria-label')};
 }

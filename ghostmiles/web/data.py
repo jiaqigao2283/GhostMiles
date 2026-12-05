@@ -73,6 +73,11 @@ def typed(rows):
     return [{k:number(v) for k,v in row.items()} for row in rows]
 
 
+@lru_cache(maxsize=1)
+def county_reference() -> dict:
+    return json.loads((ROOT/"configs/v11/california-counties.json").read_text(encoding="utf-8"))
+
+
 def history(tools: ResearchTools, req: HistoricalInput) -> dict:
     base=tools.historical(req,Budget(0,1,monotonic()+10))
     q=req.grain
@@ -96,7 +101,10 @@ def history(tools: ResearchTools, req: HistoricalInput) -> dict:
         coverage=[dict(r) for r in conn.execute(
             """SELECT month,county_fips,reported_tracts FROM county_month_coverage
                WHERE month BETWEEN ? AND ? ORDER BY month,county_fips""",(req.start,req.end))]
-    return base|{"series":series,"coverage_rows":coverage,"query":asdict(req),
+    reference = county_reference()
+    for row in coverage:
+        row["county_name"] = reference["counties"].get(row["county_fips"], {}).get("name")
+    return base|{"series":series,"coverage_rows":coverage,"query":asdict(req),"county_reference":reference,
                  "source":"CPUC Waymo Driverless Deployment · pinned public releases"}
 
 

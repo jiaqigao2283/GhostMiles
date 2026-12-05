@@ -983,3 +983,18 @@ legend {
   .study-grid, .study-grid.reverse, .doc-layout { grid-template-columns: minmax(0, 1fr); }
   .doc-outline { position: static; }
 }
+
+:root { --violet: #bd9ce5; }
+:root[data-theme="light"] { --violet: #7950a6; }
+.legend i.violet { background: var(--violet); }
+.legend i.neutral { background: var(--soft); }
+#mobile-nav { display: none; }
+@media (max-width: 850px) {
+  #mobile-nav { display: inline-flex; align-items: center; padding: 6px 9px; background: var(--raised); border: 1px solid var(--border); border-radius: 6px; color: var(--text); }
+  .sidebar:not([data-open="true"]) nav { display: none; }
+  .sidebar[data-open="true"] nav { flex-wrap: wrap; }
+  .chart-svg text { font-size: 15px; }
+}
+
+.coverage-svg { width: min(100%, 270px); border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+.coverage-svg circle:focus { outline: none; stroke: var(--text); stroke-width: 2; }

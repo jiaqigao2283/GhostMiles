@@ -37,7 +37,11 @@ function inlineMarkdown(target,text,resolveLink){
   for(const match of text.matchAll(pattern)){
     target.append(text.slice(offset,match.index));
     const [,code,strong,em,label,href,math]=match;
-    const link=href&&(/^https?:\/\//i.test(href)?href:resolveLink?.(href));
+    let link;
+    if(href){
+      try { link=/^https?:\/\//i.test(href)?href:resolveLink?.(href); }
+      catch { link=undefined; }
+    }
     if(href&&!link)target.append(label);
     else{
       const node=document.createElement(code?'code':strong?'strong':em?'em':math?'code':'a');

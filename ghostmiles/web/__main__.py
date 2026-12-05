@@ -118,7 +118,10 @@ class Handler(BaseHTTPRequestHandler):
             out=data.history(platform.tools,req)
             if path.endswith(".csv"):
                 buf=StringIO()
-                writer=csv.DictWriter(buf,list(out["series"][0]))
+                # Keep the Phase 7 CSV schema stable for existing consumers.
+                fields = ("period", "completed_trips", "total_miles", "occupied_miles",
+                          "empty_miles", "empty_share", "empty_per_trip")
+                writer=csv.DictWriter(buf,fields,extrasaction="ignore")
                 writer.writeheader()
                 writer.writerows(out["series"])
                 return self.send_bytes(200,buf.getvalue().encode(),"text/csv","ghostmiles-history.csv")

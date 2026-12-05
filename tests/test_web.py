@@ -61,7 +61,9 @@ class WebTest(unittest.TestCase):
         self.assertAlmostEqual(history["summary"]["empty_share"], .446011773667)
         query = "?grain=quarter&start=2025-01&end=2025-03"
         self.assertEqual(len(self.request("/api/v1/history"+query)[1]["series"]), 1)
-        self.assertIn(b"empty_per_trip", self.request("/api/v1/history.csv"+query)[1])
+        csv_header = self.request("/api/v1/history.csv"+query)[1].splitlines()[0]
+        self.assertEqual(csv_header,
+                         b"period,completed_trips,total_miles,occupied_miles,empty_miles,empty_share,empty_per_trip")
 
     def test_v11_mileage_components_and_geography(self):
         status, result = self.request("/api/v1/history")

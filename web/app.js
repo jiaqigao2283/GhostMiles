@@ -390,4 +390,9 @@ const theme=document.documentElement;
 theme.dataset.theme=localStorage.getItem('ghost-theme')||'dark';
 el('appearance').onclick=()=>{theme.dataset.theme=theme.dataset.theme==='dark'?'light':'dark';localStorage.setItem('ghost-theme',theme.dataset.theme);
  document.querySelectorAll('canvas').forEach(c=>c.dispatchEvent(new Event('ghost-theme')));};
+document.querySelector('.skip').addEventListener('click',event=>{
+  event.preventDefault();
+  main.focus();
+  main.scrollIntoView({block:'start'});
+});
 window.addEventListener('hashchange',route);route();

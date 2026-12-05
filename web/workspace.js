@@ -84,10 +84,10 @@ export async function watchJob(id,container,onComplete,{compact=false}={}){
     };
   }
   async function poll(){
-    if(!container.isConnected)return;
+    if(!state.isConnected)return;
     try{
       const [job,events]=await Promise.all([api('/jobs/'+id),api('/jobs/'+id+'/events')]);
-      if(!container.isConnected)return;
+      if(!state.isConnected)return;
       failures=0;
       latest=events;
       latestJob=job;
@@ -100,7 +100,7 @@ export async function watchJob(id,container,onComplete,{compact=false}={}){
       if(completed)await onComplete(job);
       else setTimeout(poll,350);
     }catch(error){
-      if(!container.isConnected)return;
+      if(!state.isConnected)return;
       problem(output,error);
       if(!completed&&++failures<=3)setTimeout(poll,400*failures);
     }

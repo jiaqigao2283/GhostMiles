@@ -12,12 +12,13 @@ from .policy import Candidate, DispatchPolicy, NearestPickup
 
 EPSILON = 1e-9
 TRANSITIONS = {
-    State.PARKED: {State.TO_PICKUP, State.TO_CHARGE},
+    State.PARKED: {State.TO_PICKUP, State.TO_CHARGE, State.TO_REPOSITION},
     State.TO_PICKUP: {State.PICKUP},
     State.PICKUP: {State.OCCUPIED},
     State.OCCUPIED: {State.DROPOFF},
     State.DROPOFF: {State.PARKED, State.TO_PARK, State.TO_CHARGE},
     State.TO_PARK: {State.PARKED},
+    State.TO_REPOSITION: {State.PARKED},
     State.TO_CHARGE: {State.CHARGE_QUEUE},
     State.CHARGE_QUEUE: {State.CHARGING},
     State.CHARGING: {State.PARKED, State.TO_PARK},
@@ -189,7 +190,7 @@ class Simulation:
         elif vehicle.state is State.OCCUPIED:
             self.transition(vehicle, State.DROPOFF)
             self.schedule(self.now + self.fleet.dropoff_seconds, "dropoff_done", vehicle.id)
-        elif vehicle.state is State.TO_PARK:
+        elif vehicle.state in {State.TO_PARK, State.TO_REPOSITION}:
             self.transition(vehicle, State.PARKED)
         elif vehicle.state is State.TO_CHARGE:
             self.transition(vehicle, State.CHARGE_QUEUE)

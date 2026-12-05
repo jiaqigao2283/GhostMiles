@@ -11,3 +11,5 @@
 - **Phase 3.2** built a ten-zone LA County street-distance cache with snap and connectivity validation. Public OSM endpoints were unavailable for this extract. See [geographic methods and limitations](docs/PHASE3_GEOGRAPHY.md).
 
 - **Phase 3.3** implemented gamma-Poisson demand scenarios and a fit/tune/test forecasting split. The held-out test favors a seasonal model and a modest causal adjustment. See [demand and forecast methods](docs/PHASE3_DEMAND.md).
+
+- **Phases 3.4–3.5** implemented independent idle controls, nearest-pickup dispatch retained for all policies, and exact small min-cost flow with a bounded fallback. Verified policy admission and checked solver optimality against exhaustive tiny cases. The legacy 60-run suite reproduced byte-for-byte. See [formulation and architecture](docs/PHASE3_OPTIMIZATION.md).

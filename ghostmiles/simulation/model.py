@@ -12,6 +12,7 @@ class State(str, Enum):
     OCCUPIED = "occupied"
     DROPOFF = "dropoff_service"
     TO_PARK = "to_parking"
+    TO_REPOSITION = "to_reposition"
     TO_CHARGE = "to_charger"
     CHARGE_QUEUE = "charger_queue"
     CHARGING = "charging"
@@ -29,6 +30,7 @@ class Purpose(str, Enum):
     PICKUP = "pickup"
     PASSENGER = "passenger"
     PARKING = "parking"
+    REPOSITION = "reposition"
     CHARGER = "charger"
 
 

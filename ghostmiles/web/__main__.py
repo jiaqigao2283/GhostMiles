@@ -108,7 +108,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(200,{
                 "history":hist,"policies":{p:data.POLICY_LABELS[p] for p in PLAY_POLICIES},
                 "ive_effects":[r for r in bench["effects"] if r["case"]=="base" and r["policy"]=="ive2"
-                               and r["reference"]=="ive1" and r["metric"] in {"total_miles","served_rate","contribution"}],
+                               and r["reference"]=="ive1" and r["metric"] in {"total_miles","served_rate","contribution","completely_empty_miles"}],
                 "jobs":platform.registry.recent(6),"provider":"offline_rules_v1",
                 "sources":{"historical":"reports/PHASE1_FINDINGS.md","benchmark":"reports/PHASE45_FINDINGS.md"}})
         if method=="GET" and path in {"/api/v1/history","/api/v1/history.csv"}:

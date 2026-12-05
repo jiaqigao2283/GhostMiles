@@ -63,6 +63,29 @@ class WebTest(unittest.TestCase):
         self.assertEqual(len(self.request("/api/v1/history"+query)[1]["series"]), 1)
         self.assertIn(b"empty_per_trip", self.request("/api/v1/history.csv"+query)[1])
 
+    def test_v11_mileage_components_and_geography(self):
+        status, result = self.request("/api/v1/history")
+        self.assertEqual(status, 200)
+        for period in result["series"]:
+            self.assertAlmostEqual(period["pre_request_miles"] + period["pickup_miles"], period["empty_miles"])
+            self.assertAlmostEqual(period["occupied_miles"] + period["empty_miles"], period["total_miles"])
+        self.assertEqual(len(result["county_reference"]["counties"]), 58)
+        self.assertEqual(result["county_reference"]["counties"]["06037"]["name"], "Los Angeles County")
+
+    def test_v11_registry_pages_and_filters(self):
+        for number in range(17):
+            self.platform.registry.submit(f"Pagination fixture {number:02d}")
+        status, first = self.request("/api/v1/jobs/history?q=Pagination&status=queued&order=oldest")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(first["jobs"]), 15)
+        self.assertTrue(first["has_next"])
+        status, second = self.request("/api/v1/jobs/history?q=Pagination&status=queued&order=oldest&offset=15")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(second["jobs"]), 2)
+        self.assertFalse(second["has_next"])
+        self.assertFalse({j["id"] for j in first["jobs"]} & {j["id"] for j in second["jobs"]})
+        self.assertEqual(self.request("/api/v1/jobs/history?offset=-1")[0], 422)
+
     def test_boundary(self):
         self.assertEqual(self.request("/api/v1/health", headers={"Host": "elsewhere.example"})[0], 403)
         self.assertEqual(self.request("/api/v1/agent", {}, {"Origin": "https://example.com"})[0], 403)

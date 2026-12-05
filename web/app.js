@@ -31,7 +31,7 @@ function historyPlot(id,rows,key){
   lineChart(el(id),rows,opts);
 }
 function jobLinks(jobs){
-  return jobs.length?jobs.map(j=>'<a class="list-row" href="#job/'+esc(j.id)+'"><span>'+esc(j.question)+'</span>'+tag(j.status==='completed'?'sim':j.status==='queued'?'proxy':'',j.status)+'</a>').join(''):noData('No local jobs have been recorded.');
+  return jobs.length?jobs.map(j=>'<a class="list-row" href="#job/'+esc(j.id)+'"><span>'+esc(j.question)+'<small class="source">'+esc(j.created.slice(0,16).replace('T',' '))+' UTC · '+esc(j.id.slice(0,8))+'</small></span>'+tag(j.status==='completed'?'sim':j.status==='queued'?'proxy':'',j.status)+'</a>').join(''):noData('No local jobs have been recorded.');
 }
 
 async function overview(body){
@@ -274,7 +274,8 @@ async function idleLab(body){
     '<div class="split equal">'+panel('Revenue & distance sensitivity','Fixed-policy outside-carrier substitution assumptions.',
       '<div class="toolbar"><label>Outside miles/order<input type="range" id="outside-mi" value="5"></label><label>Outside fee/order<input type="range" id="outside-fee" value="10"></label></div><div id="outside-detail" class="section-gap"></div><div id="outside-distance"></div><div id="outside-economics"></div>')+
     panel('Decision trace','Frozen Phase 4.5 IVE 2.0 trace. Scores and risk are forecasts at that decision.',
-      '<label>Decision tick<select id="decision-select"></select></label><div id="decision-body" class="section-gap"></div>')+'</div>';
+      '<label>Decision tick<select id="decision-select"></select></label><label>Action family<select id="decision-family"><option value="">All recorded actions</option></select></label>'+
+      '<label>Vehicle or reason search<input type="search" id="decision-query"></label><div id="decision-body" class="section-gap"></div>')+'</div>';
   let current=[];
   const layer=el('idle-layer');
   const measure=row=>layer.value==='survival'?row?.mean_idle_survival??row?.mean_survival:
@@ -338,15 +339,31 @@ async function idleLab(body){
   const all=await api('/decisions');if(!body.isConnected)return;
   const first=all.find(x=>x.selected==='delivery')??all[0];
   el('decision-select').innerHTML=all.map(x=>opt(String(x.index),clock(x.time)+' · '+nice(x.selected),String(first.index))).join('');
-  async function getDecision(){
-    const target=el('decision-body');loading(target);
-    try{const tick=await api('/decisions/'+el('decision-select').value);
-      target.innerHTML='<p class="grid-note">'+esc('Selected '+nice(tick.selected)+' · '+tick.reason)+'</p>'+
-        (tick.actions.length?table(['Action','Vehicle','Physical','Admissible','Gross USD','Direct cost USD','Positioning USD','Future delivery USD','Opportunity cost USD','Net USD','Risk','Idle survival','Decision rationale'],
-          tick.actions.map(r=>[nice(r.action.kind),r.action.vehicle??'—',r.action.physical?'Yes':'No',r.passes?'Yes':'No',money(r.action.gross,2),
-            money(r.action.direct_cost,2),money(r.positioning,2),money(r.future_delivery,2),money(r.opportunity,2),money(r.value,2),pct(r.risk),pct(r.action.idle_probability),r.rationale]),'tall'):noData('A passenger backlog vetoed optional actions.'));
-    }catch(e){problem(target,e)}
+  let activeTick, traceRequest=0;
+  function traceDetails(){
+    const tick=activeTick;
+    if(!tick)return;
+    const target=el('decision-body'),family=el('decision-family').value,q=el('decision-query').value.trim().toLowerCase();
+    const actions=tick.actions.filter(r=>(!family||r.action.kind===family)&&
+      (r.action.vehicle+' '+r.rationale+' '+(r.action.destination||'')).toLowerCase().includes(q));
+    target.innerHTML='<p class="grid-note">'+esc('Selected '+nice(tick.selected)+' · '+tick.reason)+'</p>'+
+      (actions.length?table(['Action','Vehicle','Destination','Physical','Admissible','Gross USD','Direct cost USD','Positioning USD','Future delivery USD','Opportunity cost USD','Net USD','Risk','Idle survival','Decision rationale'],
+        actions.map(r=>[nice(r.action.kind),r.action.vehicle??'—',r.action.destination??'—',r.action.physical?'Yes':'No',r.passes?'Yes':'No',money(r.action.gross,2),
+          money(r.action.direct_cost,2),money(r.positioning,2),money(r.future_delivery,2),money(r.opportunity,2),money(r.value,2),pct(r.risk),pct(r.action.idle_probability),r.rationale]),'tall'):
+        noData('No recorded action matches this selection.'));
   }
+  async function getDecision(){
+    const target=el('decision-body'), request=++traceRequest;
+    loading(target);activeTick=null;
+    try{
+      const tick=await api('/decisions/'+el('decision-select').value);
+      if(!target.isConnected||request!==traceRequest)return;
+      activeTick=tick;
+      el('decision-family').innerHTML='<option value="">All recorded actions</option>'+[...new Set(tick.actions.map(r=>r.action.kind))].map(v=>opt(v,nice(v),'')).join('');
+      traceDetails();
+    }catch(e){if(target.isConnected&&request===traceRequest)problem(target,e)}
+  }
+  el('decision-family').onchange=traceDetails;el('decision-query').oninput=traceDetails;
   el('decision-select').onchange=getDecision;await getDecision();
 }
 async function researchAgent(body){

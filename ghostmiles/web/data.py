@@ -86,6 +86,8 @@ def history(tools: ResearchTools, req: HistoricalInput) -> dict:
         SELECT {field} AS period, sum(completed_trips) AS completed_trips,
                sum(total_centimiles)/100.0 AS total_miles,
                sum(p3_centimiles)/100.0 AS occupied_miles,
+               sum(p1_centimiles)/100.0 AS pre_request_miles,
+               sum(p2_centimiles)/100.0 AS pickup_miles,
                sum(empty_centimiles)/100.0 AS empty_miles,
                1.0*sum(empty_centimiles)/NULLIF(sum(total_centimiles),0) AS empty_share,
                sum(empty_centimiles)/100.0/NULLIF(sum(completed_trips),0) AS empty_per_trip

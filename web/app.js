@@ -68,8 +68,9 @@ async function historical(body){
     field('Start month','start','<input type="month" value="2025-01" required>')+field('End month','end','<input type="month" value="2026-09" required>')+
     '<label>Trend metric'+select(Object.entries(chartLabels).map(([k,v])=>opt(k,v,'empty_share')).join('')).replace('<select','<select id="trend-metric"')+'</label>'+
     '<button class="button primary" type="submit">Apply filters</button><a class="button" id="history-download" href="/api/v1/history.csv">Download CSV</a></form>',tag('obs','Observed CPUC'))+
-    '<div id="statistical-lab" class="section-gap"></div><div id="history-content" class="section-gap"></div>';
+    '<div id="statistical-lab" class="section-gap"></div><div id="period-compare" class="section-gap"></div><div id="history-content" class="section-gap"></div>';
   statisticalLab(el('statistical-lab'));
+  periodComparison(el('period-compare'));
   const form=el('history-form'),target=el('history-content');let latest;
   function paint(){
     const m=el('trend-metric').value;if(!latest)return;
@@ -84,7 +85,10 @@ async function historical(body){
     const facts='From '+first.period+' to '+last.period+', recorded empty mileage changed '+signed(last.empty_miles-first.empty_miles,0)+' miles and empty share changed '+signed(100*(last.empty_share-first.empty_share),2)+' percentage points.';
     target.insertAdjacentHTML('afterbegin','<div class="notice">'+esc(facts)+' These are descriptive changes in filed aggregates.</div>');
     const components=latest.series.reduce((a,r)=>[a[0]+r.empty_miles,a[1]+r.occupied_miles],[0,0]);
-    target.insertAdjacentHTML('beforeend',panel('Mileage composition','Observed CPUC · selected reporting range',mileageComposition(components[0],components[1])));
+    target.insertAdjacentHTML('beforeend',panel('Mileage composition','Observed CPUC · selected reporting range',mileageComposition(components[0],components[1])+table(['Empty-mile component','Miles'],[
+      ['Pre-request',num(latest.series.reduce((sum,row)=>sum+row.pre_request_miles,0),2)],
+      ['Pickup',num(latest.series.reduce((sum,row)=>sum+row.pickup_miles,0),2)]
+    ])));
 
   }
   async function apply(e){
@@ -596,4 +600,40 @@ function statisticalLab(target){
   el('lab-regression').onchange=paint;
   el('lab-export').onclick=()=>{if(output)saveJSON('ghostmiles-statistical-lab.json',output)};
   refresh();
+}
+
+function periodComparison(target){
+  const month=(name,value)=>field(name,name.replaceAll(' ','_'),'<input type="month" value="'+value+'" required>');
+  target.innerHTML=panel('Compare reporting periods','Compare independent windows using the same filed mileage definitions.',
+    '<form class="research-controls" id="compare-form">'+month('A start','2025-01')+month('A end','2025-03')+
+    month('B start','2026-01')+month('B end','2026-03')+'<button class="button" type="submit">Compare periods</button></form>'+
+    '<div id="compare-output" class="section-gap"></div>'+button('compare-export','Export period comparison'),tag('obs','Observed CPUC'));
+  const form=el('compare-form'), out=el('compare-output');
+  let comparison, request=0;
+  form.onsubmit=async event=>{
+    event?.preventDefault();
+    const current=++request;
+    const query=readForm(form);
+    loading(out,'Loading both reporting windows…');
+    comparison=null;
+    try{
+      const responses=await Promise.all(['A','B'].map(key=>api('/history?'+new URLSearchParams({start:query[key+'_start'],end:query[key+'_end']}))));
+      if(!target.isConnected||current!==request)return;
+      const summary=responses.map(d=>({...d.summary,month_count:d.month_count,
+        occupied_miles:d.series.reduce((sum,row)=>sum+row.occupied_miles,0),
+        empty_per_trip:d.summary.completed_trips?d.summary.empty_miles/d.summary.completed_trips:null}));
+      const rows=Object.keys(chartLabels).map(key=>{
+        const a=summary[0][key],b=summary[1][key];
+        return {metric:key,a,b,difference:a==null||b==null?null:b-a,relative:a&&b!=null?(b-a)/a:null};
+      });
+      comparison={windows:responses.map(d=>({query:d.query,months:d.month_count,source:d.source})),rows};
+      out.innerHTML=table(['Metric','Window A','Window B','Difference B − A','Relative change'],rows.map(r=>[
+        chartLabels[r.metric],r.metric==='empty_share'?pct(r.a,2):num(r.a,2),r.metric==='empty_share'?pct(r.b,2):num(r.b,2),
+        r.difference==null?'—':r.metric==='empty_share'?signed(100*r.difference,2)+' pp':signed(r.difference,2),
+        r.relative==null?'—':pct(r.relative,2)]))+
+        '<p class="notice">'+summary.map(s=>s.month_count).join(' vs ')+' filed months. Totals depend on the duration and coverage of each window.</p>';
+    }catch(error){if(target.isConnected&&current===request)problem(out,error)}
+  };
+  el('compare-export').onclick=()=>{if(comparison)saveJSON('ghostmiles-period-comparison.json',comparison)};
+  form.onsubmit();
 }

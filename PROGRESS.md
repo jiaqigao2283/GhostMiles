@@ -18,3 +18,5 @@
 - **Phase 3.7** delivered the integrated research paper, scientific audit, methodology documents, results, and publication-ready figures. The full automated validation suite passed. [Phase 3 session summary](SESSION_SUMMARY_PHASE3.md)
 
 - **Phase 4 IVE research checkpoint:** Built sequential parcel custody, empirical idle-window estimation, risk and valuation screens, matched system accounts and a versioned Idle Value Map. Reviewed 1,200 simulations. Measured route/traffic validation, best-action opportunity estimation and external carrier counterfactuals remain open. See [Phase 4 summary](SESSION_SUMMARY_PHASE4.md).
+
+- **Phase 4.5 development freeze:** preserved original Phase 4, ran two six-day development passes, and added a $1.20 minimum modeled nonparcel gain to reduce one-step relocation churn. Primary service tolerances and evaluation seeds were unchanged. Frozen evaluation follows.

@@ -13,6 +13,7 @@
   "opportunity_fee": 0.65,
   "soc_credit_per_kwh": 0.21,
   "max_optional_miles": 3.0,
+  "minimum_nonparcel_gain": 1.2,
   "outside_miles": [0, 2, 5, 8],
   "outside_fees": [0, 5, 10, 15],
   "cases": [

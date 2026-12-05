@@ -128,15 +128,19 @@ async function benchmarkPage(body){
 
 async function simulation(body){
   const names=['vehicles','passenger_scale','delivery_scale','battery_kwh','chargers','mile_cost','hours','seed'];
-  body.innerHTML=panel('Simulation configuration','Run a real local simulation with pinned model settings.',
+  body.innerHTML='<div class="study-grid reverse">'+panel('Simulation configuration','Run a real local simulation with pinned model settings.',
     '<form id="sim-form"><div class="form-grid three">'+field('Operating condition','case',select(selectedOptions(cases,'base')))+
     field('Policy','policy',select(Object.entries(policyLabels).filter(([k])=>k!=='reposition').map(([k,v])=>opt(k,v,'stay')).join('')))+
     field('Fleet size','vehicles',numberInput(12,6,24))+field('Passenger demand multiplier','passenger_scale',numberInput(1,.4,1.8,.1))+
-    field('Parcel demand multiplier','delivery_scale',numberInput(1,0,1.8,.1))+field('Battery capacity (kWh)','battery_kwh',numberInput(65,45,85))+
+    field('Parcel demand multiplier','delivery_scale',numberInput(1,0,1.8,.1))+'<details class="section-gap"><summary>Advanced settings</summary>'+field('Battery capacity (kWh)','battery_kwh',numberInput(65,45,85))+
     field('Depot charging plugs','chargers',numberInput(2,1,5))+field('Non-energy cost (USD/mi)','mile_cost',numberInput(.38,.10,1.5,.01))+
     field('Demand horizon (hours)','hours',select([6,12,24].map(v=>opt(String(v),v+' hours','24')).join('')))+
-    field('Random seed','seed',numberInput(65000,65000,99999))+'</div><button class="button primary" id="launch-sim" type="submit">Run simulation</button></form>',badgeSimulation)+
-    '<div class="section-gap" id="sim-job"></div><div class="section-gap" id="sim-output"></div>';
+    field('Random seed','seed',numberInput(65000,65000,99999))+'</details></div><button class="button primary" id="launch-sim" type="submit">Run simulation</button></form>',badgeSimulation)+
+    '<div><div id="sim-job"></div><div id="sim-output">'+
+    panel('West LA playback','Start a simulation to inspect its movement and state events.','<canvas class="map" id="preview-map" aria-label="West LA study schematic"></canvas>',tag('proxy','Schematic geography'))+'</div></div></div>';
+  api('/idle').then(data=>{const preview=el('preview-map');if(preview&&body.isConnected){
+    const map=zoneMap(preview,data.zones,ctx=>drawZones(ctx));disposers.push(()=>map.dispose());
+  }}).catch(()=>{});
   const form=el('sim-form'), job=el('sim-job'), out=el('sim-output'), start=el('launch-sim');
   form.onsubmit=async(e)=>{
     e.preventDefault();start.disabled=true;out.innerHTML='';
@@ -157,11 +161,11 @@ function playback(target,result,jobId){
   target.innerHTML='<div class="metrics">'+stat('Passenger completions',num(m.completed_trips),num(m.requests)+' requests')+
     stat('Fleet miles',num(m.total_miles,1),'Actual simulated legs')+stat('Packages delivered',num(m.parcels_delivered),num(m.parcels_offered)+' offers')+
     stat('Traction energy',num(m.traction_kwh,1)+' kWh','Simulated battery consumption')+'</div>'+
-    panel('West LA playback','Schematic movement between modeled zone centers. The event ledger supplies all movement times and purposes.',
+    panel('West LA playback',result.input.policy+' · seed '+result.input.seed+' · Schematic movement between modeled zone centers. The event ledger supplies all movement times and purposes.',
       '<canvas id="fleet-map" class="map" aria-label="Schematic simulation playback between West LA zones"></canvas>'+
       '<div class="timeline">'+button('play-toggle','Play',true)+'<label>Simulation time<input id="scrub" aria-label="Simulation time" type="range" min="0" max="'+result.end+'" value="0"></label><output id="sim-clock" class="mono">00:00:00</output></div>'+
       '<div class="toolbar section-gap"><label>Playback speed<select id="speed">'+[60,300,900].map(x=>opt(String(x),x+'×','300')).join('')+'</select></label><label>Vehicle<select id="vehicle">'+result.initial.map(v=>opt(String(v.id),'Vehicle '+v.id,'0')).join('')+'</select></label>'+
-      button('reset-time','Reset')+button('map-zoom','Zoom in')+button('map-out','Zoom out')+button('map-home','Reset map')+
+      button('reset-time','Reset')+button('step-time','Step 60 s')+button('map-zoom','Zoom in')+button('map-out','Zoom out')+button('map-home','Reset map')+
       link('/api/v1/jobs/'+jobId+'/report.json','Manifest')+'</div>'+
       '<div class="legend"><span><i></i>Stationary or passenger</span><span><i class="blue"></i>Empty movement</span><span><i class="amber"></i>Cargo</span></div><div id="vehicle-state" class="notice" aria-live="polite"></div>',tag('proxy','Zone geometry'))+
     '<div class="section-gap">'+panel('Vehicle event inspection','Verified state transitions for the selected vehicle','<div id="vehicle-events"></div>')+'</div>';
@@ -193,7 +197,7 @@ function playback(target,result,jobId){
   function show(){
     range.value=String(Math.floor(t));display.textContent=clock(t);view.paint();
     const id=Number(vehicle.value),states=trans[id]||[],v=result.initial.find(v=>v.id===id),pos=location(v),s=states.filter(r=>r[0]<=t).at(-1)?.[3]||'parked';
-    const label='Vehicle '+id+' · '+nice(s)+' · '+(pos.leg?(zoneFor[pos.a].name+' → '+zoneFor[pos.b].name):zoneFor[pos.a].name);
+    const label='Vehicle '+id+' · '+nice(s)+' · Initial battery '+num(v.soc_kwh,1)+' kWh · '+(pos.leg?(zoneFor[pos.a].name+' → '+zoneFor[pos.b].name):zoneFor[pos.a].name);
     if(label!==lastLabel){note.textContent=label;lastLabel=label}
   }
   function frame(now){
@@ -205,6 +209,7 @@ function playback(target,result,jobId){
   }
   el('play-toggle').onclick=()=>{if(t>=result.end)t=0;playing=!playing;last=0;el('play-toggle').textContent=playing?'Pause':'Play';if(playing)timer=requestAnimationFrame(frame);else cancelAnimationFrame(timer)};
   range.oninput=()=>{t=Number(range.value);show()};
+  el('step-time').onclick=()=>{t=Math.min(t+60,result.end);show()};
   el('reset-time').onclick=()=>{playing=false;cancelAnimationFrame(timer);el('play-toggle').textContent='Play';t=0;show()};
   el('map-zoom').onclick=()=>view.zoom(1.25);el('map-out').onclick=()=>view.zoom(.8);el('map-home').onclick=()=>view.reset();
   function states(){el('vehicle-events').innerHTML=table(['Time','Previous','Next'],(trans[vehicle.value]||[]).map(r=>[clock(r[0]),nice(r[2]),nice(r[3])]),'tall');show()}

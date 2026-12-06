@@ -107,6 +107,29 @@ class WebTest(unittest.TestCase):
                             for _, _, path in freeway for lat, lon in path))
         self.assertEqual(self.request("/api/v1/geography/unauthorized")[0], 404)
 
+    def test_editorial_metrics_and_proposed_geography(self):
+        code, payload = self.request("/api/v1/overview")
+        self.assertEqual(code, 200)
+        self.assertEqual(payload["filed_trip_records"], 23_872_536)
+        self.assertEqual(payload["history"]["summary"]["completed_trips"], 22_686_943)
+        self.assertAlmostEqual(payload["history"]["summary"]["total_miles"], 154_506_949.97)
+        code, scope = self.request("/editorial/scope.json")
+        self.assertEqual(code, 200)
+        self.assertEqual(scope["center"], [34.071, -118.445])
+        self.assertEqual(scope["radius_miles"], 8)
+        self.assertAlmostEqual(scope["theoretical_area_sq_miles"], 201.06192983)
+        self.assertEqual(len(scope["ring"]), 180)
+        self.assertAlmostEqual(max(z["distance_miles"] for z in scope["zones"]), 4.327, places=3)
+        points = self.request("/api/v1/geography/zones")[1]["zones"]
+        self.assertEqual([{k: v for k, v in z.items() if k != "distance_miles"} for z in scope["zones"]], points)
+        # The street extract has substantially less reach at the cardinal headings.
+        south, west = scope["street_bounds"][0]
+        north, east = scope["street_bounds"][1]
+        self.assertLess(min(lat for lat, _ in scope["ring"]), south)
+        self.assertGreater(max(lat for lat, _ in scope["ring"]), north)
+        self.assertLess(min(lon for _, lon in scope["ring"]), west)
+        self.assertGreater(max(lon for _, lon in scope["ring"]), east)
+
     def test_boundary(self):
         self.assertEqual(self.request("/api/v1/health", headers={"Host": "elsewhere.example"})[0], 403)
         self.assertEqual(self.request("/api/v1/agent", {}, {"Origin": "https://example.com"})[0], 403)

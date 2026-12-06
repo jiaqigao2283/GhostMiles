@@ -26,6 +26,16 @@ STATIC={"/":("index.html","text/html"),"/styles.css":("styles.css","text/css"),
         "/geography/west-la-fallback.js":("geography/west-la-fallback.js","text/javascript")}
 
 
+STATIC.update({
+    "/editorial/overview.js": ("editorial/overview.js", "text/javascript"),
+    "/editorial/scope.json": ("editorial/scope.json", "application/json"),
+    "/editorial/style.css": ("editorial/style.css", "text/css"),
+    "/editorial/media/newsreader.woff2": ("editorial/media/newsreader.woff2", "font/woff2"),
+    **{f"/editorial/media/{name}{suffix}.webp": (f"editorial/media/{name}{suffix}.webp", "image/webp")
+       for name in ("westwood", "century", "technology", "ucla") for suffix in ("", "-small")},
+})
+
+
 class HTTPProblem(Exception):
     def __init__(self,status,message):
         self.status,self.message=status,message
@@ -115,7 +125,7 @@ class Handler(BaseHTTPRequestHandler):
             hist=data.history(platform.tools,HistoricalInput())
             bench=data.benchmark("45")
             return self.send_json(200,{
-                "history":hist,"policies":{p:data.POLICY_LABELS[p] for p in PLAY_POLICIES},
+                "history":hist,"filed_trip_records":data.filed_trip_records(platform.tools),"policies":{p:data.POLICY_LABELS[p] for p in PLAY_POLICIES},
                 "ive_effects":[r for r in bench["effects"] if r["case"]=="base" and r["policy"]=="ive2"
                                and r["reference"]=="ive1" and r["metric"] in {"total_miles","served_rate","contribution","completely_empty_miles"}],
                 "jobs":platform.registry.recent(6),"provider":"offline_rules_v1",

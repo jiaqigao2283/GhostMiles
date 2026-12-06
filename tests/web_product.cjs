@@ -14,8 +14,8 @@ const output = process.env.GHOSTMILES_SCREENSHOTS || path.join('data/derived/v12
     page.on('pageerror',error=>errors.push(String(error)));
     await page.goto(root);
     const nav=page.locator('#workspace-nav');
-    const names=['Command Center','Data Intelligence','Fleet Simulation','Idle Value Lab'];
-    assert.equal(await page.locator('.sidebar nav a').count(),4);
+    const names=['Overview','Data Analysis','Simulation','Findings'];
+    assert.equal(await nav.locator('a').count(),4);
     const visit=async name=>{
       await nav.getByRole('link',{name:new RegExp(name)}).click();
       await page.getByRole('heading',{name,exact:true}).waitFor();
@@ -23,7 +23,7 @@ const output = process.env.GHOSTMILES_SCREENSHOTS || path.join('data/derived/v12
     };
     const take=name=>page.screenshot({path:path.join(output,name+'.png'),fullPage:true,animations:'disabled'});
     await page.locator('#overview-map[data-basemap=detailed]').waitFor();
-    await page.getByText('Some of that mileage is necessary for service.',{exact:false}).waitFor();
+    await page.getByText('Pickup is part of providing the ride.',{exact:false}).waitFor();
     await take('command-center');
     await visit(names[1]);
     const sections=['Historical Trends','Mileage Analysis','Statistical Research Lab','Period Comparison'];
@@ -70,10 +70,8 @@ const output = process.env.GHOSTMILES_SCREENSHOTS || path.join('data/derived/v12
     await page.getByRole('heading',{name:'Absolute policy outcomes',exact:true}).waitFor();
     await take('idle-strategy-comparison');
     await page.setViewportSize({width:390,height:844});
-    await page.locator('#mobile-nav').click();
     assert.equal(await nav.getByRole('link').count(),4);
-    await nav.getByRole('link',{name:/Command Center/}).click();
-    assert.equal(await page.locator('#mobile-nav').getAttribute('aria-expanded'),'false');
+    await nav.getByRole('link',{name:'Overview'}).click();
     await page.locator('#overview-map[data-basemap=detailed]').waitFor();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await take('command-center-mobile');

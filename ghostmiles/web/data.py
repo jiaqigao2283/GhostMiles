@@ -69,6 +69,12 @@ def number(value: str):
             return value
 
 
+def filed_trip_records(tools: ResearchTools) -> int:
+    """Count fulfilled and unfulfilled records from the pinned trip-file summaries."""
+    with sqlite3.connect(tools.db.resolve().as_uri() + "?mode=ro", uri=True) as db:
+        return db.execute("SELECT COALESCE(SUM(fulfilled + unfulfilled), 0) FROM trip_member_summary").fetchone()[0]
+
+
 def typed(rows):
     return [{k:number(v) for k,v in row.items()} for row in rows]
 

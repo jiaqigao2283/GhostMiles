@@ -50,15 +50,15 @@ export function geoMarkup(id, label) {
     '<output class="source geo-status" aria-live="polite">Loading local streets…</output></div></div>';
 }
 
-export function geographicMap(container, zones, {inspect, compact=false}={}) {
+export function geographicMap(container, zones, {inspect, compact=false, reference}={}) {
   const L = window.L;
   const frame = container.closest('.geo-wrap');
   const status = frame.querySelector('.geo-status');
   const map = L.map(container, {
-    zoomSnap:.25, minZoom:10, maxZoom:17, scrollWheelZoom:false,
+    zoomSnap:.25, minZoom:reference?8:10, maxZoom:17, scrollWheelZoom:false,
     zoomControl:true, attributionControl:true, fadeAnimation:false, zoomAnimation:false,
     markerZoomAnimation:false,
-    maxBounds:[[33.91,-118.62],[34.17,-118.29]], maxBoundsViscosity:.8,
+    maxBounds:reference?[[33.81,-118.78],[34.33,-118.11]]:[[33.91,-118.62],[34.17,-118.29]], maxBoundsViscosity:.8,
   });
   map.attributionControl.setPrefix(false).addAttribution(
     '<a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2025.html">U.S. Census Bureau · TIGER/Line 2025</a>');
@@ -70,7 +70,7 @@ export function geographicMap(container, zones, {inspect, compact=false}={}) {
   const study = L.latLngBounds(zones.map(position));
   let disposed = false, selection = null;
   const markers = Object.create(null);
-  const reset = () => map.fitBounds(DEFAULT_VIEW,{padding:[12,16],animate:false});
+  const reset = () => map.fitBounds(reference?.ring ?? DEFAULT_VIEW,{padding:[14,18],animate:false});
   const fit = () => map.fitBounds(study.isValid()?study.pad(.16):bounds,{padding:[25,24],animate:false});
   frame.querySelector('.geo-reset').onclick = reset;
   frame.querySelector('.geo-fit').onclick = fit;
@@ -117,8 +117,18 @@ export function geographicMap(container, zones, {inspect, compact=false}={}) {
   }
   const zoneLayer = L.layerGroup().addTo(map);
   const names = L.layerGroup().addTo(map);
+  if(reference){
+    L.polygon(reference.ring,{className:'study-reference-ring',color:'#876334',weight:2,
+      dashArray:'7 5',fill:false,interactive:false}).addTo(zoneLayer);
+    L.rectangle(reference.street_bounds,{className:'study-street-extent',color:'#4f7157',weight:1.4,
+      dashArray:'3 3',fill:false,interactive:false}).addTo(zoneLayer);
+    frame.querySelector('.geo-fit').textContent='Fit modeled zones';
+  }
   for (const zone of zones) {
-    const circle=L.circleMarker(position(zone),zoneStyle(zone)).addTo(zoneLayer);
+    const circle=L.circleMarker(position(zone),{
+      ...zoneStyle(zone),
+      ...(reference&&zone.id==='campus'?{radius:7,weight:2}:{}),
+    }).addTo(zoneLayer);
     circle.bindTooltip(text(zone.name),{direction:'top',className:'geo-popup'});
     if(inspect){
       const hit=circle.getElement();
@@ -143,7 +153,7 @@ export function geographicMap(container, zones, {inspect, compact=false}={}) {
     const short=container.clientWidth<500;
     for(const zone of zones){
       const label=PLACE_LABELS[zone.id];
-      if(!label || ((short || compact&&container.clientWidth<570) && !SHORT_LABELS.has(zone.id)))continue;
+      if(!label || (reference&&map.getZoom()<12&&zone.id!=='campus') || ((short || compact&&container.clientWidth<570) && !SHORT_LABELS.has(zone.id)))continue;
       const point=map.latLngToContainerPoint(position(zone));
       const right=point.x<container.clientWidth-105;
       const dy=zone.id==='century'?14:zone.id==='beverly_hills'?-10:0;

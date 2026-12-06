@@ -39,6 +39,7 @@ async function main() {
     const overview = await assertBasemap(page,'overview-map');
     await overview.getByText('UCLA campus',{exact:true}).first().waitFor();
     await overview.getByRole('link',{name:/TIGER/}).waitFor();
+    await overview.scrollIntoViewIfNeeded();
     const rect = await overview.boundingBox();
     const streetPane = overview.locator('.leaflet-map-pane');
     const offset = () => streetPane.evaluate(node => node.style.transform || node.style.left);
@@ -49,7 +50,7 @@ async function main() {
     await page.mouse.up();
     assert.notEqual(await offset(),beforePan);
     await overview.getByRole('button',{name:'Zoom in'}).click();
-    await page.locator('#overview-map-frame').getByRole('button',{name:'Fit study region'}).click();
+    await page.locator('#overview-map-frame').getByRole('button',{name:'Fit modeled zones'}).click();
     await page.locator('#overview-map-frame').getByRole('button',{name:'Reset view'}).click();
     await screenshot('command-center-map','overview-map');
 

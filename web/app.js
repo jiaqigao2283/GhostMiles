@@ -1,4 +1,5 @@
 import {linearFit,xyPlot,intervalPlot,frontier,saveJSON} from './research.js';
+import {editorialOverview} from './editorial/overview.js';
 import {lineChart} from './charts.js';
 import {geoMarkup, geographicMap, position} from './geo-map.js';
 import {el,esc,num,pct,money,signed,tag,opt,stat,table,nice,button,api,problem,hero,panel,field,readForm,safeMarkdown,watchJob,metricLabels} from './workspace.js';
@@ -30,37 +31,6 @@ function historyPlot(id,rows,key){
   const opts=key==='empty_share'?{key,floor:.35,ceiling:Math.max(.55,Math.ceil(last*20)/20),format:v=>pct(v,0)}:
     {key,step:defaultStep,format:key==='empty_per_trip'?v=>num(v,1):compact};
   lineChart(el(id),rows,opts);
-}
-function jobLinks(jobs){
-  return jobs.length?jobs.map(j=>'<a class="list-row" href="#job/'+esc(j.id)+'"><span>'+esc(j.question)+'<small class="source">'+esc(j.created.slice(0,16).replace('T',' '))+' UTC · '+esc(j.id.slice(0,8))+'</small></span>'+tag(j.status==='completed'?'sim':j.status==='queued'?'proxy':'',j.status)+'</a>').join(''):noData('No local jobs have been recorded.');
-}
-
-async function overview(body){
-  loading(body);const d=await api('/overview');if(!body.isConnected)return;
-  const a=d.history.summary;
-  const reportEffects=d.ive_effects.map(r=>{
-    const format=v=>r.metric==='served_rate'?signed(v*100,2)+' pp':r.metric==='contribution'?money(v,1):signed(v)+' mi';
-    return '<div class="inline-stat"><span>'+esc(metricLabels[r.metric])+'</span><b class="'+(r.metric==='total_miles'?'danger':'')+'">'+esc(format(r.mean))+'</b><small>95% paired interval '+esc(format(r.ci95_low)+' to '+format(r.ci95_high))+'</small></div>';
-  }).join('');
-  body.innerHTML='<div class="metrics">'+stat('Empty-mile share',pct(a.empty_share,2),'Pickup and pre-acceptance miles')+
-    stat('Passenger-empty miles',compact(a.empty_miles),num(a.empty_miles,1)+' filed miles')+
-    stat('Completed trips',compact(a.completed_trips),num(a.completed_trips)+' completed driverless trips')+
-    stat('Reporting coverage',num(d.history.month_count)+' months',d.history.query.start+' through '+d.history.query.end)+'</div>'+
-    '<div class="study-grid">'+panel('West LA study geography','How can idle fleet capacity serve additional demand while preserving passenger service?',
-      geoMarkup('overview-map','West Los Angeles streets and research zones')+'<div class="row">'+link('#simulation','Inspect fleet simulation')+link('#idle','Inspect Idle Value Lab')+'</div>',tag('proxy','Study zones on TIGER/Line'))+
-      panel('Mileage composition',num(a.total_miles,1)+' total reported vehicle miles',mileageComposition(a.empty_miles,a.total_miles-a.empty_miles)+
-      '<p class="source">Passenger-empty mileage includes pickup and pre-acceptance driving. Some of that mileage is necessary for service.</p>',tag('obs','Observed CPUC'))+'</div>'+
-    '<div class="split">'+panel('Operational history','Empty-mile share by reporting month', '<div class="chart-wrap"><canvas id="trends" class="chart" aria-label="Historical empty-mile share"></canvas></div><div class="legend"><span><i></i>Monthly empty-mile share</span></div>'+reportSource(d.history.source),tag('obs','Observed CPUC'))+
-    panel('IVE 2.0 vs IVE 1.0','Base case · paired independent simulation days',reportEffects+
-      '<div class="notice"><strong>More mileage, uncertain economics.</strong> The contribution interval spans a gain and a loss.</div><a href="#idle/strategy">Review paired benchmarks →</a>',badgeSimulation)+'</div>'+
-    panel('Explore the research','Measure the problem, model fleet behavior, and test opportunities for idle capacity.',
-      '<div class="row">'+link('#data','Explore historical operations')+link('#simulation','Run a fleet simulation')+link('#idle','Study idle value')+'</div>');
-  historyPlot('trends',d.history.series,'empty_share');
-  try{const geography=await api('/geography/zones');if(body.isConnected){
-    const map=geographicMap(el('overview-map'),geography.zones,{compact:true});
-    disposers.push(()=>map.dispose());
-  }}catch(error){if(body.isConnected)problem(el('overview-map').parentElement,error)}
-
 }
 async function historical(body){
   body.innerHTML=panel('Historical Trends','Date bounds apply to filed months. Use full quarters for quarterly views.',
@@ -679,10 +649,10 @@ async function libraryPage(body,initial){
   await open(chosen);
 }
 const pages={
-  overview:['Command Center','Investigating autonomous vehicle efficiency, fleet optimization, and passenger-first logistics.',overview,'Research workspace'],
-  data:['Data Intelligence','Explore published Waymo driverless deployment filings by reporting period.',historical,'Observed data'],
-  simulation:['Fleet Simulation','Run operational scenarios and inspect event-level fleet behavior.',simulation,'Scenario modeling'],
-  idle:['Idle Value Lab','Examine the economics and risks of putting idle autonomous capacity to work.',idleLab,'Passenger-first logistics'],
+  overview:['Overview','',editorialOverview,''],
+  data:['Data Analysis','Explore published Waymo driverless deployment filings by reporting period.',historical,'Observed data'],
+  simulation:['Simulation','Run operational scenarios and inspect event-level fleet behavior.',simulation,'Scenario modeling'],
+  idle:['Findings','Examine the economics and risks of putting idle autonomous capacity to work.',idleLab,'Passenger-first logistics'],
   benchmark:['Strategy Benchmark','Compare mileage, passenger service, energy, and contribution under explicit conditions.',benchmarkPage,'Paired policy evidence'],
   agent:['Research Agent','Run bounded local studies with traceable evidence and documented assumptions.',researchAgent,'Offline research tools'],
   experiments:['Experiment Studio','Configure paired scenarios and retrieve reproducible local experiment records.',experiments,'Research controls'],
@@ -691,30 +661,39 @@ const pages={
 async function route(){
   clean();const version=++generation;
   const [key,initial]=location.hash.slice(1).split('/');
-  const name=key==='job'?'experiments':pages[key]?key:'overview',p=pages[name];
+  const aliases={analysis:'data','data-analysis':'data',findings:'idle'};
+  const pageKey=aliases[key]||key;
+  const name=key==='job'?'experiments':Object.hasOwn(pages,pageKey)?pageKey:'overview',p=pages[name];
   document.querySelectorAll('[data-page]').forEach(a=>{const active=a.dataset.page===name;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  el('breadcrumb').textContent=key==='job'?'Local job':p[0];document.title='GhostMiles · '+p[0];
+  document.title='GhostMiles · '+(key==='job'?'Local job':p[0]);
   main.setAttribute('aria-busy','true');
-  const body=pageHeader(key==='job'?'Local job':p[0],key==='job'?'Inspect a durable local research record.':p[1],
-    name==='overview'?link('#data','Explore historical data',true):'',name==='overview'?'Autonomous Mobility Intelligence':p[3]);
+  main.classList.toggle('publication-main',name==='overview');
+  if(name==='overview')main.innerHTML='<div id="body"></div>';
+  const body=name==='overview'?el('body'):pageHeader(key==='job'?'Local job':p[0],key==='job'?'Inspect a durable local research record.':p[1],'',p[3]);
   loading(body);
   try{
-    if(key==='job'){
+    if(name==='overview')await editorialOverview(body,disposers);
+    else if(key==='job'){
       body.innerHTML='<div id="retained-job"></div><div class="section-gap" id="retained-output"></div>';
       await watchJob(initial,el('retained-job'),job=>reportView(el('retained-output'),job));
     }else await p[2](body,initial);
   }catch(e){if(body.isConnected)problem(body,e)}
   if(version===generation)main.setAttribute('aria-busy','false');
 }
-const mobileNav=el('mobile-nav'), sidebar=document.querySelector('.sidebar');
-function setMobileMenu(open){sidebar.dataset.open=String(open);mobileNav.setAttribute('aria-expanded',String(open))}
-mobileNav.onclick=()=>setMobileMenu(mobileNav.getAttribute('aria-expanded')!=='true');
-sidebar.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>setMobileMenu(false)));
-sidebar.addEventListener('keydown',e=>{if(e.key==='Escape'){setMobileMenu(false);mobileNav.focus()}});
 const theme=document.documentElement;
-theme.dataset.theme=localStorage.getItem('ghost-theme')||'dark';
-el('appearance').onclick=()=>{theme.dataset.theme=theme.dataset.theme==='dark'?'light':'dark';localStorage.setItem('ghost-theme',theme.dataset.theme);
- document.querySelectorAll('canvas').forEach(c=>c.dispatchEvent(new Event('ghost-theme')));};
+const appearance=el('appearance');
+function applyTheme(value){
+  theme.dataset.theme=value;
+  appearance.textContent=value==='dark'?'Light mode':'Dark mode';
+  appearance.setAttribute('aria-pressed',String(value==='dark'));
+  document.querySelectorAll('canvas').forEach(c=>c.dispatchEvent(new Event('ghost-theme')));
+}
+applyTheme(localStorage.getItem('ghost-editorial-theme')==='dark'?'dark':'light');
+appearance.onclick=()=>{
+  const value=theme.dataset.theme==='dark'?'light':'dark';
+  localStorage.setItem('ghost-editorial-theme',value);
+  applyTheme(value);
+};
 document.querySelector('.skip').addEventListener('click',event=>{
   event.preventDefault();
   main.focus();

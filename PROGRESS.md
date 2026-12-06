@@ -36,3 +36,7 @@ Added web-worker recovery and exclusivity, stricter HTTP parsing, readiness repo
 ## V1.1 · Product redesign owner review
 
 Implemented eight research workspaces on `feature/product-redesign` and preserved the V1.0 tag and original design package. See the V1.1 traceability matrix for checked behavior, visual references and outstanding acceptance items.
+
+## V1.2 · Local release candidate
+
+The four-page interface and all four Idle Value Lab sections were verified at the owner-facing loopback address. Chromium and Firefox passed the product, geographic, and existing end-to-end suites. The scientific corpus, engine, and backend remain unchanged. See [acceptance](reports/V12_ACCEPTANCE.md).

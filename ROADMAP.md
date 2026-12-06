@@ -35,3 +35,7 @@ Harden local service boundaries, worker recovery and job monitoring. Verify the 
 ## V1.1 · Product redesign
 
 An isolated owner-review branch integrates the eight redesigned research pages with the existing services. Keep the V1.0 reference pinned. Resolve remaining items from the design acceptance matrix before merging or preparing public distribution.
+
+## V1.2 · Focused portfolio product
+
+The four primary pages are the local portfolio entry point. Preserve the full application on the eight-page geographic checkpoint. Public publishing follows owner acceptance, rights review, a repository history audit, and a clean-machine installation rehearsal. See [V1.2 product scope](docs/V12_PRODUCT_SCOPE.md).

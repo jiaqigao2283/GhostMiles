@@ -1,6 +1,15 @@
-# GhostMiles
+# GhostMiles · Autonomous Mobility Intelligence
 
-GhostMiles studies empty mileage in autonomous passenger fleets and builds a reproducible research platform for dispatch and, in a future phase, passenger-first delivery. The project currently contains an observed California operating baseline and a discrete-event passenger simulator with a synthetic UCLA and West Los Angeles scenario.
+GhostMiles investigates autonomous vehicle efficiency, fleet optimization, and passenger-first logistics. Use observed California operating data to measure empty mileage, simulate fleet behavior in West Los Angeles, and test whether idle capacity can serve other demand while maintaining passenger service. Filed empty mileage includes driving required to serve riders.
+
+| Page | Research workflow |
+| --- | --- |
+| Command Center | Review filed trips, mileage and coverage, the West LA context, and the headline paired research findings. |
+| Data Intelligence | Explore monthly and quarterly filings, mileage composition, interactive regression, and period comparisons. |
+| Fleet Simulation | Run bounded scenarios on a real street basemap and replay modeled vehicle states and movements. |
+| Idle Value Lab | Explore the geographic opportunity map, break-even economics, passenger protection, and strategy comparisons. |
+
+From an initialized checkout, run `.venv/bin/python -m ghostmiles.web` and open [the local application](http://127.0.0.1:8766/). The default experience has four pages. Observed CPUC aggregates and synthetic experiments are labeled separately. [Release notes](docs/V12_RELEASE_NOTES.md) · [Advanced routes and scope](docs/V12_PRODUCT_SCOPE.md) · [Acceptance results](reports/V12_ACCEPTANCE.md)
 
 | Phase | Research and artifacts |
 | --- | --- |

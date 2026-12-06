@@ -35,3 +35,7 @@ Use a dependency-free ES-module client and one loopback Python server while the 
 ## Phase 7 · Local release reliability
 
 Keep the existing same-origin architecture and registry. Recover abandoned web jobs by finalizing their status with a trace. Resume by resubmitting the original study, with compatible evidence reuse. Keep independent CLI jobs outside the recovery scan. Separate liveness, readiness and integrity verification. Rebuild the analytical and routing artifacts to separate paths to preserve existing data.
+
+## V1.2 · One research workflow
+
+Default navigation follows the evidence from measurement to simulation and idle-capacity evaluation. Keep advanced URL routes valid. Reuse the published benchmark renderer inside the two Idle Value Lab comparison sections. Keep data exports and evidence tables available alongside the primary visualizations. Continue serving pinned local roads and retain the Phase 7 runtime contract.

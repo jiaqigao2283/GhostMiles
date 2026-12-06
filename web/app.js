@@ -48,13 +48,13 @@ async function overview(body){
     stat('Reporting coverage',num(d.history.month_count)+' months',d.history.query.start+' through '+d.history.query.end)+'</div>'+
     '<div class="study-grid">'+panel('West LA study geography','How can idle fleet capacity serve additional demand while preserving passenger service?',
       geoMarkup('overview-map','West Los Angeles streets and research zones')+'<div class="row">'+link('#simulation','Inspect fleet simulation')+link('#idle','Inspect Idle Value Lab')+'</div>',tag('proxy','Study zones on TIGER/Line'))+
-      panel('Mileage composition',num(a.total_miles,1)+' total reported vehicle miles',mileageComposition(a.empty_miles,a.total_miles-a.empty_miles),tag('obs','Observed CPUC'))+'</div>'+
+      panel('Mileage composition',num(a.total_miles,1)+' total reported vehicle miles',mileageComposition(a.empty_miles,a.total_miles-a.empty_miles)+
+      '<p class="source">Passenger-empty mileage includes pickup and pre-acceptance driving. Some of that mileage is necessary for service.</p>',tag('obs','Observed CPUC'))+'</div>'+
     '<div class="split">'+panel('Operational history','Empty-mile share by reporting month', '<div class="chart-wrap"><canvas id="trends" class="chart" aria-label="Historical empty-mile share"></canvas></div><div class="legend"><span><i></i>Monthly empty-mile share</span></div>'+reportSource(d.history.source),tag('obs','Observed CPUC'))+
     panel('IVE 2.0 vs IVE 1.0','Base case · paired independent simulation days',reportEffects+
-      '<div class="notice"><strong>More mileage, uncertain economics.</strong> The contribution interval spans a gain and a loss.</div><a href="#benchmark">Review paired benchmarks →</a>',badgeSimulation)+'</div>'+
-    '<div class="split equal">'+panel('Recent research','Persistent local experiment registry',jobLinks(d.jobs.slice(0,3)),link('#experiments','Open studio'))+
-    panel('Research scope','Driverless deployment filings and reproducible scenario analysis',
-      '<p class="grid-note">'+esc(Object.values(d.policies).join(' · '))+'</p><div class="notice">No observed vehicle trajectories or parcel itineraries. Travel, demand and economic assumptions remain modeled.</div><div class="links"><a href="#data">Filing evidence <span class="link-launch">↗</span></a><a href="#idle">Idle value research <span class="link-launch">↗</span></a></div>')+'</div>';
+      '<div class="notice"><strong>More mileage, uncertain economics.</strong> The contribution interval spans a gain and a loss.</div><a href="#idle/strategy">Review paired benchmarks →</a>',badgeSimulation)+'</div>'+
+    panel('Explore the research','Measure the problem, model fleet behavior, and test opportunities for idle capacity.',
+      '<div class="row">'+link('#data','Explore historical operations')+link('#simulation','Run a fleet simulation')+link('#idle','Study idle value')+'</div>');
   historyPlot('trends',d.history.series,'empty_share');
   try{const geography=await api('/geography/zones');if(body.isConnected){
     const map=geographicMap(el('overview-map'),geography.zones,{compact:true});
@@ -63,21 +63,23 @@ async function overview(body){
 
 }
 async function historical(body){
-  body.innerHTML=panel('Reporting window','Date bounds apply to filed months. Use full quarters for quarterly views.',
+  body.innerHTML=panel('Historical Trends','Date bounds apply to filed months. Use full quarters for quarterly views.',
     '<form id="history-form" class="toolbar history-controls">'+
     field('Reporting grain','grain',select(opt('month','Monthly','month')+opt('quarter','Quarterly','month')))+
     field('Start month','start','<input type="month" value="2025-01" required>')+field('End month','end','<input type="month" value="2026-09" required>')+
     '<label>Trend metric'+select(Object.entries(chartLabels).map(([k,v])=>opt(k,v,'empty_share')).join('')).replace('<select','<select id="trend-metric"')+'</label>'+
     '<button class="button primary" type="submit">Apply filters</button><a class="button" id="history-download" href="/api/v1/history.csv">Download CSV</a></form>',tag('obs','Observed CPUC'))+
-    '<div id="statistical-lab" class="section-gap"></div><div id="period-compare" class="section-gap"></div><div id="history-content" class="section-gap"></div>';
+    '<div id="history-content" class="section-gap"></div><div id="mileage-analysis" class="section-gap"></div>'+
+    '<div id="statistical-lab" class="section-gap"></div><div id="period-compare" class="section-gap"></div><details id="data-evidence" class="research-details"><summary>Data tables and sources</summary><div id="detailed-history"></div></details>';
   statisticalLab(el('statistical-lab'));
   periodComparison(el('period-compare'));
   const form=el('history-form'),target=el('history-content');let latest;
   function paint(){
     const m=el('trend-metric').value;if(!latest)return;
     target.innerHTML=panel(chartLabels[m],latest.query.start+' to '+latest.query.end,
-      '<canvas id="history-chart" class="chart" aria-label="'+esc(chartLabels[m])+' by period"></canvas>'+
-      table(['Period','Completed','Fleet mi','Occupied mi','Empty mi','Empty share','Empty mi/trip'],latest.series.map(r=>[r.period,num(r.completed_trips),num(r.total_miles,1),num(r.occupied_miles,1),num(r.empty_miles,1),pct(r.empty_share,2),num(r.empty_per_trip,2)]),'tall')+reportSource(latest.source))+
+      '<canvas id="history-chart" class="chart" aria-label="'+esc(chartLabels[m])+' by period"></canvas>'+reportSource(latest.source));
+    const evidence=el('detailed-history');
+    evidence.innerHTML=table(['Period','Completed','Fleet mi','Occupied mi','Empty mi','Empty share','Empty mi/trip'],latest.series.map(r=>[r.period,num(r.completed_trips),num(r.total_miles,1),num(r.occupied_miles,1),num(r.empty_miles,1),pct(r.empty_share,2),num(r.empty_per_trip,2)]),'tall')+reportSource(latest.source)+
       '<div class="section-gap">'+panel('Reporting coverage','Reported tract rows by month and county. This does not establish where Waymo accepted trips.',
       '<div id="coverage-map"></div>'+link(latest.county_reference.source,'Census TIGERweb county reference')+
       table(['Month','County','County FIPS','Reported tracts'],latest.coverage_rows.map(r=>[r.month,r.county_name||'Unmapped',r.county_fips,num(r.reported_tracts)]),'tall')+
@@ -89,7 +91,7 @@ async function historical(body){
       return {...r,change:i?100*(r.empty_miles/latest.series[i-1].empty_miles-1):null,
         rolling_share:window.length===3?window.reduce((sum,d)=>sum+d.empty_miles,0)/window.reduce((sum,d)=>sum+d.total_miles,0):null};
     });
-    target.insertAdjacentHTML('beforeend',panel('Period movement','Previous-period growth and trailing three-period mileage-weighted empty share.',
+    evidence.insertAdjacentHTML('beforeend',panel('Period movement','Previous-period growth and trailing three-period mileage-weighted empty share.',
       table(['Period','Absolute empty mileage','Empty mileage growth','Empty share','Trailing empty share'],cumulative.map(r=>[
         r.period,num(r.empty_miles,2),r.change==null||!Number.isFinite(r.change)?'—':signed(r.change,2)+'%',pct(r.empty_share,2),pct(r.rolling_share,2)]),'tall')));
 
@@ -97,23 +99,25 @@ async function historical(body){
     const facts='From '+first.period+' to '+last.period+', recorded empty mileage changed '+signed(last.empty_miles-first.empty_miles,0)+' miles and empty share changed '+signed(100*(last.empty_share-first.empty_share),2)+' percentage points.';
     target.insertAdjacentHTML('afterbegin','<div class="notice">'+esc(facts)+' These are descriptive changes in filed aggregates.</div>');
     const components=latest.series.reduce((a,r)=>[a[0]+r.empty_miles,a[1]+r.occupied_miles],[0,0]);
-    target.insertAdjacentHTML('beforeend',panel('Mileage composition','Observed CPUC · selected reporting range',mileageComposition(components[0],components[1])+table(['Empty-mile component','Miles'],[
+    el('mileage-analysis').innerHTML=panel('Mileage Analysis','Observed CPUC · selected reporting range',mileageComposition(components[0],components[1])+table(['Empty-mile component','Miles'],[
       ['Pre-request',num(latest.series.reduce((sum,row)=>sum+row.pre_request_miles,0),2)],
       ['Pickup',num(latest.series.reduce((sum,row)=>sum+row.pickup_miles,0),2)]
-    ])));
+    ]));
 
   }
   async function apply(e){
     e?.preventDefault();loading(target);const q=new URLSearchParams(readForm(form)).toString();
-    try{latest=await api('/history?'+q);el('history-download').href='/api/v1/history.csv?'+q;paint()}catch(error){latest=null;problem(target,error)}
+    try{const result=await api('/history?'+q);if(!body.isConnected||q!==new URLSearchParams(readForm(form)).toString())return;latest=result;el('history-download').href='/api/v1/history.csv?'+q;paint()}catch(error){if(body.isConnected){latest=null;problem(target,error)}}
   }
   form.onsubmit=apply;el('trend-metric').onchange=paint;await apply();
 }
-async function benchmarkPage(body){
+async function benchmarkPage(body,mode){
+  const integrated=mode==='protection'||mode==='strategy';
   const formatter=(m,v)=>m==='served_rate'?signed(v*100,2)+' pp':m==='contribution'?money(v,2):signed(v,2);
   body.innerHTML=panel('Comparison controls','Baseline and intervals are defined in the frozen experiment outputs.',
     '<div class="toolbar"><label>Published research<select id="bench-phase">'+opt('45','Phase 4.5 · Idle value','45')+opt('3','Phase 3 · Repositioning','45')+'</select></label><label>Condition<select id="bench-case"></select></label><label>Paired metric<select id="bench-metric">'+Object.entries(metricLabels).map(([k,v])=>opt(k,v,'total_miles')).join('')+'</select></label></div>',badgeSimulation)+
     '<div id="bench-output" class="section-gap"></div>';
+  if(integrated)body.classList.add('integrated-benchmark',mode);
   let d;
   function paint(){
     const c=el('bench-case').value,m=el('bench-metric').value,target=el('bench-output');
@@ -121,19 +125,20 @@ async function benchmarkPage(body){
     const risks=d.risk.filter(r=>r.case===c&&r.completion_tolerance_pp===1);
     const comparisons=d.effects.filter(r=>r.case===c&&r.metric===m);
     const selected=el('bench-policy')?.value;
-    target.innerHTML='<div class="study-grid">'+panel('Fleet Efficiency Trade-off','Lower total fleet miles and higher completion define this two-objective frontier.',
+    target.innerHTML='<div class="study-grid benchmark-figures">'+panel('Fleet Efficiency Trade-off','Lower total fleet miles and higher completion define this two-objective frontier.',
       '<label>Selected policy<select id="bench-policy">'+group.map(r=>opt(r.policy,d.policies[r.policy]||r.policy,selected||'ive2')).join('')+'</select></label><div id="bench-trade"></div>')+
       panel('Passenger Protection Comparison','Breach: completion loss >1 pp or mean pickup-or-timeout increase >30 s versus Stay and Wait · nominal 95% intervals',
       '<div id="bench-risk"></div><p class="source">A zero observed breach rate is not proof of zero risk. The reference is zero by construction.</p>')+'</div>'+
-      panel('Paired confidence intervals','Per-row reference · nominal 95% paired interval · zero is the no-change line',
+      '<div class="benchmark-contrasts">'+panel('Paired confidence intervals','Per-row reference · nominal 95% paired interval · zero is the no-change line',
       '<label>Reference<select id="bench-reference"><option value="">All published comparators</option>'+[...new Set(comparisons.map(r=>r.reference))].map(k=>opt(k,d.policies[k]||k,'')).join('')+'</select></label>'+
-      '<label><input type="checkbox" id="bench-ablation"> Ablations only</label><div id="bench-forest"></div>'+button('bench-export','Export selected benchmark evidence'))+
+      '<label><input type="checkbox" id="bench-ablation"> Ablations only</label><div id="bench-forest"></div>'+button('bench-export','Export selected benchmark evidence'))+'</div>'+
+      (integrated?'<details class="research-details"><summary>Detailed comparison tables</summary>':'')+
       panel('Absolute policy outcomes','Mean across comparable simulation days. Pareto labels use the source phase’s objectives.',
       table(['Policy','Completion','Fleet mi','Fully empty mi','Served wait P95','Packages','Modeled USD','Energy kWh','Pareto'],group.map(r=>[d.policies[r.policy]||r.policy,pct(r.served_rate,2),num(r.total_miles,1),num(r.completely_empty_miles??r.empty_miles,1),num(r.wait_p95_served_s,1),num(r.parcels_delivered,2),money(r.contribution),num(r.traction_kwh,1),r.frontier?'On frontier':'—']))+reportSource(d.source))+
       '<div class="section-gap">'+panel('Paired effects · '+(metricLabels[m]||m),'A nominal interval spanning zero does not establish an advantage.',
         comparisons.length?table(['Policy','Reference','Mean difference','95% lower','95% upper','Days'],comparisons.map(r=>[d.policies[r.policy]||r.policy,d.policies[r.reference]||r.reference,formatter(m,r.mean),formatter(m,r.ci95_low),formatter(m,r.ci95_high),r.n]),'tall'):noData('This metric was not paired in the selected publication.'))+'</div>'+
       (risks.length?'<div class="section-gap">'+panel('Passenger protection','Daily breaches of completion or all-request resolution tolerance',
-        table(['Policy','Violations','Rate','95% lower','95% upper'],risks.map(r=>[d.policies[r.policy]||r.policy,r.violations+' / '+r.n,pct(r.rate),pct(r.ci95_low),pct(r.ci95_high)])))+'</div>':'');
+        table(['Policy','Violations','Rate','95% lower','95% upper'],risks.map(r=>[d.policies[r.policy]||r.policy,r.violations+' / '+r.n,pct(r.rate),pct(r.ci95_low),pct(r.ci95_high)])))+'</div>':'')+(integrated?'</details>':'');
     function trade(){
       const policy=el('bench-policy').value;
       const points=group.filter(r=>Number.isFinite(r.total_miles)&&Number.isFinite(r.served_rate))
@@ -154,6 +159,10 @@ async function benchmarkPage(body){
       absolute:group,violation_threshold:{completion_loss_pp:1,mean_resolution_increase_seconds:30},risk:risks,
       paired:comparisons.filter(r=>(!el('bench-reference').value||r.reference===el('bench-reference').value)&&
         (!el('bench-ablation').checked||r.policy.startsWith('no_')))});
+    if(mode==='protection'){
+      const rates=group.filter(r=>Number.isFinite(r.served_rate));
+      target.insertAdjacentHTML('afterbegin',panel('Passenger completion','Mean completion across comparable simulated days.',table(['Policy','Completion'],rates.map(r=>[d.policies[r.policy]||r.policy,pct(r.served_rate,2)]))));
+    }
     trade();forest();
     intervalPlot(el('bench-risk'),risks.slice().sort((a,b)=>a.rate-b.rate).map(r=>({label:d.policies[r.policy]||r.policy,
       value:r.rate,low:r.ci95_low,high:r.ci95_high,extra:r.violations+'/'+r.n,emphasis:r.policy.startsWith('ive')})),{risk:true,format:v=>pct(v,1)});
@@ -176,10 +185,9 @@ async function benchmarkPage(body){
 async function simulation(body){
   const names=['vehicles','passenger_scale','delivery_scale','battery_kwh','chargers','mile_cost','hours','seed'];
   body.innerHTML='<div class="study-grid reverse">'+panel('Simulation configuration','Run a real local simulation with pinned model settings.',
-    '<form id="sim-form"><div class="form-grid three">'+field('Operating condition','case',select(selectedOptions(cases,'base')))+
-    field('Policy','policy',select(Object.entries(policyLabels).filter(([k])=>k!=='reposition').map(([k,v])=>opt(k,v,'stay')).join('')))+
+    '<form id="sim-form"><div class="form-grid">'+field('Operational policy','policy',select(Object.entries(policyLabels).filter(([k])=>k!=='reposition').map(([k,v])=>opt(k,v,'stay')).join('')))+
     field('Fleet size','vehicles',numberInput(12,6,24))+field('Passenger demand multiplier','passenger_scale',numberInput(1,.4,1.8,.1))+
-    field('Parcel demand multiplier','delivery_scale',numberInput(1,0,1.8,.1))+'<details class="section-gap"><summary>Advanced settings</summary>'+field('Battery capacity (kWh)','battery_kwh',numberInput(65,45,85))+
+    field('Parcel demand multiplier','delivery_scale',numberInput(1,0,1.8,.1))+'<p id="sim-policy-description" class="source"></p><details class="section-gap"><summary>Advanced settings</summary>'+field('Operating condition','case',select(selectedOptions(cases,'base')))+field('Battery capacity (kWh)','battery_kwh',numberInput(65,45,85))+
     field('Depot charging plugs','chargers',numberInput(2,1,5))+field('Non-energy cost (USD/mi)','mile_cost',numberInput(.38,.10,1.5,.01))+
     field('Demand horizon (hours)','hours',select([6,12,24].map(v=>opt(String(v),v+' hours','24')).join('')))+
     field('Random seed','seed',numberInput(65000,65000,99999))+'</details></div><button class="button primary" id="launch-sim" type="submit">Run simulation</button></form>',badgeSimulation)+
@@ -191,6 +199,18 @@ async function simulation(body){
     disposers.push(()=>previewMap.dispose());
   }}).catch(error=>{const preview=el('preview-map');if(preview&&body.isConnected)problem(preview,error)});
   const form=el('sim-form'), job=el('sim-job'), out=el('sim-output'), start=el('launch-sim');
+  const descriptions={
+    stay:'Idle vehicles wait for passenger requests.',cruise:'Idle vehicles relocate without a demand forecast.',
+    demand:'Idle vehicles move toward predicted demand.',balance:'Balances predicted demand against available vehicles.',
+    flow:'Optimizes repositioning using a minimum-cost flow model.',greedy:'Accepts feasible parcel opportunities greedily.',
+    offpeak:'Offers parcel capacity during fixed off-peak periods.',dedicated:'Reserves a separate group of vehicles for parcels.',
+    opportunity:'Evaluates parcel work using passenger opportunity cost.',
+    ive1:'Scores parcel opportunities and preserves a passenger reserve.',
+    ive2:'Evaluates waiting, repositioning, charging, and parcel actions under risk limits.',
+  };
+  const describe=()=>{el('sim-policy-description').textContent=descriptions[form.elements.policy.value]||''};
+  form.elements.policy.onchange=describe;
+  describe();
   form.onsubmit=async(e)=>{
     e.preventDefault();start.disabled=true;
     try{
@@ -317,24 +337,35 @@ function playback(target,result,jobId){
   target.disposePlayback=()=>{playing=false;cancelAnimationFrame(timer);view.dispose()};
   disposers.push(target.disposePlayback);
 }
-async function idleLab(body){
-  const d=await api('/idle');if(!body.isConnected)return;
-  body.innerHTML='<div class="split">'+panel('Idle Value Map','Published opportunity quotes grouped by merchant zone and offer window.',
+async function idleLab(body,initial){
+  const sections={opportunity:'Opportunity Map',economics:'Economic Analysis',protection:'Passenger Protection',strategy:'Strategy Comparison'};
+  const mode=Object.hasOwn(sections,initial)?initial:'opportunity';
+  body.innerHTML='<nav class="section-tabs" aria-label="Idle Value Lab sections">'+Object.entries(sections).map(([id,label])=>
+    '<a class="button" href="#idle/'+id+'"'+(mode===id?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>'+
+    '<div id="idle-workspace"></div>';
+  const workspace=el('idle-workspace');
+  if(mode==='protection'||mode==='strategy')return benchmarkPage(workspace,mode);
+  const d=await api('/idle');if(!workspace.isConnected)return;
+  workspace.classList.add('idle-workspace',mode);
+  workspace.innerHTML='<div class="split">'+panel('Idle Value Map','Published opportunity quotes grouped by merchant zone and offer window.',
     '<div class="toolbar"><label>Policy study<select id="idle-version">'+opt('v1','IVE 1.0','v2')+opt('v2','IVE 2.0','v2')+'</select></label><label>Window start<select id="idle-hour"></select></label>'+
     '<label>Zone<select id="idle-zone"></select></label><label>Map layer<select id="idle-layer"><option value="mean_value">Economic opportunity</option><option value="mean_risk">Shortage risk</option><option value="survival">Idle survival</option><option value="support">Feasible support</option></select></label>'+'</div>'+geoMarkup('idle-map','West Los Angeles streets with Idle Value research overlays')+'<p id="idle-legend" class="source"></p>'+reportSource('Research zone centers · frozen simulation estimates'),tag('proxy','Proxy geography'))+
     panel('Opportunity detail','Conditional quote metrics, not merchant demand or policy deployment evidence.',
     '<div id="idle-detail"></div><div class="notice">Values are modeled USD. An estimate may be unobserved, infeasible or selected from only a few synthetic days.</div>',badgeSimulation)+'</div>'+
     '<div class="split equal">'+panel('Revenue & distance sensitivity','Fixed-policy outside-carrier substitution assumptions.',
       '<div class="toolbar"><label>Outside miles/order<input type="range" id="outside-mi" value="5"></label><label>Outside fee/order<input type="range" id="outside-fee" value="10"></label></div><div id="outside-detail" class="section-gap"></div><div id="outside-distance"></div><div id="outside-economics"></div>')+
-    panel('Decision trace','Frozen Phase 4.5 IVE 2.0 trace. Scores and risk are forecasts at that decision.',
+    '<details class="research-details"><summary>Inspect decision trace</summary>'+panel('Decision trace','Frozen Phase 4.5 IVE 2.0 trace. Scores and risk are forecasts at that decision.',
       '<label>Decision tick<select id="decision-select"></select></label><label>Action family<select id="decision-family"><option value="">All recorded actions</option></select></label>'+
-      '<label>Vehicle or reason search<input type="search" id="decision-query"></label><div id="decision-body" class="section-gap"></div>')+'</div>';
+      '<label>Vehicle or reason search<input type="search" id="decision-query"></label><div id="decision-body" class="section-gap"></div>')+'</details></div>';
   let current=[];
   const layer=el('idle-layer');
   const measure=row=>layer.value==='survival'?row?.mean_idle_survival??row?.mean_survival:
     layer.value==='support'?row?.feasible_ticks??row?.quoted:row?.[layer.value];
-  const view=geographicMap(el('idle-map'),d.zones,{inspect:zone=>{el('idle-zone').value=zone.id;details()}});
-  disposers.push(()=>view.dispose());
+  let view;
+  if(mode==='opportunity'){
+    view=geographicMap(el('idle-map'),d.zones,{inspect:zone=>{el('idle-zone').value=zone.id;details()}});
+    disposers.push(()=>view.dispose());
+  }
   function details(){
     const hour=Number(el('idle-hour').value);
     current=d[el('idle-version').value].filter(r=>r.hour_block===hour);
@@ -351,7 +382,7 @@ async function idleLab(body){
       intervalPlot(interval,[{label:'Mean value · 95% interval',value,low,high}],{format:v=>money(v,2)});
     }
     const magnitude=Math.max(1,...current.map(row=>Math.abs(measure(row)||0)));
-    view.showZones(zone=>{
+    view?.showZones(zone=>{
       const value=measure(current.find(row=>row.merchant_zone===zone.id));
       const available=Number.isFinite(value);
       const format=layer.value==='mean_value'?money(value,2):layer.value==='support'?num(value):pct(value,1);
@@ -377,6 +408,7 @@ async function idleLab(body){
       ['outside-mi','outside-distance',distances,'assumed_miles_per_outside_order','mean_system_delta_miles','Outside miles per order','System change · mi/day',base.break_even_miles_per_displaced_order],
       ['outside-fee','outside-economics',fees,'assumed_fee','mean_delta_contribution','Outside fee · USD/order','Contribution change · USD/day',base.break_even_external_fee],
     ];
+    const predictions=[];
     for(const [input,target,rows,key,metric,xLabel,yLabel,threshold] of plots){
       const control=el(input);
       const points=rows.map(row=>({x:row[key],y:row[metric],label:'Published assumption'})).sort((a,b)=>a.x-b.x);
@@ -384,15 +416,21 @@ async function idleLab(body){
       control.min=lo.x;control.max=hi.x;control.step=.05;
       const x=Number(control.value);
       const y=hi.x===lo.x?lo.y:lo.y+(hi.y-lo.y)*(x-lo.x)/(hi.x-lo.x);
+      predictions.push(y);
       xyPlot(el(target),[{x,y,label:'Selected',selected:true}],{xLabel,yLabel,xFormat:v=>num(v,2),yFormat:v=>num(v,2),
         series:[{kind:'frontier',points}],zero:true,guides:[threshold]});
     }
     const miles=Number(el('outside-mi').value),fee=Number(el('outside-fee').value);
     el('outside-detail').innerHTML='<div class="research-grid">'+stat('Outside miles/order',num(miles,2),'Break-even '+num(base.break_even_miles_per_displaced_order,2)+' mi/order')+
       stat('Outside USD/order',money(fee,2),'Break-even '+money(base.break_even_external_fee,2)+'/order')+
+      stat('Modeled mileage change',signed(predictions[0],2)+' mi/day','Including displaced outside-carrier miles')+
+      stat('Modeled contribution change',money(predictions[1],2)+'/day','Under the selected outside-carrier fee')+
       '</div><p class="source">Means are affine in the outside-carrier assumption for fixed Phase 4.5 policy decisions. Reference: Stay and Wait. No optimization is rerun.</p>';
   }
-  el('outside-mi').oninput=sensitivityView;el('outside-fee').oninput=sensitivityView;sensitivityView();
+  if(mode==='economics'){
+    el('outside-mi').oninput=sensitivityView;el('outside-fee').oninput=sensitivityView;sensitivityView();
+    return;
+  }
   const all=await api('/decisions');if(!body.isConnected)return;
   const first=all.find(x=>x.selected==='delivery')??all[0];
   el('decision-select').innerHTML=all.map(x=>opt(String(x.index),clock(x.time)+' · '+nice(x.selected),String(first.index))).join('');
@@ -641,7 +679,7 @@ async function libraryPage(body,initial){
   await open(chosen);
 }
 const pages={
-  overview:['Command Center','Urban mobility operations, fleet economics, and reproducible research.',overview,'Research workspace'],
+  overview:['Command Center','Investigating autonomous vehicle efficiency, fleet optimization, and passenger-first logistics.',overview,'Research workspace'],
   data:['Data Intelligence','Explore published Waymo driverless deployment filings by reporting period.',historical,'Observed data'],
   simulation:['Fleet Simulation','Run operational scenarios and inspect event-level fleet behavior.',simulation,'Scenario modeling'],
   idle:['Idle Value Lab','Examine the economics and risks of putting idle autonomous capacity to work.',idleLab,'Passenger-first logistics'],
@@ -658,7 +696,7 @@ async function route(){
   el('breadcrumb').textContent=key==='job'?'Local job':p[0];document.title='GhostMiles · '+p[0];
   main.setAttribute('aria-busy','true');
   const body=pageHeader(key==='job'?'Local job':p[0],key==='job'?'Inspect a durable local research record.':p[1],
-    name==='overview'?link('#agent','Start research ↗',true):'',p[3]);
+    name==='overview'?link('#data','Explore historical data',true):'',name==='overview'?'Autonomous Mobility Intelligence':p[3]);
   loading(body);
   try{
     if(key==='job'){
@@ -748,7 +786,7 @@ function statisticalLab(target){
 
 function periodComparison(target){
   const month=(name,value)=>field(name,name.replaceAll(' ','_'),'<input type="month" value="'+value+'" required>');
-  target.innerHTML=panel('Compare reporting periods','Compare independent windows using the same filed mileage definitions.',
+  target.innerHTML=panel('Period Comparison','Compare independent windows using the same filed mileage definitions.',
     '<form class="research-controls" id="compare-form">'+month('A start','2025-01')+month('A end','2025-03')+
     month('B start','2026-01')+month('B end','2026-03')+'<button class="button" type="submit">Compare periods</button></form>'+
     '<div id="compare-output" class="section-gap"></div>'+button('compare-export','Export period comparison'),tag('obs','Observed CPUC'));

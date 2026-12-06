@@ -1068,3 +1068,17 @@ button[aria-pressed="true"] { border-color: var(--mint); color: var(--mint); }
 @media (max-width: 560px) {
   .geo-map, #overview-map, #fleet-map, #preview-map { height: 345px; }
 }
+
+/* Four-page product navigation and focused research sections. */
+.section-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.section-tabs [aria-current="page"] { color: var(--mint); border-color: var(--mint); background: var(--fill); }
+.idle-workspace.opportunity > .split.equal > section:first-child,
+.idle-workspace.economics > .split:first-child,
+.idle-workspace.economics > .split.equal > details,
+.integrated-benchmark.protection .benchmark-figures > section:first-child,
+.integrated-benchmark.protection .benchmark-contrasts,
+.integrated-benchmark.strategy .benchmark-figures > section:last-child { display: none; }
+.idle-workspace > .split.equal,
+.integrated-benchmark .benchmark-figures { grid-template-columns: minmax(0, 1fr); }
+.research-details { margin-top: 14px; }
+.research-details > summary { cursor: pointer; padding: 10px 0; }

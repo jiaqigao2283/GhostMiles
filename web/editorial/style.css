@@ -262,3 +262,108 @@ main.publication-main { max-width: 1320px; padding: 0 44px 52px; }
   .effect-row { grid-template-columns: minmax(0,1fr) auto; }
   .effect-row svg { grid-column: 1 / -1; grid-row: 2; height: 27px; }
 }
+
+/* Final Overview composition and geographically sourced atlas palette. */
+.research-hero h1 { line-height: .99; }
+.chapter-copy h2, .author-section h2 {
+  font-size: clamp(2.05rem, 3vw, 3.16rem);
+  line-height: 1.04;
+  letter-spacing: -.025em;
+}
+.author-section h2 { font-size: clamp(1.65rem, 2.4vw, 2.35rem); }
+.trends-editorial {
+  display: grid;
+  grid-template-columns: minmax(0, .96fr) minmax(0, 1fr);
+  gap: clamp(18px, 3.5vw, 42px) clamp(24px, 5vw, 66px);
+  align-items: center;
+}
+.trends-editorial .trend-figure { grid-column: 1 / -1; grid-row: 2; }
+.trends-editorial .editorial-photo { grid-column: 2; grid-row: 1; }
+.effect-row svg { height: 48px; }
+.effect-tick { fill: var(--muted); font: 10px var(--font); font-variant-numeric: tabular-nums; }
+.scope-key.ucla::before { border: 1px solid var(--mint); border-radius: 50%; width: 7px; height: 7px; }
+#overview-map {
+  --geo-bg: #e7e1d5;
+  --geo-local: #faf7ed;
+  --geo-case: #fbf5e5;
+  --geo-arterial: #d5b47d;
+  --geo-highway: #e7a94c;
+  --atlas-water: #aad1df;
+  --atlas-park: #b0bea0;
+  --atlas-reference: #286047;
+  --atlas-ink: #203429;
+  --atlas-halo: #f6f0e5;
+  height: clamp(390px, 47vw, 620px);
+  border-radius: 5px;
+}
+:root[data-theme="dark"] #overview-map {
+  --geo-bg: #2d392d;
+  --geo-local: #48564a;
+  --geo-case: #3b4134;
+  --geo-arterial: #8c7754;
+  --geo-highway: #d2a75e;
+  --atlas-water: #294b5d;
+  --atlas-park: #485c43;
+  --atlas-reference: #c4e0b6;
+  --atlas-ink: #ebe9db;
+  --atlas-halo: #2c352b;
+}
+.atlas-water { fill: var(--atlas-water); }
+.atlas-park { fill: var(--atlas-park); }
+.atlas-relief { mix-blend-mode: multiply; }
+.study-reference-ring { stroke: var(--atlas-reference); fill: var(--atlas-reference); }
+.study-street-extent { stroke: var(--atlas-reference); fill: var(--atlas-reference); }
+.geo-map .atlas-place {
+  color: var(--atlas-ink);
+  font: 650 13px var(--font);
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  text-shadow: 0 1px 1px var(--atlas-halo), 0 -1px 1px var(--atlas-halo), 1px 0 1px var(--atlas-halo), -1px 0 1px var(--atlas-halo);
+}
+.geo-map .atlas-ocean-label { color: #24576e; font: italic 600 17px var(--editorial); letter-spacing: .06em; }
+:root[data-theme="dark"] .geo-map .atlas-ocean-label { color: #bddeeb; }
+.geo-map .atlas-natural-label { font: italic 600 16px var(--editorial); }
+.geo-map .atlas-distance-label, .geo-map .atlas-ucla-label, .geo-map .atlas-interstate {
+  border: 1px solid #f6f2e9;
+  background: #18573f;
+  color: white;
+  box-shadow: none;
+  font-weight: 700;
+  border-radius: 4px;
+  padding: 3px 7px;
+}
+.geo-map .atlas-distance-label { color: var(--atlas-ink); background: var(--surface); border-color: var(--atlas-reference); }
+.geo-map .atlas-interstate { background: #396582; border-top: 2px solid #ae5850; font-size: 10px; padding: 1px 5px; }
+.geo-map .atlas-distance-label::before, .geo-map .atlas-ucla-label::before, .geo-map .atlas-interstate::before { display: none; }
+.geo-map .leaflet-control.atlas-controls {
+  display: grid;
+  gap: 7px;
+  padding: 9px 11px;
+  margin: 12px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text);
+  font: 12px var(--font);
+  box-shadow: 0 1px 4px #0002;
+}
+.atlas-controls label { display: flex; flex-direction: row; align-items: center; gap: 6px; font-size: inherit; }
+.atlas-controls input { min-width: auto; width: auto; padding: 0; margin: 0; accent-color: var(--mint); }
+.atlas-swatch { height: 9px; width: 9px; flex: none; }
+.atlas-swatch.radius { border: 1px dashed var(--mint); border-radius: 50%; }
+.atlas-swatch.street { background: var(--editorial-paper); border: 1px solid var(--mint); }
+.atlas-swatch.zone { background: var(--mint); border-radius: 50%; }
+@media (max-width: 760px) {
+  .trends-editorial { grid-template-columns: minmax(0, 1fr); }
+  .trends-editorial .editorial-photo { grid-column: 1; grid-row: 3; }
+  .geo-map .leaflet-control.atlas-controls { padding: 6px 8px; margin: 7px; gap: 5px; font-size: 10px; }
+  .geo-map .atlas-place { font-size: 11px; }
+}
+
+#overview-map .leaflet-bar a { text-decoration: none; }
+
+@media (max-width: 760px) {
+  #overview-map .leaflet-control-scale { margin-bottom: 24px; }
+  #overview-map .atlas-distance-label { display: none; }
+}

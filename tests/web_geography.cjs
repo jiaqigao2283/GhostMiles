@@ -37,7 +37,7 @@ async function main() {
     const screenshot = (name, id) => page.locator('#'+id+'-frame').screenshot({path:path.join(screenshots,name+'.png')});
     await page.goto(base+'/#overview');
     const overview = await assertBasemap(page,'overview-map');
-    await overview.getByText('UCLA campus',{exact:true}).first().waitFor();
+    await overview.getByText('UCLA',{exact:true}).first().waitFor();
     await overview.getByRole('link',{name:/TIGER/}).waitFor();
     await overview.scrollIntoViewIfNeeded();
     const rect = await overview.boundingBox();
@@ -126,6 +126,7 @@ async function main() {
 
     const fallback = await browser.newContext({viewport:{width:1440,height:1000}});
     await fallback.route('**/api/v1/geography/west-la',route=>route.abort('connectionfailed'));
+    await fallback.route('**/editorial/atlas-streets.json',route=>route.abort('connectionfailed'));
     await fallback.route('**/api/v1/idle',route=>route.abort('connectionfailed'));
     const offline = await fallback.newPage();
     await offline.goto(base+'/#overview');

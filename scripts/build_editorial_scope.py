@@ -8,9 +8,9 @@ from geographiclib.geodesic import Geodesic
 
 ROOT = Path(__file__).resolve().parents[1]
 MILES_TO_METERS = 1609.344
-RADIUS_MILES = 8
-# Match the display extract in scripts/build_west_la_map.py.
-STREET_BOUNDS = [[33.981, -118.537], [34.107, -118.361]]
+RADIUS_MILES = 5
+# Match the display extract in scripts/build_editorial_atlas.py.
+STREET_BOUNDS = [[33.90, -118.73], [34.25, -118.18]]
 
 
 def build_scope() -> dict:

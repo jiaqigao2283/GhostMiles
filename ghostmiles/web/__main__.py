@@ -28,11 +28,13 @@ STATIC={"/":("index.html","text/html"),"/styles.css":("styles.css","text/css"),
 
 STATIC.update({
     "/editorial/overview.js": ("editorial/overview.js", "text/javascript"),
+    "/editorial/atlas-base.js": ("editorial/atlas-base.js", "text/javascript"),
+    "/editorial/atlas-relief.webp": ("editorial/atlas-relief.webp", "image/webp"),
     "/editorial/scope.json": ("editorial/scope.json", "application/json"),
     "/editorial/style.css": ("editorial/style.css", "text/css"),
     "/editorial/media/newsreader.woff2": ("editorial/media/newsreader.woff2", "font/woff2"),
     **{f"/editorial/media/{name}{suffix}.webp": (f"editorial/media/{name}{suffix}.webp", "image/webp")
-       for name in ("westwood", "century", "technology", "ucla") for suffix in ("", "-small")},
+       for name in ("westwood", "side", "front", "study") for suffix in ("", "-small")},
 })
 
 
@@ -106,6 +108,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_bytes(200,(ROOT/"web"/file).read_bytes(),mime)
         if method == "GET" and path == "/api/v1/geography/zones":
             return self.send_json(200, {"zones": data.zones()})
+        if method == "GET" and path == "/editorial/atlas-streets.json":
+            streets = ROOT / "web/editorial/atlas-streets.json.gz"
+            return self.send_bytes(200, streets.read_bytes(), "application/json", encoding="gzip")
         if method == "GET" and path == "/api/v1/geography/west-la":
             streets = ROOT / "web/geography/west-la-streets.json.gz"
             return self.send_bytes(200, streets.read_bytes(), "application/json", encoding="gzip")

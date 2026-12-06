@@ -1,3 +1,4 @@
+import {overviewAtlas} from './atlas-base.js';
 import {api, esc, num, pct, problem, signed} from '../workspace.js';
 import {geoMarkup, geographicMap} from '../geo-map.js';
 
@@ -5,26 +6,27 @@ const source = 'https://www.cpuc.ca.gov/regulatory-services/licensing/transporta
 const commons = 'https://commons.wikimedia.org/wiki/File:';
 const cc0 = 'https://creativecommons.org/publicdomain/zero/1.0/';
 const shareAlike = 'https://creativecommons.org/licenses/by-sa/4.0/';
+const attribution = 'https://creativecommons.org/licenses/by/4.0/';
 const photographs = {
   westwood: ['A white Waymo Jaguar I-Pace amid traffic on Westwood Boulevard in Los Angeles.',
-    'Westwood Boulevard, Los Angeles, 2024', 'Alexis Doine', 'Jaguar_I-Pace_(Waymo)_on_Westwood_Boulevard_(2024).jpg', 'CC0', cc0],
-  century: ['A white Waymo Jaguar I-Pace beside a building and trees in Century City.',
-    'Century City, Los Angeles, 2024', 'Alexis Doine', 'Jaguar_I-Pace_Waymo_driverless_car_in_Century_City_(August_2024).jpg', 'CC0', cc0],
-  technology: ['A Waymo Jaguar I-Pace on display with its roof and side-mounted sensors visible.',
-    'Sensor-equipped Jaguar I-Pace at the Petersen Automotive Museum, 2024', 'TaurusEmerald', 'Waymo_Jaguar_I-Pace_Petersen_Automotive_Museum.jpg', 'CC BY-SA 4.0', shareAlike],
-  ucla: ['Aerial view of the UCLA campus and Westwood, with the Wilshire Boulevard corridor in front.',
-    'UCLA and Westwood from the south, 2014', 'Alfred Twu', 'Los-Angeles-UCLA-and-Westwood-Aerial-view-from-south-August-2014.jpg', 'CC0', cc0],
+    'Temporary cover · Westwood Boulevard, Los Angeles, 2024', 'Alexis Doine', 'Jaguar_I-Pace_(Waymo)_on_Westwood_Boulevard_(2024).jpg', 'CC0', cc0, 1280],
+  side: ['Side profile of a white Waymo Jaguar I-Pace traveling along Potrero Street in San Francisco.',
+    'Potrero Street, San Francisco, 2025', '9yz', 'Waymo_Jaguar_I-Pace_-_Side_View_01.jpg', 'CC BY 4.0', attribution, 1520],
+  front: ['Front three-quarter view of the sensor-equipped Waymo Jaguar I-Pace at a San Francisco intersection.',
+    'Potrero Street, San Francisco, 2025', '9yz', 'Waymo_Jaguar_I-Pace_-_Front_Quarter_View_03.jpg', 'CC BY 4.0', attribution, 1520],
+  study: ['Aerial view looking across Westwood and Century City toward the Santa Monica Mountains.',
+    'Westwood, Century City and the Santa Monica Mountains, Los Angeles, 2017', 'Dicklyon', 'Westwood,_Century_City,_Santa_Monica_Mountains.jpg', 'CC BY-SA 4.0', shareAlike, 1520],
 };
 
 function photograph(id, wide = false) {
-  const [alt,place,author,file,license,licenseUrl]=photographs[id];
+  const [alt,place,author,file,license,licenseUrl,width]=photographs[id];
   const path='/editorial/media/'+id;
   return `<figure class="editorial-photo ${wide?'lead-image':''}">
-    <img src="${path}.webp" srcset="${path}-small.webp 760w, ${path}.webp ${id==='westwood'||id==='ucla'?1280:1520}w"
+    <img src="${path}.webp" srcset="${path}-small.webp 760w, ${path}.webp ${width}w"
          sizes="${wide?'(max-width: 760px) 94vw, 60vw':'(max-width: 760px) 92vw, 48vw'}"
          alt="${esc(alt)}" ${wide?'fetchpriority="high"':'loading="lazy"'} decoding="async">
     <figcaption>${esc(place)}. <a href="${commons+encodeURIComponent(file)}">${esc(author)}</a> ·
-      <a href="${licenseUrl}">${license}</a>${id==='technology'?' · resized and cropped':''}</figcaption>
+      <a href="${licenseUrl}">${license}</a>${id==='westwood'?'':' · resized'}</figcaption>
   </figure>`;
 }
 
@@ -120,12 +122,18 @@ function findingsFigure(target,effects) {
   const rows=metrics.map(([id,title,fmt])=>{
     const e=effects.find(row=>row.metric===id);
     if(!e)return '';
-    const bound=Math.max(Math.abs(e.ci95_low),Math.abs(e.ci95_high))*1.18;
-    const x=value=>150+142*value/bound;
-    return `<div class="effect-row"><div><strong>${title}</strong><span>95% paired interval ${fmt(e.ci95_low)} to ${fmt(e.ci95_high)}</span></div>
-      <svg viewBox="0 0 300 36" role="img" aria-label="${esc(title+' '+fmt(e.mean)+'; zero centered axis')}">
-        <line class="effect-axis" x1="8" x2="292" y1="17" y2="17"/><line class="effect-zero" x1="150" x2="150" y1="3" y2="30"/>
-        <line class="effect-range" x1="${x(e.ci95_low)}" x2="${x(e.ci95_high)}" y1="17" y2="17"/><circle class="effect-dot" cx="${x(e.mean)}" cy="17" r="5"/>
+    const magnitude=Math.max(Math.abs(e.ci95_low),Math.abs(e.ci95_high))*(id==='served_rate'?100:1);
+    const order=10**Math.floor(Math.log10(magnitude));
+    const scale=Math.ceil(magnitude/order)*order;
+    const bound=scale/(id==='served_rate'?100:1);
+    const x=value=>150+130*value/bound;
+    const ticks=[-bound,0,bound].map(value=>'<text class="effect-tick" x="'+x(value)+'" y="43" text-anchor="middle">'+
+      (value===0?'0':signed(value*(id==='served_rate'?100:1),id==='served_rate'?1:0))+'</text>').join('');
+    const unit={served_rate:'percentage points',total_miles:'miles / day',contribution:'USD / day'}[id];
+    return `<div class="effect-row"><div><strong>${title}</strong><span>${unit}</span><span>95% paired interval ${fmt(e.ci95_low)} to ${fmt(e.ci95_high)}</span></div>
+      <svg viewBox="0 0 300 49" role="img" aria-label="${esc(title+' '+fmt(e.mean)+'; zero centered axis')}">
+        <line class="effect-axis" x1="20" x2="280" y1="17" y2="17"/><line class="effect-zero" x1="150" x2="150" y1="3" y2="30"/>
+        <line class="effect-range" x1="${x(e.ci95_low)}" x2="${x(e.ci95_high)}" y1="17" y2="17"/><circle class="effect-dot" cx="${x(e.mean)}" cy="17" r="5"/>${ticks}
       </svg><b>${fmt(e.mean)}</b></div>`;
   }).join('');
   target.innerHTML=`<h3>IVE 2.0 compared with IVE 1.0</h3>${rows}<figcaption>Phase 4.5 base case · ${num(effects[0]?.n)} paired simulated days.
@@ -135,25 +143,24 @@ function findingsFigure(target,effects) {
 export async function editorialOverview(body, disposers) {
   body.innerHTML=`<article class="research-article">
     <header class="research-hero">
-      <div class="research-hero-copy"><p class="editorial-kicker">An independent study of autonomous mobility</p>
+      <div class="research-hero-copy">
         <h1>${overviewTitle}</h1><p class="research-deck">An investigation into Waymo’s empty miles, fleet efficiency, and the potential economic value of idle autonomous vehicles.</p>
         <div class="research-byline"><strong>By Jiaqi Gao</strong><span>December 2026 · Los Angeles, California</span></div>
       </div>${photograph('westwood',true)}
     </header>
     <section class="article-section evidence-section" aria-labelledby="miles-heading">
       <div class="chapter-grid">
-        <div class="chapter-copy"><p class="editorial-kicker">Observed · California filings</p><h2 id="miles-heading">The miles between passengers</h2>
+        <div class="chapter-copy"><h2 id="miles-heading">The miles between passengers</h2>
         <p>A robotaxi spends part of its day between rides. It can travel before it accepts a request, then drive to meet the next rider. Both count as passenger-empty mileage in the filings. Pickup is part of providing the ride. The share puts a scale on the question of how much travel a different strategy could actually avoid.</p>
         <p id="reported-cohort"></p></div>
         <figure id="mileage-evidence" class="evidence-figure"></figure>
       </div>
     </section>
     <section class="article-section" aria-labelledby="history-heading">
-      <div class="chapter-grid visual-left">
-        <div class="chapter-copy"><p class="editorial-kicker">Observed · Monthly trends</p><h2 id="history-heading">What the data reveals</h2>
+      <div class="trends-editorial">
+        <div class="chapter-copy"><h2 id="history-heading">What the data reveals</h2>
           <p id="trend-observation"></p><p>Changes in share and changes in mileage answer different questions. These filings describe what happened over time. They cannot establish why it happened.</p>
           <a class="editorial-link" href="#data">Explore Data Analysis <span aria-hidden="true">↗</span></a>
-          ${photograph('century')}
         </div>
         <figure class="evidence-figure trend-figure"><h3>Empty mileage over time</h3>
           <div class="trend-options"><button type="button" data-trend="empty_share" aria-pressed="true">Share</button><button type="button" data-trend="empty_miles" aria-pressed="false">Miles</button></div>
@@ -161,31 +168,32 @@ export async function editorialOverview(body, disposers) {
           <label class="trend-slider" for="trend-month">Explore by month<input type="range" id="trend-month" min="0" step="1"></label>
           <figcaption>Monthly Waymo deployment reports via <a href="${source}">CPUC</a>. Empty mileage combines pre-acceptance and pickup driving.</figcaption>
         </figure>
+        ${photograph('side')}
       </div>
     </section>
     <section class="article-section chapter-grid" aria-labelledby="test-heading">
-      <div class="chapter-copy"><p class="editorial-kicker">Method · Synthetic experiment</p><h2 id="test-heading">Testing an alternative</h2>
+      <div class="chapter-copy"><h2 id="test-heading">Testing an alternative</h2>
       <p>When a car has no passenger, it can wait, reposition toward demand, drive to a pickup, recharge, or take on a parcel delivery. The question is whether the extra work can pay for itself while keeping cars available for riders.</p>
       <p>The <strong>Idle Value Engine</strong> evaluates those choices in a simulation. We compare policies on shared synthetic demand and track passenger service, mileage and modeled contribution. The delivery scenarios are research experiments.</p>
       <p>Public filings give us aggregate outcomes. They lack the individual routes and demand needed to replay Waymo’s operations, so the model uses synthetic passenger and parcel requests.</p></div>
-      ${photograph('technology')}
+      ${photograph('front')}
     </section>
     <section class="article-section" aria-labelledby="scope-heading">
-      <div class="chapter-grid scope-intro"><div class="chapter-copy"><p class="editorial-kicker">Geography · Proposed reference</p>
-        <h2 id="scope-heading">8 Miles Around UCLA</h2><p id="scope-statement"></p>
-        <p>The circle includes ocean and land where a vehicle may be unable to travel. The streets shown come from a bounded local extract. The California CPUC figures cover reported operations across the state and have a separate geography.</p>
-        <a class="editorial-link" href="#simulation">Explore Simulation <span aria-hidden="true">↗</span></a></div>${photograph('ucla')}</div>
+      <div class="chapter-grid scope-intro"><div class="chapter-copy">
+        <h2 id="scope-heading">5 Miles Around UCLA</h2><p id="scope-statement"></p>
+        <p>The circle includes ocean and land that may be inaccessible to a vehicle. The CPUC figures describe reported California operations across a separate geography.</p>
+        <a class="editorial-link" href="#simulation">Explore Simulation <span aria-hidden="true">↗</span></a></div>${photograph('study')}</div>
       <figure class="scope-figure">${geoMarkup('overview-map','UCLA reference boundary, modeled zone centers and real West Los Angeles streets')}
-        <figcaption><span class="scope-key radius">Proposed 8-mile reference</span><span class="scope-key street">Street extract extent</span><span class="scope-key zone">Modeled zone center</span>
-        <span>WGS84 distance from the simulator’s UCLA anchor. Street layer by the U.S. Census Bureau.</span></figcaption></figure>
+        <figcaption><span class="scope-key radius">5-mile reference boundary</span><span class="scope-key street">Street data coverage</span><span class="scope-key zone">Modeled zone center (optional)</span><span class="scope-key ucla">UCLA anchor</span>
+        <span>The reference boundary contains the 10 modeled zone centers. The simulation uses those zones and their modeled connections.</span></figcaption></figure>
     </section>
     <section class="article-section" aria-labelledby="findings-heading">
-      <div class="chapter-copy"><p class="editorial-kicker">Findings · Paired synthetic days</p><h2 id="findings-heading">What we found</h2>
-        <p>In the existing West LA model, the more complex policy completed a greater share of passenger trips and added fleet mileage in the base case. The modeled contribution interval spans a loss and a gain. Better passenger service can come with a mileage cost and uncertain economic returns.</p></div>
+      <div class="chapter-copy"><h2 id="findings-heading">What we found</h2>
+        <p>In the existing West LA model, the second version of the Idle Value Engine completed a greater share of passenger trips and added fleet mileage in the base case. The modeled contribution interval spans a loss and a gain. Better passenger service can come with a mileage cost and uncertain economic returns.</p></div>
       <figure id="overview-effects" class="evidence-figure"></figure>
       <a class="editorial-link" href="#idle/strategy">Explore Findings <span aria-hidden="true">↗</span></a>
     </section>
-    <footer class="article-section author-section"><p class="editorial-kicker">About this research</p><h2>Jiaqi Gao</h2>
+    <footer class="article-section author-section"><h2>Jiaqi Gao</h2>
       <p>I’m a UCLA student interested in statistics, data science and autonomous mobility. GhostMiles is my independent project to understand what operational data can tell us about robotaxi efficiency, and where simulation can help test a possible change.</p>
       <p>The evidence combines <a href="${source}">CPUC filings</a>, <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2025.html">TIGER/Line street geography</a> and reproducible synthetic experiments. The project is independent of UCLA and Waymo. AI tools assisted software development and documentation.</p>
       <p class="author-links"><a href="#library/routing">Geographic methods</a><a href="#library/sim">Simulation assumptions</a><a href="#library/phase45">Research and limitations</a></p>
@@ -209,8 +217,8 @@ export async function editorialOverview(body, disposers) {
   }).then(scope=>{
     if(!body.isConnected)return;
     const max=Math.max(...scope.zones.map(zone=>zone.distance_miles));
-    body.querySelector('#scope-statement').textContent=`An 8-mile radius around the UCLA anchor spans 16 miles across and encloses about ${num(scope.theoretical_area_sq_miles,1)} square miles geometrically. All ${scope.zones.length} existing modeled zone centers lie inside it. The farthest is ${num(max,2)} miles from UCLA. The published simulations use those zones and their routes.`;
-    const view=geographicMap(body.querySelector('#overview-map'),scope.zones,{reference:scope});
+    body.querySelector('#scope-statement').textContent=`A 5-mile radius around the UCLA anchor spans 10 miles across and encloses about ${num(scope.theoretical_area_sq_miles,2)} square miles geometrically. All ${scope.zones.length} existing modeled zone centers lie inside it. The farthest is ${num(max,2)} miles from UCLA. The published simulations use those zones and their routes.`;
+    const view=geographicMap(body.querySelector('#overview-map'),scope.zones,{reference:scope, atlas:{...overviewAtlas,relief:'/editorial/atlas-relief.webp'}});
     disposers.push(()=>view.dispose());
   }).catch(error=>{if(body.isConnected)problem(body.querySelector('#overview-map'),error)});
   await Promise.all([evidenceTask,scopeTask]);

@@ -10,13 +10,15 @@ Newsreader provides expressive headlines and a compact wordmark. The system sans
 
 | Asset | Use and attribution | Redistribution basis |
 | --- | --- | --- |
-| `westwood.webp` | Alexis Doine, Westwood Boulevard, 2024. Hero. | [Original and CC0 declaration](https://commons.wikimedia.org/wiki/File:Jaguar_I-Pace_(Waymo)_on_Westwood_Boulevard_(2024).jpg) |
-| `century.webp` | Alexis Doine, Century City, 2024. Streets and empty-mile discussion. | [Original and CC0 declaration](https://commons.wikimedia.org/wiki/File:Jaguar_I-Pace_Waymo_driverless_car_in_Century_City_(August_2024).jpg) |
-| `technology.webp` | TaurusEmerald, Waymo Jaguar I-Pace at the Petersen Automotive Museum, 2024. Technology context. | [Original and CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Waymo_Jaguar_I-Pace_Petersen_Automotive_Museum.jpg). The resized local image and its mobile version are available under the same license. |
-| `ucla.webp` | Alfred Twu, aerial view of UCLA and Westwood, 2014. Geographic context. | [Original and CC0 declaration](https://commons.wikimedia.org/wiki/File:Los-Angeles-UCLA-and-Westwood-Aerial-view-from-south-August-2014.jpg) |
+| `westwood.webp` | Alexis Doine, Westwood Boulevard, 2024. Labeled temporary cover retained from the previous version. | [Original and CC0 declaration](https://commons.wikimedia.org/wiki/File:Jaguar_I-Pace_(Waymo)_on_Westwood_Boulevard_(2024).jpg) |
+| `side.webp` | 9yz, Potrero Street, San Francisco, May 2025. Empty-mile discussion. | [Exact selected original and CC BY 4.0](https://commons.wikimedia.org/wiki/File:Waymo_Jaguar_I-Pace_-_Side_View_01.jpg) |
+| `front.webp` | 9yz, Potrero Street, San Francisco, May 2025. Technology context. | [Exact selected original and CC BY 4.0](https://commons.wikimedia.org/wiki/File:Waymo_Jaguar_I-Pace_-_Front_Quarter_View_03.jpg) |
+| `study.webp` | Dicklyon, Los Angeles, 2017. Westwood, Century City and Santa Monica Mountains. | [Exact selected original and CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Westwood,_Century_City,_Santa_Monica_Mountains.jpg). Resized WebP and mobile version share the same license. |
 | `newsreader.woff2` | Newsreader Project Authors. Google Fonts Latin subset. | [Newsreader and SIL OFL 1.1](https://github.com/google/fonts/tree/main/ofl/newsreader). License retained beside the font. |
 
 The photos were resized, encoded as local WebP files, and may be cropped in the browser for layout. The image bytes do not retain EXIF metadata. Every photo has its own source/author link, license link and alternate text. Passenger occupancy in the photographs is unknown. The gallery serves the images from the local process. The hero uses a responsive source set with high-priority loading and later photographs load lazily.
+
+The requested Waymo hero is the exact `desktop_quote.jpg` URL supplied by the owner. The press page grants press and educational use for assets it provides and requests a “Source: Waymo” credit. The exact rides-page asset or a verified identical press asset was not established within that grant. It was not bundled, hotlinked or served for evaluation. The existing licensed photograph is explicitly temporary until asset-specific use is verified. [Exact requested photograph](https://images.ctfassets.net/e6t5diu0txbw/OaWWghuepjoqsaUPdpLy3/857f19c7dea369e53031e08f2c4af2e3/desktop_quote.jpg) · [Waymo media terms](https://waymo.com/media-resources/)
 
 ## Claims checked against the records
 
@@ -33,4 +35,12 @@ The baseline tag is `v1.2.0-rc.1` at `8139bc5`. The branch is `feature/editorial
 - **86 Python tests passed**, covering the real database totals, radius metadata, consistent anchors, recovery and existing scientific workflows.
 - Opened the homepage in normal headed Chrome. Inspected its desktop and 390 px mobile compositions, the article sequence and maps, and captured full pages in light and dark mode. Chromium and Firefox passed the editorial, product and geographic checks, plus nine existing end-to-end workflow groups in each browser. The geographic checks include the blocked-detail fallback.
 - Local artifacts: [before](../data/derived/editorial/before.png), [desktop](../data/derived/editorial/chromium/overview-desktop.png), [mobile](../data/derived/editorial/chromium/overview-mobile.png) and [dark](../data/derived/editorial/chromium/overview-dark.png). Test logs are under `data/derived/editorial/`.
-- The street basemap remains a bounded extract. Airport access, network reachability for a full 8-mile model, and street-level trajectories are outside the evidence shown. Detailed redesigns for the three following chapters await owner review. Whole-site assistive technology validation and Safari rendering are outside the current test set.
+- The cartographic atlas covers the full 5-mile reference plus context. It does not establish continuous simulated service, network reachability or street-level vehicle trajectories. Detailed redesigns for the three following chapters await owner review. Whole-site assistive technology validation and Safari rendering are outside the current test set.
+
+## Final Overview refinement
+
+Removed decorative heading labels, tightened secondary and author typography, placed the trend chart on its own wide row, and labeled zero and the separate scales in the findings figure. The shared serif, light and dark palettes, and four research chapters remain. The finalized geographic scope and coastline, park, terrain and road data are documented in the [5-mile geographic methods](EDITORIAL_GEOGRAPHIC_SCOPE.md).
+
+Validation on port 8766 included the three independently selectable map layers, coastline, parks, relief, default visibility, detailed-road failure, scale, zoom, drag and focus, responsive photographs, figure accuracy and navigation. Chromium and Firefox passed the targeted editorial, geographic and product suites and nine existing end-to-end flows each. The Python suite passed 86 tests. Safari was not verified in this refinement.
+
+[Before refinement](../data/derived/editorial/chromium/overview-desktop.png) · [Refined desktop](../data/derived/editorial-refinement/chromium/overview-desktop.png) · [Refined dark](../data/derived/editorial-refinement/chromium/overview-dark.png) · [Refined mobile](../data/derived/editorial-refinement/chromium/overview-mobile.png) · [Cover treatment](../data/derived/editorial-refinement/chromium/hero.png) · [Interactive atlas capture](../data/derived/editorial-refinement/chromium/atlas.png) · [Mobile atlas capture](../data/derived/editorial-refinement/chromium/atlas-mobile.png) · [Dark atlas capture](../data/derived/editorial-refinement/chromium/atlas-dark.png)

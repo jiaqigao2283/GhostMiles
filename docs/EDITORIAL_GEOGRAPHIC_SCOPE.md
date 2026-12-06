@@ -1,10 +1,10 @@
 # Geographic scope for the Overview
 
-The proposed reference area is a circle with an **8-mile radius** around the simulation's existing `campus` anchor at **34.071° N, 118.445° W**. Its diameter is 16 miles and its theoretical geometric area is π × 8² = **201.0619 mi²**. The area includes ocean and potentially inaccessible land. It describes a geographic reference, with operational coverage limited to the existing model's zones and modeled connections.
+The reference boundary is a **5-mile radius** around the existing UCLA `campus` anchor at **34.071° N, 118.445° W**. Its diameter is 10 miles and its theoretical geometric area is **78.54 mi²**. The geometric area includes ocean and potentially inaccessible land. Continuous simulation coverage is limited to what the existing zone model represents.
 
-## Geometry and coverage
+## Geometry and modeled coverage
 
-The displayed ring uses 180 WGS84 forward-geodesic vertices at two-degree bearing intervals, each 12,874.752 m from the UCLA anchor. Leaflet projects these vertices and the existing real streets together. The green rectangle shows the TIGER/Line street extract envelope. The dots show the existing modeled zone anchors. Use **Fit modeled zones** to examine their local streets. **Reset view** restores the full reference circle. The local major-street fallback remains available if the detailed data request fails. [Street data and license](WEST_LA_BASEMAP.md)
+The ring draws 180 WGS84 forward-geodesic points at 2° bearing intervals, each 8,046.72 m from the anchor before rounding. The UCLA marker remains visible. Toggle the ring, extract coverage, and 10 modeled zone centers independently. The zone markers and coverage outline start off. The scale bar follows the map zoom.
 
 | Modeled zone | Latitude | Longitude | WGS84 miles from UCLA |
 | --- | ---: | ---: | ---: |
@@ -19,19 +19,29 @@ The displayed ring uses 180 WGS84 forward-geodesic vertices at two-degree bearin
 | Beverly Hills civic area | 34.073 | −118.400 | 2.585 |
 | Culver City downtown | 34.024 | −118.395 | 4.327 |
 
-The 10 anchors span latitudes 34.024–34.073 and longitudes −118.478 to −118.395. The street extract envelope spans latitudes 33.981–34.107 and longitudes −118.537 to −118.361. The reference ring reaches about 33.95493–34.18707 and −118.58448 to −118.30552, beyond the street envelope in every cardinal direction. The envelope identifies where display streets were sampled. It is not a street-network completeness measure. The route-proxy CAMS envelope is a separate input covering approximately −118.520 to −118.380 and 33.993 to 34.093. Existing route distances do not establish the locations of actual vehicle movements. [Phase 3 geography](PHASE3_GEOGRAPHY.md)
+All anchors fall inside the circle. The most distant is **4.327 mi** from UCLA. The model keeps aggregate origin-destination distances. The route audit reconstructed one deterministic shortest path for each of 90 directed, distinct-zone pairs from the pinned CAMS data and matched the cached distances. The maximum reconstructed centerline vertex distance is **4.357 mi**. A conservative geodesic segment bound is **4.398 mi**, so the audited polylines and anchor connectors lie within the circle. The wider CAMS input envelope includes geography outside the circle. The reconstructed chains are a model audit. Observed Waymo routes, alternate shortest-path ties, and rendered street-level vehicle motion are outside its scope. [CAMS model inputs](PHASE3_GEOGRAPHY.md)
 
-## Modeling impact
+The scope change is editorial. Existing demand, routing, parking, charge initialization, scenario parameters, and published IVE findings remain attached to the same ten-zone model. Public filings describe reported California operations. The model generates its own synthetic passenger and delivery demand.
 
-The Phase 3 scenario defines the same ten zones, peak windows, parking allocation, charge settings and depot behavior as before. The seeded demand generator draws synthetic requests across those zone IDs. The experiment tool installs the pinned CAMS-derived origin-destination distances. Playback interpolates movements between the same anchors. The new overlay is independent of demand, routing, vehicle initialization, charging, experiment parameters and historical results. Filed observations cover reported California operations, with no inference about trip activity in the proposed circle.
+## Overview cartography
 
-A future operational model spanning this area would first require a defensible drivable domain and expanded routing coverage, including coverage and connectivity checks. The scenario would then need new zones or a finer demand representation, new origin-destination and travel-time inputs, demand assumptions, validated parking and charger placement, and comparable fleet initialization. Results would require a separate paired experiment suite with new validation targets and baselines. The published Phase 4.5 findings still refer to the existing West LA zone model.
+The Overview uses the existing Leaflet renderer with a larger, separate visual extract spanning **33.90–34.25° N and −118.73 to −118.18° longitude**. The extract covers the full 5-mile ring and the surrounding frame. Simulation and Findings keep their existing map data. Local assets contain **34,313 road paths**, **579 major-road fallback paths**, **165 water polygons**, and **347 park polygons**. The transparent reference overlay, labels and controls are interactive layers. The owner's illustration guided the palette and composition.
+
+- Roads, near-shore geometry, water bodies and parks come from Census 2025 TIGER/Line Roads, Area Hydrography and Area Landmark files. The 2025 California cartographic boundary supplies offshore context beyond county hydrography with a conservative land buffer, retaining the detailed TIGER coastline near shore. Paths are clipped and simplified for display. These geographic layers are separate from the simulation network. [TIGER/Line](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2025.html) · [Cartographic boundary files](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.2025.html)
+- Relief is a locally shaded extract of two Mapzen Skadi elevation grids. Terrain data courtesy of the U.S. Geological Survey. Labels are positioned for legibility at the default scale, with selected major-road labels suppressed near place labels. Park colors mark published park polygons rather than a comprehensive land-cover classification. [Elevation archive](https://registry.opendata.aws/terrain-tiles/) · [Terrain attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
+- All map requests go to the local application. If the detailed-road response fails, the atlas retains regional major roads, relief, coast and parks. No runtime public tile service is required. Outside the clipped atlas there is no mapped detail.
 
 ## Reproduce
 
+The build commands are optional. The app serves the checked-in extracts. The source archives used in the build are local and remain outside Git. GeographicLib, pyshp and Shapely are build dependencies, and NumPy and Pillow render the relief.
+
 ```sh
-.venv/bin/python -m pip install --target data/derived/editorial/build geographiclib==2.1
 PYTHONPATH=data/derived/editorial/build .venv/bin/python scripts/build_editorial_scope.py
+PYTHONPATH=data/derived/editorial/build .venv/bin/python -m scripts.audit_editorial_routes
+PYTHONPATH=data/derived/editorial-refinement/build .venv/bin/python -m scripts.build_editorial_atlas \
+  data/derived/map-upgrade/tiger-roads.zip data/derived/editorial-refinement/water.zip \
+  data/derived/editorial-refinement/parks.zip data/derived/editorial-refinement/land.zip
+.venv/bin/python -m scripts.build_editorial_relief data/derived/editorial-refinement
 ```
 
-GeographicLib is a build-only dependency. The browser serves the checked-in geometry directly.
+The road archive and attribution are documented in [West LA basemap](WEST_LA_BASEMAP.md). The extra inputs are [Los Angeles County area water](https://www2.census.gov/geo/tiger/TIGER2025/AREAWATER/tl_2025_06037_areawater.zip), [California area landmarks](https://www2.census.gov/geo/tiger/TIGER2025/AREALM/tl_2025_06_arealm.zip), [2025 state land geometry](https://www2.census.gov/geo/tiger/GENZ2025/shp/cb_2025_us_state_500k.zip), and the [N33W119](https://s3.amazonaws.com/elevation-tiles-prod/skadi/N33/N33W119.hgt.gz) and [N34W119](https://s3.amazonaws.com/elevation-tiles-prod/skadi/N34/N34W119.hgt.gz) elevation grids.

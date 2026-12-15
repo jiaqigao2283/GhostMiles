@@ -1,5 +1,0 @@
-[out:json][timeout:75];
-way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link)$"](33.989,-118.522,34.099,-118.371);
-out body;
->;
-out skel qt;

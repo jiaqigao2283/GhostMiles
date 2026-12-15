@@ -1,8 +1,0 @@
-{
-  "source": "https://services.arcgis.com/RmCCgQtiZLDCtblq/arcgis/rest/services/eGIS_Addressing_ROAD_LINES/FeatureServer/0/query",
-  "bounds": "-118.520,33.993,-118.38,34.093",
-  "source_sha256": "5ab9ddf21f1d653f0a29aa13c845eae862079d6ec69c4d2520b1dfc14299f3a9",
-  "source_features": 16310,
-  "graph_nodes": 9517,
-  "graph_undirected_edges": 13147
-}

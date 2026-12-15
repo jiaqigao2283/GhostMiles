@@ -768,24 +768,6 @@ legend {
   background: var(--bg);
 }
 
-.library-list {
-  max-height: 500px;
-  overflow: auto;
-}
-
-.library-list button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  white-space: normal;
-  margin: 4px 0;
-}
-
-.library-list button.active {
-  color: var(--mint);
-  border-color: var(--mint);
-}
-
 .grid-note {
   margin: 10px 0;
   color: var(--muted);
@@ -1072,13 +1054,5 @@ button[aria-pressed="true"] { border-color: var(--mint); color: var(--mint); }
 /* Four-page product navigation and focused research sections. */
 .section-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .section-tabs [aria-current="page"] { color: var(--mint); border-color: var(--mint); background: var(--fill); }
-.idle-workspace.opportunity > .split.equal > section:first-child,
-.idle-workspace.economics > .split:first-child,
-.idle-workspace.economics > .split.equal > details,
-.integrated-benchmark.protection .benchmark-figures > section:first-child,
-.integrated-benchmark.protection .benchmark-contrasts,
-.integrated-benchmark.strategy .benchmark-figures > section:last-child { display: none; }
-.idle-workspace > .split.equal,
-.integrated-benchmark .benchmark-figures { grid-template-columns: minmax(0, 1fr); }
 .research-details { margin-top: 14px; }
 .research-details > summary { cursor: pointer; padding: 10px 0; }

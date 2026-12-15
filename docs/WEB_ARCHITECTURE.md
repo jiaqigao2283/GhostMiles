@@ -1,7 +1,0 @@
-# Local research platform architecture
-
-Phase 6 starts from validated checkpoint `4ec18ac`. The platform reuses the analytical SQLite database, the frozen research assets and the Phase 5 research registry and orchestration. IVE 1.0 and IVE 2.0 remain independent policies.
-
-One loopback HTTP process serves a small static ES-module frontend and a versioned JSON API. Native HTML forms and Canvas plots avoid a separate build and package manager on the target machine. React/TypeScript and a framework API would be reasonable for a remotely deployed platform, but would add tooling to this bounded local release. Python dataclasses and explicit API allowlists validate the accepted contracts. The threaded HTTP server handles polling while a single bounded worker executes research tasks. Durable job and evidence records stay in SQLite. Bind to 127.0.0.1 only. This server is intended for local research, not production hosting. [Python HTTP server documentation](https://docs.python.org/3.12/library/http.server.html)
-
-The browser shows independent evidence classes for filed records, proxy geography, synthetic experiments and modeled economic outcomes. Playback is derived from actual time-stamped vehicle legs between modeled centers. It uses a local schematic with no commercial basemap or licensed road exports. The analytical database is read-only. Document and asset retrieval use explicit identifiers. Requests cannot supply SQL, paths or executable code.

@@ -49,4 +49,4 @@
 
 Waymo Safety Impact Data Hub 用于安全暴露与事故率分析。Waymo Open Dataset 主要提供感知、运动预测和端到端驾驶样本。这两类官方资源作为来源筛查背景，基线只使用 CPUC 运营报表。Phoenix 配送公告作为模式先例，证据范围与加州客运数据分开。 [Waymo Safety Impact](https://waymo.com/safety/impact/) · [Waymo Open Dataset](https://waymo.com/open/) · [Waymo Uber Eats 公告](https://waymo.com/blog/2024/04/phoenix-residents-can-now-experience-uber-eats-delivery-with-the-waymo/) · [Waymo DoorDash 上线公告](https://waymo.com/blog/shorts/waymo-delivery-is-live-on-doordash-in-phoenix/)
 
-真实数据和计算结果标识为 `observed_regulatory_filing`。Phase 0 未生成模拟数据。Phase 1 的合成请求、轨迹和策略结果使用 `simulated` 标识及单独目录。 [Phase 1 交付与验收](../ROADMAP.md)
+真实数据和计算结果标识为 `observed_regulatory_filing`。Phase 0 未生成模拟数据。Phase 1 的合成请求、轨迹和策略结果使用 `simulated` 标识及单独目录。 [Phase 1 交付与验收](../docs/ROADMAP.md)

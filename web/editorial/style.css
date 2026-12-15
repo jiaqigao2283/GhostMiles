@@ -210,7 +210,7 @@ main.publication-main { max-width: 1320px; padding: 0 44px 52px; }
 .evidence-figure dt i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; }
 .evidence-figure dt small { display: block; font-weight: 400; color: var(--muted); margin-left: 15px; font-size: .75rem; }
 .evidence-figure dd { margin: 0; font-size: .88rem; font-variant-numeric: tabular-nums; }
-.trend-options { display: flex; gap: 6px; }
+.trend-options { display: flex; flex-wrap: wrap; gap: 6px; }
 .trend-options button { color: var(--muted); background: transparent; border: 1px solid var(--line); padding: 5px 11px; border-radius: 3px; font-size: .82rem; }
 .trend-options button[aria-pressed="true"] { background: var(--fill); border-color: var(--mint); color: var(--text); }
 #trends { display: block; width: 100%; overflow: hidden; min-height: 238px; }

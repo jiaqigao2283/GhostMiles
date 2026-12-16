@@ -74,7 +74,7 @@
 :root[data-theme="dark"] .analysis-page .stage-0 { stroke: var(--analysis-light); stroke-width: .8; }
 .analysis-chart output { display: block; min-height: 1.5em; padding-top: 12px; color: var(--text); font-size: var(--analysis-body-size); font-variant-numeric: tabular-nums; line-height: 1.5; }
 .analysis-chart .analysis-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; min-height: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
-.analysis-tooltip { position: absolute; top: 4px; right: 18px; max-width: min(360px,calc(100% - 16px)); border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--text); font-size: var(--analysis-control-size); font-weight: 500; line-height: 1.6; white-space: pre-line; padding: 11px 14px; pointer-events: none; box-shadow: 0 3px 12px #0000000a; }
+.analysis-tooltip { box-sizing: border-box; z-index: 2; position: absolute; top: 4px; right: 18px; max-width: min(360px,calc(100% - 16px)); border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--text); font-size: var(--analysis-control-size); font-weight: 500; line-height: 1.6; white-space: pre-line; padding: 11px 14px; pointer-events: none; box-shadow: 0 3px 12px #0000000a; }
 .analysis-legend { display: flex; flex-wrap: wrap; gap: 14px 28px; margin: 24px 0 20px; color: var(--text); font-size: var(--analysis-body-size); font-weight: 500; }
 .analysis-legend span { display: flex; align-items: center; gap: 10px; }
 .analysis-legend i { width: 13px; height: 13px; display: inline-block; box-shadow: inset 0 0 0 1px var(--text); }

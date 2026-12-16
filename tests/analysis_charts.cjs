@@ -76,3 +76,19 @@ rendered.svg.onkeydown({key:'End', preventDefault(){}});
 assert.equal(rendered.selected(), '2025-03');
 assert(!fixture(rows.slice(0,1), {slope:null, intercept:null}).svg.innerHTML.includes('class="fit"'));
 console.log('Passed observed-range regression, point visibility, precise hover targeting, touch selection and keyboard checks.');
+
+const helpers={};vm.createContext(helpers);vm.runInContext(source,helpers);
+const tightAxis=helpers.observedAxis(550457,1528823,6);
+assert(tightAxis.low>400000&&tightAxis.low<550457);
+assert(tightAxis.high>1528823&&tightAxis.high<1700000);
+assert(tightAxis.ticks.every(value=>value>=tightAxis.low&&value<=tightAxis.high));
+const singleAxis=helpers.observedAxis(100,100);
+assert(singleAxis.low<100&&singleAxis.high>100);
+for(const width of [280,354,800]){
+  const point={x:width-25,y:70},boxWidth=Math.min(250,width-24);
+  const position=helpers.tooltipPosition(width,300,boxWidth,90,point,[point],{top:34,bottom:246});
+  assert(position.x>=4&&position.x+boxWidth<=width-4);
+  assert(position.y>=34&&position.y+90<=246,'Tooltip must stay clear of the date axis');
+  assert(!(point.x>=position.x-10&&point.x<=position.x+boxWidth+10&&point.y>=position.y-10&&point.y<=position.y+100),'Tooltip should avoid the active point');
+}
+console.log('Passed observation-based domains and responsive tooltip clearance checks.');

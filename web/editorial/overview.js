@@ -1,3 +1,5 @@
+import {tooltipPosition} from '../analysis-charts.js';
+
 import {api, esc, num, pct, problem, signed} from '../workspace.js';
 
 const source = 'https://www.cpuc.ca.gov/regulatory-services/licensing/transportation-licensing-and-analysis-branch/autonomous-vehicle-programs/quarterly-reporting';
@@ -54,7 +56,7 @@ function breakdown(target, data) {
 function historyFigure(target, series) {
   const views={
     empty_share: {title:'Empty Mileage Rate', formatted:v=>pct(v,2), tick:v=>pct(v,0), min:.35,max:.55,unit:'Percentage of vehicle miles'},
-    empty_miles: {title:'Passenger-empty miles', formatted:v=>num(v,2)+' miles', tick:v=>num(v/1e6,1)+'M',min:0,max:0,unit:'Vehicle miles'},
+    empty_miles: {title:'Empty Miles', formatted:v=>num(v,2)+' miles', tick:v=>num(v/1e6,1)+'M',min:0,max:0,unit:'Vehicle miles'},
   };
   let key='empty_share', selectedIndex=series.length-1, hoverIndex=null;
   const canvas=target.querySelector('#trends'), range=target.querySelector('#trend-month'), readout=target.querySelector('output');
@@ -69,7 +71,7 @@ function historyFigure(target, series) {
     const index=hoverIndex??selectedIndex;
     const view=views[key], row=series[index];
     const w=Math.max(280,Math.round(canvas.clientWidth)),h=w<=600?238:276;
-    const left=53,right=18,top=22,bottom=34;
+    const left=62,right=18,top=22,bottom=38;
     const max=Math.max(view.max,...series.map(row=>row[key]));
     const ceiling=key==='empty_miles'?Math.ceil(max/1e6)*1e6:Math.ceil(max*20)/20;
     const x=i=>left+(w-left-right)*i/Math.max(1,series.length-1);
@@ -82,16 +84,20 @@ function historyFigure(target, series) {
       return `<line class="trend-grid" x1="${left}" y1="${y(v)}" x2="${w-right}" y2="${y(v)}"/>
         <text x="${left-8}" y="${y(v)+4}" text-anchor="end">${view.tick(v)}</text>`;
     }).join('');
-    const ticks=[0,6,12,series.length-1].filter((n,i,a)=>n<series.length&&a.indexOf(n)===i);
+    const ticks=(w<600?[0,series.length-1]:[0,6,12,series.length-1]).filter((n,i,a)=>n<series.length&&a.indexOf(n)===i);
     const points=series.map((r,i)=>`<circle cx="${x(i)}" cy="${y(r[key])}" r="${i===selectedIndex?4.5:2.4}" class="${i===selectedIndex?'trend-point selected':'trend-point'}"/>`).join('');
     const label=month(row.period)+' · '+view.formatted(row[key]);
-    const tooltipWidth=Math.min(230,w-8);
-    const tooltipX=Math.min(w-tooltipWidth-4,Math.max(4,x(index)-tooltipWidth/2));
-    const pointY=y(row[key]);
-    const tooltipY=pointY<top+40?pointY+10:pointY-34;
+    const tooltipWidth=Math.min(300,w-8);
+    const tooltipHeight=32;
+    const obstacles=series.flatMap((r,i)=>{
+      if(!i)return [{x:x(i),y:y(r[key])}];
+      return Array.from({length:12},(_,j)=>({x:x(i-1)+(x(i)-x(i-1))*j/11,y:y(series[i-1][key])+(y(r[key])-y(series[i-1][key]))*j/11}));
+    });
+    const position=tooltipPosition(w,h,tooltipWidth,tooltipHeight,{x:x(index),y:y(row[key])},obstacles,{top:top+4,bottom:h-bottom-4});
+    const tooltipX=position.x,tooltipY=position.y;
     const tooltip=hoverIndex!==null?`<g class="trend-tooltip" aria-hidden="true">
-      <rect x="${tooltipX}" y="${tooltipY}" width="${tooltipWidth}" height="24" rx="4"/>
-      <text x="${tooltipX+tooltipWidth/2}" y="${tooltipY+16}" text-anchor="middle">${esc(label)}</text>
+      <rect x="${tooltipX}" y="${tooltipY}" width="${tooltipWidth}" height="${tooltipHeight}" rx="4"/>
+      <text x="${tooltipX+tooltipWidth/2}" y="${tooltipY+21}" text-anchor="middle">${esc(label)}</text>
     </g>`:'';
     canvas.innerHTML=guides+`<polyline class="trend-line" points="${series.map((r,i)=>x(i)+','+y(r[key])).join(' ')}"/>
       <line class="trend-crosshair" x1="${x(index)}" x2="${x(index)}" y1="${top}" y2="${h-bottom}"/>`+points+
@@ -111,7 +117,7 @@ function historyFigure(target, series) {
   function monthAt(event){
     const bounds=canvas.getBoundingClientRect();
     const width=canvas.viewBox.baseVal.width;
-    const position=((event.clientX-bounds.left)*width/bounds.width-53)/(width-71);
+    const position=((event.clientX-bounds.left)*width/bounds.width-62)/(width-80);
     return Math.max(0,Math.min(series.length-1,Math.round(position*(series.length-1))));
   }
   range.oninput=()=>selectMonth(Number(range.value));
@@ -161,10 +167,10 @@ export async function editorialOverview(body, disposers) {
     <section class="article-section" aria-labelledby="history-heading">
       <div class="trends-editorial">
         <div class="chapter-copy"><h2 id="history-heading">What the data reveals</h2>
-          <p id="trend-observation"></p><p>As service grew, absolute empty mileage increased while the empty mileage rate fell. These aggregate filings cannot establish causation.</p>
+          <p id="trend-observation"></p><p id="recent-observation"></p>
         </div>
         <figure class="evidence-figure trend-figure"><h3>Empty mileage over time</h3>
-          <div class="trend-options"><button type="button" data-trend="empty_share" aria-pressed="true">Empty Mileage Rate (%)</button><button type="button" data-trend="empty_miles" aria-pressed="false">Empty Mileage (Miles)</button></div>
+          <div class="trend-options"><button type="button" data-trend="empty_share" aria-pressed="true">Empty Mileage Rate</button><button type="button" data-trend="empty_miles" aria-pressed="false">Empty Miles</button></div>
           <svg id="trends" role="img"></svg><output aria-live="off"></output>
           <label class="trend-slider" for="trend-month">Explore by month<input type="range" id="trend-month" min="0" step="1"></label>
           <figcaption>Monthly Waymo deployment reports via <a href="${source}">CPUC</a>. Empty mileage combines pre-acceptance and pickup driving.</figcaption>
@@ -208,6 +214,8 @@ export async function editorialOverview(body, disposers) {
     breakdown(body.querySelector('#mileage-evidence'),data);
     disposers.push(historyFigure(body.querySelector('.trend-figure'),series));
     const start=series[0],end=series.at(-1);
+    const recentLow=series.slice(-6).reduce((lowest,row)=>row.empty_share<lowest.empty_share?row:lowest);
+    body.querySelector('#recent-observation').textContent=`The decline was not continuous: the empty mileage rate rebounded from ${pct(recentLow.empty_share,2)} in ${month(recentLow.period)} to ${pct(end.empty_share,2)} in ${month(end.period)}. Reported geographic coverage also changed during this period; these aggregate filings cannot establish why the rate changed.`;
     if(start&&end&&end.period>start.period){
       body.querySelector('#trend-observation').textContent=`From ${month(start.period)} to ${month(end.period)}, monthly passenger-empty mileage rose from ${millions(start.empty_miles,2)} to ${millions(end.empty_miles,2)} miles, while its empty mileage rate fell from ${pct(start.empty_share,2)} to ${pct(end.empty_share,2)}. Monthly completed trips grew from ${num(start.completed_trips)} to ${num(end.completed_trips)}.`;
     }

@@ -221,7 +221,7 @@ main.publication-main { max-width: 1320px; padding: 0 44px 52px; }
 .trend-options button[aria-pressed="true"] { background: var(--fill); border-color: var(--mint); color: var(--text); }
 #trends:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
 #trends { touch-action: pan-y; display: block; width: 100%; overflow: hidden; min-height: 238px; }
-#trends text { fill: var(--muted); font: 11px var(--font); }
+#trends text { fill: var(--muted); font: 500 clamp(.875rem,.82rem + .2vw,1rem)/1.4 var(--font); }
 .trend-line, .trend-grid, .trend-crosshair { fill: none; }
 .trend-line { stroke: var(--editorial-forest); stroke-width: 2.5; }
 .trend-grid { stroke: var(--line); }

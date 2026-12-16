@@ -125,6 +125,11 @@ export function analyticalChart(target,{kind,rows,getOptions,getSelected,onSelec
 
   svg.onpointermove=e=>{if(e.pointerType==='touch'||e.buttons)return;hover=nearest(e);draw()};
   svg.onpointerleave=svg.onpointercancel=()=>{hover=null;draw()};
+  svg.onpointerup=e=>{
+    if(e.pointerType!=='touch')return;
+    const index=nearest(e);if(index===null)return;
+    hover=null;reveal=true;onSelect(rows[index].period);
+  };
   svg.onclick=e=>{
     if(e.detail===0&&e.clientX===0)return;
     const index=nearest(e);if(index===null)return;
@@ -136,6 +141,12 @@ export function analyticalChart(target,{kind,rows,getOptions,getSelected,onSelec
     const next={ArrowLeft:i-1,ArrowDown:i-1,ArrowRight:i+1,ArrowUp:i+1,Home:0,End:rows.length-1};
     if(Object.hasOwn(next,e.key)){e.preventDefault();hover=null;reveal=true;onSelect(rows[Math.max(0,Math.min(rows.length-1,next[e.key]))].period)}
   };
-  const observer=new ResizeObserver(draw);observer.observe(target);draw();
-  return {draw:()=>{hover=null;draw()},dispose:()=>observer.disconnect()};
+  let frame=0,observedWidth=target.clientWidth;
+  const observer=new ResizeObserver(()=>{
+    if(target.clientWidth===observedWidth)return;
+    observedWidth=target.clientWidth;
+    if(frame)cancelAnimationFrame(frame);
+    frame=requestAnimationFrame(()=>{frame=0;draw()});
+  });observer.observe(target);draw();
+  return {draw:()=>{hover=null;draw()},dispose:()=>{observer.disconnect();if(frame)cancelAnimationFrame(frame)}};
 }

@@ -1,13 +1,15 @@
 // Browser integration checks. Uses an existing Playwright installation via NODE_PATH.
 // Start the local site first. GHOSTMILES_URL and GHOSTMILES_CHROME are optional.
 const assert=require('node:assert/strict');
-const {chromium}=require('playwright');
+const engines=require('playwright');
+const engine=process.env.GHOSTMILES_BROWSER||'chromium';
+if(!['chromium','firefox','webkit'].includes(engine))throw Error('Unknown browser engine');
 const base=process.env.GHOSTMILES_URL||'http://127.0.0.1:8766';
 const number=(value,digits=0)=>value.toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits});
 const label=period=>period.includes('Q')?'Q'+period.at(-1)+' '+period.slice(0,4):new Intl.DateTimeFormat('en-US',{month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(period+'-01T00:00:00Z'));
 let browser;
 (async()=>{
-  browser=await chromium.launch({headless:true,...(process.env.GHOSTMILES_CHROME?{executablePath:process.env.GHOSTMILES_CHROME}:{})});
+  browser=await engines[engine].launch({headless:true,...(process.env.GHOSTMILES_CHROME?{executablePath:process.env.GHOSTMILES_CHROME}:{})});
   const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   const full=await (await page.request.get(base+'/api/v1/analysis')).json();
@@ -60,7 +62,7 @@ let browser;
   }
   let checked=0;
   for(const grain of ['month','quarter']){
-    if(grain==='quarter')await button('[data-grain="quarter"]');
+    if(grain==='quarter')await button('button[data-grain="quarter"]');
     const periods=grain==='month'?full.available_months:full.available_quarters;
     const shortcuts=grain==='month'?['All','2025','2026','Last 6M','Last 3M']:['All',...periods];
     assert.deepEqual(await page.locator('[data-preset]').evaluateAll(buttons=>buttons.map(button=>button.dataset.preset)),shortcuts);
@@ -85,13 +87,13 @@ let browser;
   }
   // A quarter expands to its three months and returns to the same complete quarter.
   for(const quarter of full.available_quarters){
-    await button(`[data-preset="${quarter}"]`);await button('[data-grain="month"]');
+    await button(`[data-preset="${quarter}"]`);await button('button[data-grain="month"]');
     const rows=full.series.filter(row=>row.period.slice(0,4)+'Q'+Math.ceil(Number(row.period.slice(-2))/3)===quarter);
     await check('month',rows[0].period,rows.at(-1).period);
-    await button('[data-grain="quarter"]');await check('quarter',quarter,quarter);
+    await button('button[data-grain="quarter"]');await check('quarter',quarter,quarter);
   }
   // Changing month ranges across boundaries expands to complete quarters.
-  await button('[data-grain="month"]');await range(1,4);await button('[data-grain="quarter"]');await check('quarter','2025Q1','2025Q2');
+  await button('button[data-grain="month"]');await range(1,4);await button('button[data-grain="quarter"]');await check('quarter','2025Q1','2025Q2');
   // Delay older responses: only the final request may update any panel.
   const pending=[];
   await page.route('**/api/v1/analysis?*',async route=>{
@@ -116,7 +118,7 @@ let browser;
   await page.unrouteAll();
   await button('#analysis-reset');await check('month','2025-01','2026-09');
   // Actual keyboard range adjustments, shortcuts and responsive quarter layouts.
-  await button('[data-grain="quarter"]');await page.locator('#analysis-range-start').press('ArrowRight');await ready();await check('quarter','2025Q2','2026Q3');
+  await button('button[data-grain="quarter"]');await page.locator('#analysis-range-start').press('ArrowRight');await ready();await check('quarter','2025Q2','2026Q3');
   await page.locator('#analysis-range-end').press('ArrowLeft');await ready();await check('quarter','2025Q2','2026Q2');
   for(const width of [1440,390,320]){
     await page.setViewportSize({width,height:1000});

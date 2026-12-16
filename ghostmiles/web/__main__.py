@@ -17,6 +17,7 @@ STATIC = {
     "/editorial/media/hero-quarter-01.jpg": ("editorial/media/hero-quarter-01.jpg", "image/jpeg"),
     "/editorial/media/newsreader.woff2": ("editorial/media/newsreader.woff2", "font/woff2"),
     **{f"/editorial/media/{name}.webp": (f"editorial/media/{name}.webp", "image/webp") for name in ("front", "front-small", "study", "study-small")},
+    **{f"/editorial/media/{name}.webp": (f"editorial/media/{name}.webp", "image/webp") for name in ("hero-quarter-01-760", "hero-quarter-01-1600", "waymo-interior-760", "waymo-interior-1440")},
     "/editorial/scope.json": ("editorial/scope.json", "application/json"),
     "/editorial/atlas-relief.webp": ("editorial/atlas-relief.webp", "image/webp"),
 }
@@ -32,6 +33,8 @@ class Handler(BaseHTTPRequestHandler):
             query = parse_qs(request.query, keep_blank_values=True, max_num_fields=12)
             if path == "/editorial/atlas-streets.json":
                 return self.send_bytes(200, (ROOT/"web/editorial/atlas-streets.json.gz").read_bytes(), "application/json", encoding="gzip")
+            if path == "/favicon.ico":
+                return self.send_bytes(204, b"", "image/x-icon")
             if path in STATIC:
                 file, mime = STATIC[path]
                 return self.send_bytes(200, (ROOT/"web"/file).read_bytes(), mime)

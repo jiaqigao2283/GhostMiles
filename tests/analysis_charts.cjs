@@ -67,7 +67,7 @@ rendered.svg.onpointermove({clientX:0, clientY:0, pointerType:'mouse', buttons:0
 assert.equal(rendered.tooltip.hidden, true, 'Empty plot space should not preview a distant point');
 rendered.svg.onclick({clientX:0, clientY:0, detail:1});
 assert.equal(rendered.selected(), '2025-03');
-rendered.svg.onclick({clientX:points[0].x, clientY:points[0].y, detail:1, pointerType:'touch'});
+rendered.svg.onpointerup({clientX:points[0].x, clientY:points[0].y, pointerType:'touch'});
 assert.equal(rendered.selected(), '2025-01');
 rendered.svg.onpointerleave();
 assert.equal(rendered.output.textContent, '2025-01 0.35');

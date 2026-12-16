@@ -39,7 +39,7 @@
 .analysis-date-slider input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--mint); outline-offset: 4px; }
 .analysis-date-slider input:focus-visible::-moz-range-thumb { outline: 2px solid var(--mint); outline-offset: 4px; }
 .analysis-range-limits { display: flex; justify-content: space-between; font-size: var(--analysis-small-size); color: var(--muted); padding-inline: 3px; }
-.analysis-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 20px; padding: 32px 0; border-bottom: 1px solid var(--line); }
+.analysis-metrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap: 20px; padding: 32px 0; border-bottom: 1px solid var(--line); }
 .analysis-metrics > div { min-width: 0; padding: 18px 8px; display: flex; flex-direction: column; align-items: start; border-radius: 3px; }
 .analysis-metrics span { color: var(--text); font-size: var(--analysis-body-size); font-weight: 550; min-height: 3em; line-height: 1.5; }
 .analysis-metrics strong { font: 550 clamp(2.6rem,1.8rem + 2.5vw,3.75rem)/1.2 var(--editorial); letter-spacing: -.025em; font-variant-numeric: lining-nums tabular-nums; min-height: 84px; display: flex; align-items: center; white-space: nowrap; }

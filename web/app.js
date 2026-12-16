@@ -82,6 +82,7 @@ async function route(){
   const name=['data','analysis','data-analysis'].includes(key)?'data':'overview',p=pages[name];
   document.querySelectorAll('[data-page]').forEach(a=>{const active=a.dataset.page===name;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   document.title='GhostMiles · '+p[0];
+  document.querySelector('meta[name="description"]').content=p[1]||'An independent, data-driven investigation into Waymo’s empty miles, operational patterns, and fleet efficiency using California deployment reports.';
   main.setAttribute('aria-busy','true');
   main.classList.toggle('publication-main',name==='overview');
   main.classList.toggle('analysis-main',name==='data');
@@ -97,6 +98,7 @@ const appearance=el('appearance');
 function applyTheme(value){
   theme.dataset.theme=value;
   appearance.textContent=value==='dark'?'Light mode':'Dark mode';
+  appearance.setAttribute('aria-label',appearance.textContent+'; toggle appearance');
   appearance.setAttribute('aria-pressed',String(value==='dark'));
   document.querySelectorAll('canvas').forEach(c=>c.dispatchEvent(new Event('ghost-theme')));
 }

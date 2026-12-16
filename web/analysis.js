@@ -65,8 +65,8 @@ export async function analysisDashboard(body,disposers){
     find('analysis-range-dates').textContent=first===last?periodLabel(first):periodLabel(first)+' — '+periodLabel(last);
     find('analysis-range-count').textContent=(high-low+1)+' '+(grain==='month'?'monthly':'quarterly')+' observation'+(high===low?'':'s');
     find('analysis-first-date').textContent=periodLabel(periods[0]);find('analysis-last-date').textContent=periodLabel(periods.at(-1));
-    for(const button of workspace.querySelectorAll('[data-grain]'))button.setAttribute('aria-pressed',String(button.dataset.grain===grain));
-    for(const button of workspace.querySelectorAll('[data-preset]')){
+    for(const button of workspace.querySelectorAll('button[data-grain]'))button.setAttribute('aria-pressed',String(button.dataset.grain===grain));
+    for(const button of workspace.querySelectorAll('button[data-preset]')){
       const bounds=presetBounds(button.dataset.preset);button.setAttribute('aria-pressed',String(first===bounds[0]&&last===bounds[1]));
     }
   }
@@ -80,7 +80,7 @@ export async function analysisDashboard(body,disposers){
     find('analysis-range-'+which).oninput=()=>rangeInput(which);
     find('analysis-range-'+which).onchange=()=>refresh();
   }
-  for(const button of workspace.querySelectorAll('[data-grain]'))button.onclick=()=>{
+  for(const button of workspace.querySelectorAll('button[data-grain]'))button.onclick=()=>{
     if(button.dataset.grain===grain)return;
     grain=button.dataset.grain;
     if(grain==='quarter')periodBounds(quarterOf(start),quarterOf(end));
@@ -152,10 +152,12 @@ export async function analysisDashboard(body,disposers){
 
   }
   const dialog=find('analysis-research-dialog');
+  let researchOpener;
+  dialog.addEventListener('close',()=>researchOpener?.focus());
   find('analysis-dialog-close').onclick=()=>dialog.close();
   dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
   for(const link of workspace.querySelectorAll('[data-research]'))link.onclick=e=>{
-    e.preventDefault();const sources=link.dataset.research==='sources';
+    e.preventDefault();researchOpener=e.currentTarget;const sources=link.dataset.research==='sources';
     find('analysis-research-title').textContent=sources?'Data Sources':'Methodology';
     find('analysis-dialog-content').innerHTML=sources?`<p>Waymo’s California driverless deployment reports, ${periodLabel(months[0])}–${periodLabel(months.at(-1))}, published by the CPUC.</p><p>Trip counts include completed rides. Mileage comes from monthly deployment totals and includes pre-acceptance, pickup and passenger-occupied driving.</p><p><a href="${source}">Original CPUC releases ↗</a><br><a href="/api/v1/provenance">Pinned source manifest and file fingerprints</a></p><p>The selected range covers ${data.summary.month_count} reporting months and ${data.summary.calendar_days} calendar days. Reported geographic coverage changes over time.</p><p><a href="/api/v1/analysis.csv?${esc(new URLSearchParams(data.query))}">Download selected data ↓</a> · <a href="/api/v1/analysis.csv">Full monthly CSV ↓</a></p>`:
       `<p>Pandas groups the verified SQLite monthly data by month or complete quarter and sums integer source units before calculating ratios. Original ZIP files, disclosure states and field validation are preserved by the cleaning pipeline. No missing values are imputed.</p><dl class="analysis-definitions"><dt>Completed trips</dt><dd>Completed rides, excluding unfulfilled requests.</dd><dt>Total vehicle miles</dt><dd>Pre-acceptance + pickup + passenger-occupied miles.</dd><dt>Empty miles</dt><dd>Pre-acceptance + pickup miles.</dd><dt>Passenger-occupied miles</dt><dd>Driving from passenger pickup to drop-off.</dd><dt>Empty mileage rate</dt><dd>Summed empty miles ÷ summed vehicle miles.</dd><dt>Empty miles per completed trip</dt><dd>Summed empty miles ÷ summed completed trips.</dd></dl><p>Each point is one monthly or complete-quarter aggregate. Python computes descriptive Pearson correlation and OLS with an intercept from complete observations. Fits require at least three observations and variation in both variables. R² is squared Pearson r and describes the fraction of observed rate variation accounted for by the fitted line, not a causal effect. For concise descriptive labels, |r| below 0.3 is called weak, 0.3–0.7 moderate, and 0.7 or above strong; these are rough conventions, not significance tests. Reporting periods are statistical observations, not individual trips. Small samples, temporal dependence, changing coverage and shared denominators limit interpretation. Correlation does not establish causation, and empty travel includes necessary service mileage.</p><details><summary>Reproducibility</summary><p>Install the pinned analysis environment with <code>.venv/bin/python -m pip install -r requirements-analysis.txt</code></p><code>.venv/bin/python -m ghostmiles.dashboard --grain ${data.query.grain} --start ${data.query.start} --end ${data.query.end}</code><p>Schema and cleaning documentation remain in <code>docs/ANALYTICAL_DATABASE.md</code> and <code>docs/DATA_DICTIONARY.md</code>. The previous page, comparison tools and complete research notes are preserved in <code>archive/data-analysis-before-v1-simplification/</code>.</p></details>`;

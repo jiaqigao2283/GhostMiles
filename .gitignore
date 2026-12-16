@@ -5,4 +5,33 @@ data/real/raw/
 
 .Rhistory
 
-data/derived/
+/data/derived/*
+!/data/derived/ghostmiles.sqlite
+
+# Local verification tools and generated reports
+node_modules/
+.tools/
+reports/browser/
+reports/lighthouse/
+
+# Secrets, credentials and machine-specific settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.credentials*
+.netrc
+.ssh/
+.aws/
+*.log
+*.pid
+scripts/local.*.plist
+.vscode/
+.idea/
+# SQLite transient files; the verified analytical snapshot is tracked
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal

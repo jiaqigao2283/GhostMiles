@@ -16,7 +16,7 @@ const photographs = {
 function photograph(id, wide = false) {
   const [alt,place,,,,,width]=photographs[id];
   const path='/editorial/media/'+id;
-  const image=id==='hero'?'src="/editorial/media/hero-quarter-01.jpg"':
+  const image=id==='hero'?'src="/editorial/media/hero-quarter-01-1600.webp" srcset="/editorial/media/hero-quarter-01-760.webp 760w, /editorial/media/hero-quarter-01-1600.webp 1600w"':
     `src="${path}.webp" srcset="${path}-small.webp 760w, ${path}.webp ${width}w"`;
   return `<figure class="editorial-photo ${wide?'lead-image':''}">
     <img ${image}
@@ -127,6 +127,7 @@ function historyFigure(target, series) {
     if(next!==hoverIndex){hoverIndex=next;plot()}
   };
   canvas.onpointerleave=canvas.onpointercancel=()=>{hoverIndex=null;plot()};
+  canvas.onpointerup=event=>{if(event.pointerType==='touch')selectMonth(monthAt(event))};
   canvas.onclick=event=>{
     if(event.detail===0&&event.clientX===0)return;
     selectMonth(monthAt(event));
@@ -143,10 +144,16 @@ function historyFigure(target, series) {
     toggles.forEach(control=>control.setAttribute('aria-pressed',String(button===control)));
     plot();
   });
-  const resize=new ResizeObserver(plot);
+  let frame=0,observedWidth=canvas.clientWidth;
+  const resize=new ResizeObserver(()=>{
+    if(canvas.clientWidth===observedWidth)return;
+    observedWidth=canvas.clientWidth;
+    if(frame)cancelAnimationFrame(frame);
+    frame=requestAnimationFrame(()=>{frame=0;plot()});
+  });
   resize.observe(canvas);
   plot();
-  return ()=>resize.disconnect();
+  return ()=>{resize.disconnect();if(frame)cancelAnimationFrame(frame)};
 }
 
 export async function editorialOverview(body, disposers) {
@@ -176,7 +183,7 @@ export async function editorialOverview(body, disposers) {
           <figcaption>Monthly Waymo deployment reports via <a href="${source}">CPUC</a>. Empty mileage combines pre-acceptance and pickup driving.</figcaption>
         </figure>
         <figure class="editorial-photo">
-          <img src="/editorial/media/waymo-interior.jpg" alt="Front seats and dashboard of Waymo’s autonomous Jaguar I-Pace." loading="lazy" decoding="async">
+          <img src="/editorial/media/waymo-interior-1440.webp" srcset="/editorial/media/waymo-interior-760.webp 760w, /editorial/media/waymo-interior-1440.webp 1440w" sizes="(max-width: 760px) 92vw, 48vw" alt="Front seats and dashboard of Waymo’s autonomous Jaguar I-Pace." loading="lazy" decoding="async">
           <figcaption><a href="https://waymo.com/media-resources/">Source: Waymo</a></figcaption>
         </figure>
       </div>
@@ -186,8 +193,8 @@ export async function editorialOverview(body, disposers) {
       <div class="overview-disclosures">
         <details id="photo-credits"><summary>Photo Credits</summary>
           <ul>${Object.entries(photographs).map(([id,[alt,place,author,file,license,licenseUrl]])=>
-            `<li id="credit-${id}" tabindex="-1"><a href="${commons+encodeURIComponent(file)}">${esc(alt.slice(0,-1))}</a> · ${esc(author)} · <a href="${licenseUrl}">${license}</a>. ${id==='hero'?'Original JPEG shown in full.':'Resized and encoded as WebP; display cropped.'}</li>`).join('')}
-            <li>Jaguar I-Pace interior · <a href="https://waymo.com/media-resources/">Source: Waymo</a>. Used for local educational preview. Public redistribution permission remains unconfirmed.</li>
+            `<li id="credit-${id}" tabindex="-1"><a href="${commons+encodeURIComponent(file)}">${esc(alt.slice(0,-1))}</a> · ${esc(author)} · <a href="${licenseUrl}">${license}</a>. ${id==='hero'?'Resized and encoded as WebP; full composition preserved.':'Resized and encoded as WebP; display cropped.'}</li>`).join('')}
+            <li>Jaguar I-Pace interior · <a href="https://waymo.com/media-resources/">Source: Waymo</a>. Used for this educational project under Waymo’s media resource terms. Commercial use requires separate permission.</li>
           </ul>
         </details>
         <details><summary>Research Notes</summary>

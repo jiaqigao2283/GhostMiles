@@ -66,3 +66,7 @@ See `THIRD_PARTY_NOTICES.md` for data, photographs and font terms. Original data
 - `.git/`: original branches, tags, checkpoints and complete version history.
 
 Obsolete implementations, tests, generated reports and development records are moved to the separate desktop archive. Checkpoints remain reachable in Git; an additional `git-history.bundle` in that archive allows recovery without rewriting the repository.
+
+## Render Free Web Service
+
+`render.yaml` specifies a Free Python web service, branch `main`, automatic deployment on commit, and a health check. Build: `pip install -r requirements-analysis.txt`. Start: `python -B -m ghostmiles.web`. Python: `3.12.14`. No paid database or persistent disk is needed: the verified read-only SQLite snapshot is included in Git. Connect the private repository through Render's GitHub integration. Keep the service instance type **Free**. Render may spin the free service down after inactivity.

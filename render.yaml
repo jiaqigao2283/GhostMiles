@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: ghostmiles
+    runtime: python
+    plan: free
+    repo: https://github.com/jiaqigao2283/GhostMiles
+    branch: main
+    buildCommand: pip install -r requirements-analysis.txt
+    startCommand: python -B -m ghostmiles.web
+    autoDeployTrigger: commit
+    healthCheckPath: /api/v1/analysis
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.14

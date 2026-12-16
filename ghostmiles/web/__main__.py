@@ -4,6 +4,7 @@ import csv
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import StringIO
 import json
+import os
 import sqlite3
 from urllib.parse import parse_qs, urlsplit
 from ghostmiles.ingest import ROOT
@@ -24,7 +25,11 @@ STATIC = {
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         try:
-            if self.headers.get("Host") not in {f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"}:
+            allowed_hosts = {f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"}
+            external_host = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+            if external_host:
+                allowed_hosts.update({external_host, f"{external_host}:{self.server.server_port}"})
+            if self.headers.get("Host") not in allowed_hosts:
                 return self.send_json(403, {"error": {"message": "Use the local project address"}})
             request = urlsplit(self.path)
             path = request.path
@@ -90,12 +95,12 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def make_server(port=8766):
-    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    return ThreadingHTTPServer(("0.0.0.0" if os.environ.get("RENDER") else "127.0.0.1", port), Handler)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--port", type=int, default=8766)
+    parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8766")))
     args = parser.parse_args()
     with make_server(args.port) as server:
         print(f"GhostMiles · http://127.0.0.1:{server.server_port}", flush=True)

@@ -27,7 +27,7 @@ export async function analysisDashboard(body,disposers){
     <section class="analysis-metrics" id="analysis-metrics" aria-label="Key Metrics"></section>
     <section class="analysis-section"><div class="analysis-section-head"><h2>Historical Trends</h2></div><div class="analysis-metric-toggles" role="group" aria-label="Historical trend metric">${toggles(trendMetrics,trendMetric,'data-trend')}</div><div id="analysis-trend" class="analysis-chart"></div></section>
     <section class="analysis-section"><div class="analysis-section-head"><h2>Mileage Composition</h2></div><div class="analysis-legend"><span><i class="stage-0"></i>Before accepting a ride</span><span><i class="stage-1"></i>Driving to pickup</span><span><i class="stage-2"></i>With a passenger</span></div><div id="analysis-composition" class="analysis-chart"></div></section>
-    <section class="analysis-section"><div class="analysis-section-head"><h2>Service Growth vs. Empty Mileage Rate</h2></div><div id="analysis-growth" class="analysis-chart"></div><p id="analysis-interpretation" class="analysis-interpretation"></p><details class="analysis-research-details"><summary>Research details</summary><div id="analysis-fit-statistics"></div><p id="analysis-statistical-method"></p></details></section>
+    <section class="analysis-section"><div class="analysis-section-head"><h2>Service Growth vs. Empty Mileage Rate</h2></div><div id="analysis-growth" class="analysis-chart"></div><div id="analysis-fit-statistics" aria-label="Regression statistics"></div><p id="analysis-interpretation" class="analysis-interpretation"></p><p id="analysis-statistical-method" class="analysis-method-note"></p></section>
     <footer class="analysis-footer"><a href="#data-sources" data-research="sources" aria-haspopup="dialog">Data Sources</a><a href="#methodology" data-research="methodology" aria-haspopup="dialog">Methodology</a></footer>
     <dialog id="analysis-research-dialog" aria-labelledby="analysis-research-title"><div class="analysis-dialog-heading"><h2 id="analysis-research-title"></h2><button id="analysis-dialog-close" aria-label="Close research details">×</button></div><div id="analysis-dialog-content"></div></dialog>`;
 
@@ -121,9 +121,9 @@ export async function analysisDashboard(body,disposers){
     const fit=data.regressions.completed_trips.empty_share;
     find('analysis-fit-statistics').innerHTML=`<dl><div><dt>Pearson r</dt><dd>${signed(fit.r,3)}</dd></div><div><dt>R²</dt><dd>${num(fit.r2,3)}</dd></div><div><dt>Observations</dt><dd>${fit.n}</dd></div></dl>`;
     const count=grain==='month'?'monthly':'quarterly';
-    find('analysis-statistical-method').textContent=`Each point is one ${count} reporting observation. Python calculates Pearson correlation and ordinary least squares with an intercept, using complete values. R² is squared Pearson r. Fits require at least three observations with variation in both variables. ${fit.excluded} observations excluded. Temporal dependence, coverage changes and shared denominators limit inference.`;
+    find('analysis-statistical-method').textContent=`Each point is one ${count} aggregate. Python computes Pearson r and OLS with an intercept from complete observations. Fits need at least three observations and variation in both variables. Time dependence and changing coverage limit causal interpretation.`;
     find('analysis-interpretation').textContent=fit.reason?fit.reason:
-      `${fit.n<8?'In this small sample, the':'The'} fitted empty mileage rate ${fit.slope<0?'decreases':fit.slope>0?'increases':'remains constant'} as completed trips increase. Time trends and changing reporting coverage limit interpretation.`;
+      `${fit.n<8?'In this small sample, the selected':'The selected'} reporting periods show ${fit.r<0?'a negative':fit.r>0?'a positive':'no'} linear association between completed trips and empty mileage rate.`;
 
   }
   const dialog=find('analysis-research-dialog');

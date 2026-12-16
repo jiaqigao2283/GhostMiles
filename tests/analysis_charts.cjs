@@ -55,8 +55,8 @@ const fit = rendered.svg.innerHTML.match(/<line x1="([^"]+)" y1="([^"]+)" x2="([
 assert(fit, 'Regression line should be drawn for an available fit');
 assert.equal(Number(fit[1]), Math.min(...points.map(point=>point.x)));
 assert.equal(Number(fit[3]), Math.max(...points.map(point=>point.x)));
-assert(points.every(point=>point.radius>=4.8), 'Scatter points should remain visible');
-assert.equal(points.at(-1).radius, 6);
+assert(points.every(point=>point.radius>=6.2), 'Scatter points should remain visible');
+assert.equal(points.at(-1).radius, 8);
 
 rendered.svg.onpointermove({clientX:points[0].x, clientY:points[0].y, pointerType:'mouse', buttons:0});
 assert.equal(rendered.output.textContent, '2025-01 0.35');

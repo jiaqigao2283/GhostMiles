@@ -23,8 +23,8 @@ export function analyticalChart(target,{kind,rows,getOptions,getSelected,onSelec
   function draw(){
     if(!target.isConnected)return;
     const options=getOptions(),w=Math.max(280,Math.round(target.clientWidth)),scatter=kind==='scatter';
-    const h=scatter?(w<500?310:350):(w<500?255:310);
-    const left=scatter?(w<500?65:80):(w<500?52:66),right=18,top=24,bottom=scatter?65:40;
+    const h=scatter?(w<500?360:410):(w<500?290:350);
+    const left=scatter?(w<500?78:92):(w<500?60:76),right=22,top=30,bottom=scatter?80:50;
     const pw=w-left-right,ph=h-top-bottom;
     const selected=Math.max(0,rows.findIndex(row=>row.period===getSelected())),index=hover??selected;
     const xIndex=i=>left+pw*(kind==='composition'?(i+.5)/rows.length:rows.length===1?.5:i/(rows.length-1));
@@ -43,14 +43,14 @@ export function analyticalChart(target,{kind,rows,getOptions,getSelected,onSelec
     const y=value=>top+ph-(value-axis.low)/(axis.high-axis.low)*ph;
     for(const value of axis.ticks)html+=line(left,y(value),w-right,y(value))+text(left-9,y(value)+4,options.formatTick(value,axis.step),'end');
     if(scatter){
-      for(const value of xAxis.ticks)html+=text(xValue(value),h-bottom+21,compact(value),'middle');
-      html+=text(left+pw/2,h-8,options.xLabel,'middle');
-      html+=`<text transform="translate(13 ${top+ph/2}) rotate(-90)" text-anchor="middle" class="axis-title">${esc(options.yLabel)}</text>`;
+      for(const value of xAxis.ticks)html+=text(xValue(value),h-bottom+29,compact(value),'middle');
+      html+=text(left+pw/2,h-12,options.xLabel,'middle');
+      html+=`<text transform="translate(18 ${top+ph/2}) rotate(-90)" text-anchor="middle" class="axis-title">${esc(options.yLabel)}</text>`;
       if(options.fit?.slope!=null)html+=line(xValue(observedMin),y(options.fit.intercept+options.fit.slope*observedMin),xValue(observedMax),y(options.fit.intercept+options.fit.slope*observedMax),'fit');
       locations=rows.map((row,i)=>({x:xValue(row[options.x]),y:y(options.value(row)),i}));
     }else{
       const step=Math.max(1,Math.ceil((rows.length-1)/(w<500?2:5)));
-      for(let i=0;i<rows.length;i++)if(i%step===0||i===rows.length-1)html+=text(xIndex(i),h-15,periodLabel(rows[i].period),i===0?'start':i===rows.length-1?'end':'middle');
+      for(let i=0;i<rows.length;i++)if(i%step===0||i===rows.length-1)html+=text(xIndex(i),h-18,periodLabel(rows[i].period),i===0?'start':i===rows.length-1?'end':'middle');
       locations=rows.map((row,i)=>({x:xIndex(i),y:y(options.value(row)),i}));
     }
     if(kind==='composition'){
@@ -65,10 +65,10 @@ export function analyticalChart(target,{kind,rows,getOptions,getSelected,onSelec
       html+=line(xIndex(index),top,xIndex(index),h-bottom,'cursor');
     }else{
       if(kind==='trend')html+=`<polyline class="trend" points="${locations.map(p=>p.x+','+p.y).join(' ')}"/>`;
-      html+=locations.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="${p.i===selected?(scatter?6:5):scatter?4.8:2.5}" class="point ${p.i===selected?'selected':''}"/>`).join('');
+      html+=locations.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="${p.i===selected?(scatter?8:6):scatter?6.2:3.2}" class="point ${p.i===selected?'selected':''}"/>`).join('');
       const p=locations[index];
       if(hover!==null)html+=line(p.x,top,p.x,h-bottom,'cursor');
-      if(hover!==null)html+=`<circle cx="${p.x}" cy="${p.y}" r="${scatter?7:6}" class="preview"/>`;
+      if(hover!==null)html+=`<circle cx="${p.x}" cy="${p.y}" r="${scatter?9.2:7}" class="preview"/>`;
     }
     svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('height',h);
     svg.setAttribute('aria-label',options.label+'. Arrow keys select reporting periods. Home and End select the endpoints. Escape dismisses details.');
@@ -78,7 +78,7 @@ export function analyticalChart(target,{kind,rows,getOptions,getSelected,onSelec
     tooltip.hidden=hover===null&&!(options.hideReadout&&reveal);tooltip.textContent=options.describe(rows[index]);
     if(scatter&&!tooltip.hidden){
       const point=locations[index];
-      tooltip.style.maxWidth=Math.min(260,w-24)+'px';
+      tooltip.style.maxWidth=Math.min(320,w-24)+'px';
       const width=tooltip.offsetWidth,height=tooltip.offsetHeight;
       const above=point.y-height-12;
       tooltip.style.left=Math.max(8,Math.min(w-width-8,point.x-width/2))+'px';

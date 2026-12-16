@@ -405,3 +405,7 @@ main.publication-main { max-width: 1320px; padding: 0 44px 52px; }
   padding: 0;
   accent-color: var(--mint);
 }
+
+.publication-footer { box-sizing: border-box; max-width: 1320px; margin-inline: auto; padding: 16px 44px 28px; color: var(--muted); font-family: var(--font); line-height: 1.5; }
+.publication-footer small { font-size: .9rem; }
+@media (max-width: 600px) { .publication-footer { padding-inline: 18px; } }

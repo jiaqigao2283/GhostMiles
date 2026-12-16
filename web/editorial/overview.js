@@ -161,6 +161,7 @@ export async function editorialOverview(body, disposers) {
     <header class="research-hero">
       <div class="research-hero-copy">
         <h1>${overviewTitle}</h1><p class="research-deck">A data-driven investigation into Waymo’s empty miles, operational patterns, and fleet efficiency as its robotaxi service expands.</p>
+        <p class="research-byline"><span>An independent research project by Jiaqi Gao</span></p>
       </div>${photograph('hero',true)}
     </header>
     <section class="article-section evidence-section" aria-labelledby="miles-heading">

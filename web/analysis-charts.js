@@ -72,7 +72,7 @@ export function analyticalChart(target,{kind,rows,getOptions,getSelected,onSelec
       locations=rows.map((row,i)=>({x:xValue(row[options.x]),y:y(options.value(row)),i}));
     }else{
       const step=Math.max(1,Math.ceil((rows.length-1)/(w<500?2:5)));
-      for(let i=0;i<rows.length;i++)if(i%step===0||i===rows.length-1)html+=text(xIndex(i),h-18,periodLabel(rows[i].period),i===0?'start':i===rows.length-1?'end':'middle');
+      for(let i=0;i<rows.length;i++)if(i%step===0||i===rows.length-1)html+=text(xIndex(i),h-18,periodLabel(rows[i].period),rows.length===1?'middle':i===0?'start':i===rows.length-1?'end':'middle');
       locations=rows.map((row,i)=>({x:xIndex(i),y:y(options.value(row)),i}));
     }
     if(kind==='composition'){

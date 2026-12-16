@@ -11,7 +11,8 @@ const rows = [
   {period:'2025-02', completed_trips:1000000, empty_share:.40},
   {period:'2025-03', completed_trips:1500000, empty_share:.45},
 ];
-function fixture(observations, fit) {
+function fixture(observations, fit, kind='scatter') {
+  observations=observations.map(row=>({total_miles:1000,pre_request_miles:200,pickup_miles:100,occupied_miles:700,...row}));
   const attributes = {};
   const svg = {
     viewBox:{baseVal:{}},
@@ -36,10 +37,10 @@ function fixture(observations, fit) {
   let selected = observations.at(-1).period;
   let chart;
   chart = context.analyticalChart(target, {
-    kind:'scatter', rows:observations, getSelected:()=>selected,
+    kind, rows:observations, getSelected:()=>selected,
     onSelect(period) { selected=period; chart.draw(); },
     getOptions:()=>({
-      hideReadout:true, x:'completed_trips', xLabel:'Completed Trips',
+      hideReadout:true, zero:kind==='composition', x:'completed_trips', xLabel:'Completed Trips',
       yLabel:'Empty Mileage Rate (%)', label:'Empty Mileage Rate', fit,
       value:row=>row.empty_share, formatTick:String,
       describe:row=>row.period+' '+row.empty_share,
@@ -92,3 +93,10 @@ for(const width of [280,354,800]){
   assert(!(point.x>=position.x-10&&point.x<=position.x+boxWidth+10&&point.y>=position.y-10&&point.y<=position.y+100),'Tooltip should avoid the active point');
 }
 console.log('Passed observation-based domains and responsive tooltip clearance checks.');
+
+for(const kind of ['trend','composition']){
+  const single=fixture(rows.slice(0,1),{slope:null,intercept:null},kind);
+  assert(single.svg.innerHTML.includes('text-anchor="middle">Jan 2025</text>'),'A single reporting label should be centered');
+  assert(!single.svg.innerHTML.includes('NaN'));
+}
+console.log('Passed single-period date label alignment.');

@@ -22,7 +22,7 @@ export async function analysisDashboard(body,disposers){
   const disconnect=()=>{charts.forEach(chart=>chart.dispose());charts=[]};
   disposers.push(()=>{disposed=true;clearTimeout(timer);disconnect()});
   const toggles=(keys,current,attribute)=>keys.map(key=>`<button ${attribute}="${key}" aria-pressed="${key===current}">${labels[key]}</button>`).join('');
-  workspace.innerHTML=`<div class="analysis-filters"><div class="analysis-filter-top"><div class="analysis-segmented" role="group" aria-label="Reporting frequency"><button data-grain="month" aria-pressed="true">Monthly</button><button data-grain="quarter" aria-pressed="false">Quarterly</button></div><div class="analysis-presets" role="group" aria-label="Quick date ranges">${['All','2025','2026','Last 6M','Last 3M'].map(label=>`<button data-preset="${label}" aria-pressed="${label==='All'}">${label}</button>`).join('')}</div><button id="analysis-reset" class="analysis-text-button">Reset</button></div>
+  workspace.innerHTML=`<div class="analysis-filters"><div class="analysis-filter-top"><div class="analysis-segmented" role="group" aria-label="Reporting frequency"><button data-grain="month" aria-pressed="true">Monthly</button><button data-grain="quarter" aria-pressed="false">Quarterly</button></div><div class="analysis-presets" role="group" aria-label="Quick date ranges"></div><button id="analysis-reset" class="analysis-text-button">Reset</button></div>
     <div class="analysis-range-heading"><output id="analysis-range-dates"></output><span id="analysis-range-count" aria-live="polite"></span></div><div class="analysis-date-slider"><div class="analysis-range-track"></div><div id="analysis-range-fill"></div><input id="analysis-range-start" type="range" min="0" step="1" aria-label="Range start"><input id="analysis-range-end" type="range" min="0" step="1" aria-label="Range end"></div><div class="analysis-range-limits"><span id="analysis-first-date"></span><span id="analysis-last-date"></span></div></div>
     <section class="analysis-metrics" id="analysis-metrics" aria-label="Key Metrics"></section>
     <section class="analysis-section"><div class="analysis-section-head"><h2>Historical Trends</h2></div><div class="analysis-metric-toggles" role="group" aria-label="Historical trend metric">${toggles(trendMetrics,trendMetric,'data-trend')}</div><div id="analysis-trend" class="analysis-chart"></div></section>
@@ -37,14 +37,20 @@ export async function analysisDashboard(body,disposers){
     end=last.slice(0,4)+'-'+String(Number(last.at(-1))*3).padStart(2,'0');
   }
   function presetBounds(label){
+    if(grain==='quarter')return label==='All'?[quarters[0],quarters.at(-1)]:[label,label];
     let chosen=months;
     if(label==='2025'||label==='2026')chosen=months.filter(m=>m.startsWith(label));
     if(label==='Last 6M')chosen=months.slice(-6);
     if(label==='Last 3M')chosen=months.slice(-3);
-    if(grain==='month')return [chosen[0],chosen.at(-1)];
-    return [quarterOf(chosen[0]),quarterOf(chosen.at(-1))];
+    return [chosen[0],chosen.at(-1)];
   }
   function updateRange(){
+    const presets=workspace.querySelector('.analysis-presets');
+    if(presets.dataset.grain!==grain){
+      presets.dataset.grain=grain;
+      const options=grain==='quarter'?['All',...quarters]:['All','2025','2026','Last 6M','Last 3M'];
+      presets.innerHTML=options.map(value=>`<button data-preset="${value}" aria-pressed="false">${grain==='quarter'&&value!=='All'?periodLabel(value):value}</button>`).join('');
+    }
     const periods=grain==='month'?months:quarters;
     const first=grain==='month'?start:quarterOf(start),last=grain==='month'?end:quarterOf(end);
     const low=periods.indexOf(first),high=periods.indexOf(last),max=periods.length-1;
@@ -56,7 +62,7 @@ export async function analysisDashboard(body,disposers){
     find('analysis-range-start').parentElement.classList.toggle('is-collapsed',low===high);
     find('analysis-range-fill').style.left=100*low/Math.max(1,max)+'%';
     find('analysis-range-fill').style.width=100*(high-low)/Math.max(1,max)+'%';
-    find('analysis-range-dates').textContent=periodLabel(first)+' — '+periodLabel(last);
+    find('analysis-range-dates').textContent=first===last?periodLabel(first):periodLabel(first)+' — '+periodLabel(last);
     find('analysis-range-count').textContent=(high-low+1)+' '+(grain==='month'?'monthly':'quarterly')+' observation'+(high===low?'':'s');
     find('analysis-first-date').textContent=periodLabel(periods[0]);find('analysis-last-date').textContent=periodLabel(periods.at(-1));
     for(const button of workspace.querySelectorAll('[data-grain]'))button.setAttribute('aria-pressed',String(button.dataset.grain===grain));
@@ -80,28 +86,45 @@ export async function analysisDashboard(body,disposers){
     if(grain==='quarter')periodBounds(quarterOf(start),quarterOf(end));
     updateRange();refresh();
   };
-  for(const button of workspace.querySelectorAll('[data-preset]'))button.onclick=()=>{periodBounds(...presetBounds(button.dataset.preset));updateRange();refresh()};
+  workspace.querySelector('.analysis-presets').onclick=event=>{
+    const button=event.target.closest('[data-preset]');if(!button)return;
+    periodBounds(...presetBounds(button.dataset.preset));updateRange();refresh();
+  };
   find('analysis-reset').onclick=()=>{grain='month';periodBounds(months[0],months.at(-1));selected=null;updateRange();refresh()};
   for(const button of workspace.querySelectorAll('[data-trend]'))button.onclick=()=>{
     trendMetric=button.dataset.trend;
     for(const control of workspace.querySelectorAll('[data-trend]'))control.setAttribute('aria-pressed',String(control===button));
-    charts[0].draw();
+    charts[0]?.draw();
   };
+  function setBusy(busy){
+    workspace.setAttribute('aria-busy',String(busy));
+    for(const section of workspace.querySelectorAll('.analysis-metrics,.analysis-section'))section.inert=busy;
+    find('analysis-download').setAttribute('aria-disabled',String(busy));
+  }
+  find('analysis-download').onclick=event=>{if(workspace.getAttribute('aria-busy')==='true')event.preventDefault()};
   function scheduleRefresh(){
-    clearTimeout(timer);const version=++request;workspace.setAttribute('aria-busy','true');
+    clearTimeout(timer);const version=++request;setBusy(true);
     timer=setTimeout(()=>load(version),150);
   }
-  function refresh(){clearTimeout(timer);workspace.setAttribute('aria-busy','true');return load(++request)}
+  function refresh(){clearTimeout(timer);setBusy(true);return load(++request)}
   async function load(version){
     find('analysis-error').textContent='';
     try{
-      const result=await api('/analysis?'+new URLSearchParams({grain,start,end}));
+      const query={grain,start,end};
+      const result=await api('/analysis?'+new URLSearchParams(query));
       if(disposed||version!==request)return;
       data=result;
       if(!data.series.some(row=>row.period===selected))selected=data.series.at(-1).period;
       paint();
-    }catch(error){if(!disposed&&version===request)find('analysis-error').textContent=error.message}
-    finally{if(!disposed&&version===request)workspace.setAttribute('aria-busy','false')}
+    }catch(error){
+      if(!disposed&&version===request){
+        find('analysis-error').textContent=error.message;
+        ({grain,start,end}=data.query);updateRange();
+        if(!data.series.some(row=>row.period===selected))selected=data.series.at(-1).period;
+        paint();
+      }
+    }
+    finally{if(!disposed&&version===request)setBusy(false)}
   }
   function paint(){
     disconnect();
@@ -115,12 +138,12 @@ export async function analysisDashboard(body,disposers){
     charts.push(analyticalChart(find('analysis-trend'),{...shared,kind:'trend',getOptions:()=>({hideReadout:true,value:r=>r[trendMetric],zero:['completed_trips','empty_miles'].includes(trendMetric),label:labels[trendMetric],formatTick:(v,step)=>trendMetric==='empty_share'?pct(v,Math.abs(step*100-Math.round(step*100))>1e-7?1:0):trendMetric==='empty_per_trip'?num(v,1):compact(v),describe:r=>periodLabel(r.period)+' · '+format(trendMetric,r[trendMetric])+(trendMetric==='empty_share'?'':' '+units[trendMetric])})}));
     charts.push(analyticalChart(find('analysis-composition'),{...shared,kind:'composition',getOptions:()=>({hideReadout:true,zero:true,value:r=>r.total_miles,label:'Absolute vehicle mileage by driving stage',formatTick:compact,describe:r=>periodLabel(r.period)+'\n'+['pre_request_miles','pickup_miles','occupied_miles'].map((key,i)=>['Before accepting','Driving to pickup','With a passenger'][i]+' · '+num(r[key],2)+' miles').join('\n')})}));
     charts.push(analyticalChart(find('analysis-growth'),{...shared,kind:'scatter',getOptions:()=>({hideReadout:true,x:'completed_trips',xLabel:'Completed Trips',yLabel:'Empty Mileage Rate (%)',value:r=>r.empty_share,fit:data.regressions.completed_trips.empty_share,label:'Empty Mileage Rate versus Completed Trips',formatTick:(v,step)=>pct(v,Math.abs(step*100-Math.round(step*100))>1e-7?1:0),describe:r=>periodLabel(r.period)+'\n'+num(r.completed_trips)+' completed trips\n'+pct(r.empty_share,2)+' empty mileage rate'})}));
-    paintFit();workspace.setAttribute('aria-busy','false');
+    paintFit();
   }
   function paintFit(){
     const fit=data.regressions.completed_trips.empty_share;
     find('analysis-fit-statistics').innerHTML=`<dl><div><dt>Correlation (r)</dt><dd>${signed(fit.r,3)}</dd></div><div><dt>R²</dt><dd>${num(fit.r2,3)}</dd></div><div><dt>Observations</dt><dd>${fit.n}</dd></div></dl>`;
-    const count=grain==='month'?'monthly':'quarterly';
+    const count=data.query.grain==='month'?'monthly':'quarterly';
     find('analysis-statistical-method').textContent=`${fit.n<8?'Small sample. ':''}Reporting periods may be time-dependent, and geographic coverage changes. This association does not establish causation.`;
     const strength=Math.abs(fit.r)<.3?'weak':Math.abs(fit.r)<.7?'moderate':'strong';
     find('analysis-interpretation').textContent=fit.reason?fit.reason:
@@ -138,5 +161,5 @@ export async function analysisDashboard(body,disposers){
       `<p>Pandas groups the verified SQLite monthly data by month or complete quarter and sums integer source units before calculating ratios. Original ZIP files, disclosure states and field validation are preserved by the cleaning pipeline. No missing values are imputed.</p><dl class="analysis-definitions"><dt>Completed trips</dt><dd>Completed rides, excluding unfulfilled requests.</dd><dt>Total vehicle miles</dt><dd>Pre-acceptance + pickup + passenger-occupied miles.</dd><dt>Empty miles</dt><dd>Pre-acceptance + pickup miles.</dd><dt>Passenger-occupied miles</dt><dd>Driving from passenger pickup to drop-off.</dd><dt>Empty mileage rate</dt><dd>Summed empty miles ÷ summed vehicle miles.</dd><dt>Empty miles per completed trip</dt><dd>Summed empty miles ÷ summed completed trips.</dd></dl><p>Each point is one monthly or complete-quarter aggregate. Python computes descriptive Pearson correlation and OLS with an intercept from complete observations. Fits require at least three observations and variation in both variables. R² is squared Pearson r and describes the fraction of observed rate variation accounted for by the fitted line, not a causal effect. For concise descriptive labels, |r| below 0.3 is called weak, 0.3–0.7 moderate, and 0.7 or above strong; these are rough conventions, not significance tests. Reporting periods are statistical observations, not individual trips. Small samples, temporal dependence, changing coverage and shared denominators limit interpretation. Correlation does not establish causation, and empty travel includes necessary service mileage.</p><details><summary>Reproducibility</summary><p>Install the pinned analysis environment with <code>.venv/bin/python -m pip install -r requirements-analysis.txt</code></p><code>.venv/bin/python -m ghostmiles.dashboard --grain ${data.query.grain} --start ${data.query.start} --end ${data.query.end}</code><p>Schema and cleaning documentation remain in <code>docs/ANALYTICAL_DATABASE.md</code> and <code>docs/DATA_DICTIONARY.md</code>. The previous page, comparison tools and complete research notes are preserved in <code>archive/data-analysis-before-v1-simplification/</code>.</p></details>`;
     dialog.showModal();
   };
-  updateRange();paint();
+  updateRange();paint();setBusy(false);
 }

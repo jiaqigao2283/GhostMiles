@@ -13,6 +13,7 @@
 .analysis-segmented { display: flex; padding: 3px; background: var(--fill); border-radius: 5px; gap: 2px; }
 .analysis-segmented button { border: 0; background: transparent; color: var(--muted); padding: 10px 18px; border-radius: 3px; }
 .analysis-segmented button[aria-pressed="true"] { color: var(--surface); background: var(--mint); }
+.analysis-presets[data-grain="quarter"] { flex: 1 1 680px; margin-left: 0; }
 .analysis-presets { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
 .analysis-presets button { color: var(--muted); border: 1px solid transparent; border-radius: 4px; padding: 9px 14px; background: transparent; }
 .analysis-presets button[aria-pressed="true"] { color: var(--mint); border-color: var(--border); background: var(--fill); }

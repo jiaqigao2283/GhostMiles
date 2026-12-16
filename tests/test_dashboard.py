@@ -1,5 +1,6 @@
 """Analytical regression checks for the Data Analysis entry point."""
 import json
+import sqlite3
 from math import isclose
 from unittest import TestCase
 from zipfile import ZipFile
@@ -68,3 +69,37 @@ class DashboardTests(TestCase):
         self.assertEqual(filtered["excluded"], 1)
         self.assertEqual(filtered["n"], 4)
         json.dumps(dashboard(), allow_nan=False)
+
+    def test_every_monthly_and_quarterly_range_uses_exact_sums(self):
+        with sqlite3.connect(ROOT/"data/derived/ghostmiles.sqlite") as conn:
+            conn.row_factory = sqlite3.Row
+            source = [dict(row) for row in conn.execute("SELECT * FROM monthly_metrics ORDER BY month")]
+        for grain in ("month", "quarter"):
+            periods = sorted({row["month" if grain == "month" else "quarter"] for row in source})
+            for first in range(len(periods)):
+                for last in range(first, len(periods)):
+                    chosen = [row for row in source if periods[first] <= row["month" if grain == "month" else "quarter"] <= periods[last]]
+                    with self.subTest(grain=grain, first=periods[first], last=periods[last]):
+                        result = dashboard(grain=grain, start=chosen[0]["month"], end=chosen[-1]["month"])
+                        self.assertEqual([row["period"] for row in result["series"]], periods[first:last+1])
+                        groups = [(result["summary"], chosen)] + [
+                            (row, [item for item in chosen if item["month" if grain == "month" else "quarter"] == row["period"]])
+                            for row in result["series"]]
+                        for actual, records in groups:
+                            p1, p2, p3 = [sum(row[key] for row in records) for key in ("p1_centimiles", "p2_centimiles", "p3_centimiles")]
+                            trips = sum(row["completed_trips"] for row in records)
+                            self.assertEqual(actual["completed_trips"], trips)
+                            self.assertEqual(actual["total_miles"], (p1+p2+p3)/100)
+                            self.assertEqual(actual["empty_miles"], (p1+p2)/100)
+                            self.assertEqual(actual["occupied_miles"], p3/100)
+                            self.assertEqual(actual["pre_request_miles"], p1/100)
+                            self.assertEqual(actual["pickup_miles"], p2/100)
+                            self.assertEqual(actual["empty_share"], (p1+p2)/(p1+p2+p3))
+                            self.assertEqual(actual["empty_per_trip"], (p1+p2)/100/trips)
+                            self.assertEqual(actual["month_count"], len(records))
+                        fit = result["regressions"]["completed_trips"]["empty_share"]
+                        self.assertEqual(fit["n"], last-first+1)
+                        self.assertEqual([row["period"] for row in fit["points"]], periods[first:last+1])
+                        if last-first+1 < 3:
+                            for key in ("r", "r2", "slope", "intercept"):
+                                self.assertIsNone(fit[key])

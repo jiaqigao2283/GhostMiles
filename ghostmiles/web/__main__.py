@@ -12,14 +12,12 @@ from ghostmiles.dashboard import dashboard
 CACHE_CONTROL="no-store"
 STATIC = {
     "/": ("index.html", "text/html"),
-    **{f"/{name}": (name, "text/javascript") for name in ("analysis.js", "analysis-charts.js", "app.js", "charts.js", "workspace.js", "research.js", "editorial/overview.js", "geo-map.js", "geography/west-la-fallback.js", "editorial/atlas-base.js")},
+    **{f"/{name}": (name, "text/javascript") for name in ("analysis.js", "analysis-charts.js", "app.js", "workspace.js", "editorial/overview.js")},
     **{f"/{name}": (name, "text/css") for name in ("styles.css", "editorial/style.css", "analysis.css")},
     "/editorial/media/hero-quarter-01.jpg": ("editorial/media/hero-quarter-01.jpg", "image/jpeg"),
     "/editorial/media/newsreader.woff2": ("editorial/media/newsreader.woff2", "font/woff2"),
-    **{f"/editorial/media/{name}.webp": (f"editorial/media/{name}.webp", "image/webp") for name in ("front", "front-small", "study", "study-small")},
+    **{f"/editorial/media/{name}.webp": (f"editorial/media/{name}.webp", "image/webp") for name in ("front", "front-small")},
     **{f"/editorial/media/{name}.webp": (f"editorial/media/{name}.webp", "image/webp") for name in ("hero-quarter-01-760", "hero-quarter-01-1600", "waymo-interior-760", "waymo-interior-1440")},
-    "/editorial/scope.json": ("editorial/scope.json", "application/json"),
-    "/editorial/atlas-relief.webp": ("editorial/atlas-relief.webp", "image/webp"),
 }
 
 
@@ -31,8 +29,6 @@ class Handler(BaseHTTPRequestHandler):
             request = urlsplit(self.path)
             path = request.path
             query = parse_qs(request.query, keep_blank_values=True, max_num_fields=12)
-            if path == "/editorial/atlas-streets.json":
-                return self.send_bytes(200, (ROOT/"web/editorial/atlas-streets.json.gz").read_bytes(), "application/json", encoding="gzip")
             if path == "/favicon.ico":
                 return self.send_bytes(204, b"", "image/x-icon")
             if path in STATIC:

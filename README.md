@@ -32,10 +32,10 @@ Open [http://127.0.0.1:8766/](http://127.0.0.1:8766/). The server is local-only.
 | `data/derived/ghostmiles.sqlite` | Verified analytical database used by both pages |
 | `sql/` | Schema and reproducible analytical queries |
 | `configs/` | Geographic reference metadata |
-| `tests/` | Cleaning, calculation, chart and browser verification |
+
 | `docs/` | Data dictionary, database documentation and local test instructions |
-| `reports/` | Research outputs and concise verification reports |
-| `archive/` | Earlier page and map implementations retained for future work |
+
+
 | `scripts/` | Source audit, display-image preparation and local verification tools |
 
 ## Reproduce and verify
@@ -46,14 +46,23 @@ Open [http://127.0.0.1:8766/](http://127.0.0.1:8766/). The server is local-only.
 .venv/bin/python -m ghostmiles.ingest
 .venv/bin/python -m ghostmiles.analysis --skip-figures
 sqlite3 data/derived/ghostmiles.sqlite < sql/research.sql
-.venv/bin/python -B -m unittest discover -s tests -q
-node tests/analysis_charts.cjs
 ```
 
-Browser tests and local Lighthouse audits use development dependencies only. See [`docs/LOCAL_VERIFICATION.md`](docs/LOCAL_VERIFICATION.md) for setup and [`reports/LOCAL_VERIFICATION.md`](reports/LOCAL_VERIFICATION.md) for results and limitations. Optional static figures use `requirements-viz.txt`.
+Browser tests, development tooling and previous verification reports are preserved outside the active project in `~/Desktop/Ghost Miles Archive/cleanup-2026-12-16/`. Optional static figures use `requirements-viz.txt`.
 
-## Rights and privacy
+## Rights and repository preparation
 
-This repository is private. It does not apply an open-source license to all contents. Data, photographs, fonts and geographic resources retain their respective terms; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Waymo media is used for this educational project with source credit. Public redistribution or commercial reuse requires a separate review.
+See `THIRD_PARTY_NOTICES.md` for data, photographs and font terms. Original datasets and the analytical database remain available locally. `.gitignore` excludes credentials, machine configuration and generated artifacts. No upload or deployment is performed by cleanup.
 
-Secrets, local server configuration, virtual environments, browser binaries, dependency caches, raw source ZIPs and generated browser/Lighthouse reports are excluded from Git. Exclusion does not delete local files. No GitHub Pages deployment is configured.
+## Current folders
+
+- `web/`: the two active pages, shared chart rendering, styles and necessary media.
+- `ghostmiles/`: cleaning, reproducible analysis, statistics and local server.
+- `data/`: original releases, source manifest and verified SQLite database.
+- `sql/` and `configs/`: analytical queries, schema and geographic references.
+- `docs/`: analytical database and field definitions.
+- `scripts/`: source audit, upload checks, display-image preparation and the local server configuration.
+- `.venv/`: the working local Python environment.
+- `.git/`: original branches, tags, checkpoints and complete version history.
+
+Obsolete implementations, tests, generated reports and development records are moved to the separate desktop archive. Checkpoints remain reachable in Git; an additional `git-history.bundle` in that archive allows recovery without rewriting the repository.

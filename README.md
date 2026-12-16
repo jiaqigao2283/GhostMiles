@@ -1,5 +1,7 @@
 # GhostMiles V1.0
 
+**Live website:** [ghostmiles.onrender.com](https://ghostmiles.onrender.com/) · [Overview](https://ghostmiles.onrender.com/#overview) · [Data Analysis](https://ghostmiles.onrender.com/#data)
+
 An undergraduate data cleaning and analysis project investigating Waymo’s passenger-empty mileage, service growth, and fleet efficiency in California.
 
 The website contains **Overview** and **Data Analysis**. It uses native JavaScript and SVG; Python and Pandas calculate period totals, weighted mileage ratios, Pearson correlation, and linear regression from a verified SQLite database. Correlation does not establish causation.
@@ -20,7 +22,7 @@ python3 -m venv .venv
 .venv/bin/python -B -m ghostmiles.web --port 8766
 ```
 
-Open [http://127.0.0.1:8766/](http://127.0.0.1:8766/). The server is local-only. Node is not needed to run the website.
+Open [http://127.0.0.1:8766/](http://127.0.0.1:8766/). The local command binds to loopback; Render uses its assigned port and public hostname. Node is not needed to run the website.
 
 ## Directory guide
 
@@ -70,3 +72,5 @@ Obsolete implementations, tests, generated reports and development records are m
 ## Render Free Web Service
 
 `render.yaml` specifies a Free Python web service, branch `main`, automatic deployment on commit, and a health check. Build: `pip install -r requirements-analysis.txt`. Start: `python -B -m ghostmiles.web`. Python: `3.12.14`. No paid database or persistent disk is needed: the verified read-only SQLite snapshot is included in Git. Connect the private repository through Render's GitHub integration. Keep the service instance type **Free**. Render may spin the free service down after inactivity.
+
+Deployment verification (2026-12-16): the live service uses **Auto-Deploy: On Commit**, confirmed in Render Settings → Build & Deploy by the account owner. The repository tracks `main`. Successful pushes trigger a new build; the site may briefly show a startup screen when the Free instance wakes from inactivity.

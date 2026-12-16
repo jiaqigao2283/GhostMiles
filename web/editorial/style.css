@@ -125,10 +125,10 @@ main.publication-main { max-width: 1320px; padding: 0 44px 52px; }
 }
 .research-hero h1 {
   font-family: var(--editorial);
-  font-weight: 520;
+  font-weight: 500;
   font-size: clamp(3rem, 5.6vw, 5.5rem);
   line-height: .93;
-  letter-spacing: -.047em;
+  letter-spacing: -.015em;
   margin: 0;
   text-wrap: balance;
 }
@@ -200,10 +200,16 @@ main.publication-main { max-width: 1320px; padding: 0 44px 52px; }
 .mileage-lead strong { font-family: var(--editorial); font-size: clamp(2.55rem, 5.2vw, 4.5rem); font-weight: 550; line-height: .95; color: var(--editorial-forest); }
 .mileage-lead span { line-height: 1.2; font-size: .9rem; }
 .mileage-bar { display: flex; height: 22px; gap: 2px; margin: 16px 0 12px; }
+.mileage-bar, .mileage-bar + dl {
+  --mileage-before: #244d3b;
+  --mileage-pickup: #699d83;
+  --mileage-occupied: #b8c6b5;
+}
 .mileage-part { flex-basis: 0; min-width: 0; }
-.mileage-part.before, .research-article i.before { background: var(--editorial-forest); }
-.mileage-part.pickup, .research-article i.pickup { background: var(--editorial-sage); }
-.mileage-part.occupied, .research-article i.occupied { background: var(--editorial-paper); }
+.mileage-part, .evidence-figure dt i { box-shadow: inset 0 0 0 1px var(--text); }
+.mileage-part.before, .research-article i.before { background: var(--mileage-before); }
+.mileage-part.pickup, .research-article i.pickup { background: var(--mileage-pickup); }
+.mileage-part.occupied, .research-article i.occupied { background: var(--mileage-occupied); }
 .evidence-figure dl { margin: 0; }
 .evidence-figure dl > div { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding-block: 8px; border-bottom: 1px solid var(--line); }
 .evidence-figure dt { font-size: .88rem; font-weight: 650; }
@@ -213,7 +219,8 @@ main.publication-main { max-width: 1320px; padding: 0 44px 52px; }
 .trend-options { display: flex; flex-wrap: wrap; gap: 6px; }
 .trend-options button { color: var(--muted); background: transparent; border: 1px solid var(--line); padding: 5px 11px; border-radius: 3px; font-size: .82rem; }
 .trend-options button[aria-pressed="true"] { background: var(--fill); border-color: var(--mint); color: var(--text); }
-#trends { display: block; width: 100%; overflow: hidden; min-height: 238px; }
+#trends:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+#trends { touch-action: pan-y; display: block; width: 100%; overflow: hidden; min-height: 238px; }
 #trends text { fill: var(--muted); font: 11px var(--font); }
 .trend-line, .trend-grid, .trend-crosshair { fill: none; }
 .trend-line { stroke: var(--editorial-forest); stroke-width: 2.5; }
@@ -258,7 +265,7 @@ main.publication-main { max-width: 1320px; padding: 0 44px 52px; }
 }
 
 /* Final Overview composition and geographically sourced atlas palette. */
-.research-hero h1 { line-height: .99; }
+.research-hero h1 { line-height: 1.08; }
 .chapter-copy h2, .author-section h2 {
   font-size: clamp(2.05rem, 3vw, 3.16rem);
   line-height: 1.04;

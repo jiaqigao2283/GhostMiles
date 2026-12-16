@@ -53,15 +53,20 @@ function breakdown(target, data) {
 
 function historyFigure(target, series) {
   const views={
-    empty_share: {title:'Passenger-empty share', formatted:v=>pct(v,4), tick:v=>pct(v,0), min:.35,max:.55,unit:'Share of vehicle miles'},
+    empty_share: {title:'Passenger-empty share', formatted:v=>pct(v,2), tick:v=>pct(v,0), min:.35,max:.55,unit:'Share of vehicle miles'},
     empty_miles: {title:'Passenger-empty miles', formatted:v=>num(v,2)+' miles', tick:v=>num(v/1e6,1)+'M',min:0,max:0,unit:'Vehicle miles'},
   };
-  let key='empty_share', index=series.length-1, hovering=false;
+  let key='empty_share', selectedIndex=series.length-1, hoverIndex=null;
   const canvas=target.querySelector('#trends'), range=target.querySelector('#trend-month'), readout=target.querySelector('output');
   const toggles=[...target.querySelectorAll('[data-trend]')];
-  range.max=series.length-1;range.value=index;
+  range.max=series.length-1;range.value=selectedIndex;
+  canvas.setAttribute('role','slider');
+  canvas.setAttribute('tabindex','0');
+  canvas.setAttribute('aria-valuemin','0');
+  canvas.setAttribute('aria-valuemax',String(series.length-1));
   function plot() {
     if(!target.isConnected)return;
+    const index=hoverIndex??selectedIndex;
     const view=views[key], row=series[index];
     const w=Math.max(280,Math.round(canvas.clientWidth)),h=w<=600?238:276;
     const left=53,right=18,top=22,bottom=34;
@@ -71,20 +76,20 @@ function historyFigure(target, series) {
     const y=value=>h-bottom-(h-top-bottom)*(value-view.min)/(ceiling-view.min);
     canvas.setAttribute('viewBox',`0 0 ${w} ${h}`);
     canvas.setAttribute('height',h);
-    canvas.setAttribute('aria-label',view.title+' by report month, '+view.unit);
+    canvas.setAttribute('aria-label',view.title+' by report month. Use arrow keys to select a month, or Home and End for the first and latest month.');
     const guides=Array.from({length:5},(_,i)=>{
       const v=view.min+(ceiling-view.min)*i/4;
       return `<line class="trend-grid" x1="${left}" y1="${y(v)}" x2="${w-right}" y2="${y(v)}"/>
         <text x="${left-8}" y="${y(v)+4}" text-anchor="end">${view.tick(v)}</text>`;
     }).join('');
     const ticks=[0,6,12,series.length-1].filter((n,i,a)=>n<series.length&&a.indexOf(n)===i);
-    const points=series.map((r,i)=>`<circle cx="${x(i)}" cy="${y(r[key])}" r="${i===index?4.5:2.4}" class="${i===index?'trend-point selected':'trend-point'}"/>`).join('');
+    const points=series.map((r,i)=>`<circle cx="${x(i)}" cy="${y(r[key])}" r="${i===selectedIndex?4.5:2.4}" class="${i===selectedIndex?'trend-point selected':'trend-point'}"/>`).join('');
     const label=month(row.period)+' · '+view.formatted(row[key]);
     const tooltipWidth=Math.min(230,w-8);
     const tooltipX=Math.min(w-tooltipWidth-4,Math.max(4,x(index)-tooltipWidth/2));
     const pointY=y(row[key]);
     const tooltipY=pointY<top+40?pointY+10:pointY-34;
-    const tooltip=hovering?`<g class="trend-tooltip" aria-hidden="true">
+    const tooltip=hoverIndex!==null?`<g class="trend-tooltip" aria-hidden="true">
       <rect x="${tooltipX}" y="${tooltipY}" width="${tooltipWidth}" height="24" rx="4"/>
       <text x="${tooltipX+tooltipWidth/2}" y="${tooltipY+16}" text-anchor="middle">${esc(label)}</text>
     </g>`:'';
@@ -92,22 +97,43 @@ function historyFigure(target, series) {
       <line class="trend-crosshair" x1="${x(index)}" x2="${x(index)}" y1="${top}" y2="${h-bottom}"/>`+points+
       ticks.map(i=>`<text x="${x(i)}" y="${h-10}" text-anchor="${i===0?'start':i===series.length-1?'end':'middle'}">${month(series[i].period)}</text>`).join('')+tooltip;
     readout.textContent=label;
-    range.setAttribute('aria-valuetext',readout.textContent);
+    const selectedLabel=month(series[selectedIndex].period)+' · '+view.formatted(series[selectedIndex][key]);
+    range.setAttribute('aria-valuetext',selectedLabel);
+    canvas.setAttribute('aria-valuenow',String(selectedIndex));
+    canvas.setAttribute('aria-valuetext',selectedLabel);
   }
-  const choose=i=>{index=i;range.value=i;plot()};
-  range.oninput=()=>{hovering=false;choose(Number(range.value))};
-  canvas.onpointermove=event=>{
+  function selectMonth(index){
+    selectedIndex=Math.max(0,Math.min(series.length-1,index));
+    hoverIndex=null;
+    range.value=selectedIndex;
+    plot();
+  }
+  function monthAt(event){
     const bounds=canvas.getBoundingClientRect();
-    const position=(event.clientX-bounds.left-53)/(bounds.width-71);
-    const next=Math.max(0,Math.min(series.length-1,Math.round(position*(series.length-1))));
-    if(!hovering||next!==index){
-      hovering=true;
-      choose(next);
-    }
+    const width=canvas.viewBox.baseVal.width;
+    const position=((event.clientX-bounds.left)*width/bounds.width-53)/(width-71);
+    return Math.max(0,Math.min(series.length-1,Math.round(position*(series.length-1))));
+  }
+  range.oninput=()=>selectMonth(Number(range.value));
+  canvas.onpointermove=event=>{
+    if(event.pointerType==='touch'||event.buttons)return;
+    const next=monthAt(event);
+    if(next!==hoverIndex){hoverIndex=next;plot()}
   };
-  canvas.onpointerleave=()=>{hovering=false;plot()};
+  canvas.onpointerleave=canvas.onpointercancel=()=>{hoverIndex=null;plot()};
+  canvas.onclick=event=>{
+    if(event.detail===0&&event.clientX===0)return;
+    selectMonth(monthAt(event));
+  };
+  canvas.onkeydown=event=>{
+    const next={ArrowLeft:selectedIndex-1,ArrowDown:selectedIndex-1,
+      ArrowRight:selectedIndex+1,ArrowUp:selectedIndex+1,
+      Home:0,End:series.length-1,PageDown:selectedIndex-3,PageUp:selectedIndex+3};
+    if(Object.hasOwn(next,event.key)){event.preventDefault();selectMonth(next[event.key])}
+  };
   toggles.forEach(button=>button.onclick=()=>{
     key=button.dataset.trend;
+    hoverIndex=null;
     toggles.forEach(control=>control.setAttribute('aria-pressed',String(button===control)));
     plot();
   });
@@ -128,7 +154,7 @@ export async function editorialOverview(body, disposers) {
       <div class="chapter-grid">
         <div class="chapter-copy"><h2 id="miles-heading">The miles between passengers</h2>
         <p>Waymo’s passenger-empty mileage includes driving before accepting a ride and traveling to pick up a passenger. While some of these miles are necessary, others may represent opportunities to improve fleet efficiency.</p>
-        <p id="reported-cohort"></p><p class="source">Trip counts refer to completed rides. Mileage covers all reported vehicle travel, including pre-acceptance, pickup and passenger-occupied driving.</p></div>
+        <p id="reported-cohort"></p><p class="source">Trip counts include only completed rides. Mileage figures are based on Waymo’s California deployment reports submitted to the CPUC.</p></div>
         <figure id="mileage-evidence" class="evidence-figure"></figure>
       </div>
     </section>
@@ -136,7 +162,6 @@ export async function editorialOverview(body, disposers) {
       <div class="trends-editorial">
         <div class="chapter-copy"><h2 id="history-heading">What the data reveals</h2>
           <p id="trend-observation"></p><p>As service grew, absolute empty mileage increased while empty travel accounted for a smaller share of total mileage. These aggregate filings cannot establish causation.</p>
-          <a class="editorial-link" href="#data">Explore Data Analysis <span aria-hidden="true">↗</span></a>
         </div>
         <figure class="evidence-figure trend-figure"><h3>Empty mileage over time</h3>
           <div class="trend-options"><button type="button" data-trend="empty_share" aria-pressed="true">Empty Mileage (%)</button><button type="button" data-trend="empty_miles" aria-pressed="false">Empty Mileage (Miles)</button></div>

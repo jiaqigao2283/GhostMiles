@@ -201,9 +201,9 @@ main.publication-main { max-width: 1320px; padding: 0 44px 52px; }
 .mileage-lead span { line-height: 1.2; font-size: .9rem; }
 .mileage-bar { display: flex; height: 22px; gap: 2px; margin: 16px 0 12px; }
 .mileage-bar, .mileage-bar + dl {
-  --mileage-before: #244d3b;
-  --mileage-pickup: #699d83;
-  --mileage-occupied: #b8c6b5;
+  --mileage-before: #173f30;
+  --mileage-pickup: #488f78;
+  --mileage-occupied: #c5d4a8;
 }
 .mileage-part { flex-basis: 0; min-width: 0; }
 .mileage-part, .evidence-figure dt i { box-shadow: inset 0 0 0 1px var(--text); }

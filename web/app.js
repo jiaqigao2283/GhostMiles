@@ -9,7 +9,7 @@ let generation=0, disposers=[];
 const selectedOptions=(items,chosen)=>items.map(v=>opt(v,nice(v),chosen)).join('');
 const select=(options)=>'<select>'+options+'</select>';
 const numberInput=(v,min,max,step=1)=>'<input type="number" value="'+v+'" min="'+min+'" max="'+max+'" step="'+step+'" required>';
-const chartLabels={total_miles:'Total vehicle miles',completed_trips:'Completed trips',occupied_miles:'Passenger-occupied miles',empty_miles:'Empty miles',empty_share:'Empty-mile share',empty_per_trip:'Empty miles per completed trip'};
+const chartLabels={total_miles:'Total vehicle miles',completed_trips:'Completed trips',occupied_miles:'Passenger-occupied miles',empty_miles:'Empty miles',empty_share:'Empty Mileage Rate',empty_per_trip:'Empty miles per completed trip'};
 const compact=(v)=>v>=1e6?num(v/1e6,1)+'M':v>=1000?num(v/1000,0)+'k':num(v,0);
 const reportSource=(text)=>'<div class="source">'+esc(text)+'</div>';
 const link=(url,label,primary=false)=>'<a class="button '+(primary?'primary':'')+'" href="'+esc(url)+'">'+esc(label)+'</a>';
@@ -40,7 +40,7 @@ async function historical(body){
     target.innerHTML=panel(chartLabels[m],latest.query.start+' to '+latest.query.end,
       '<canvas id="history-chart" class="chart" aria-label="'+esc(chartLabels[m])+' by period"></canvas>'+reportSource(latest.source));
     const evidence=el('detailed-history');
-    evidence.innerHTML=table(['Period','Completed','Fleet mi','Occupied mi','Empty mi','Empty share','Empty mi/trip'],latest.series.map(r=>[r.period,num(r.completed_trips),num(r.total_miles,1),num(r.occupied_miles,1),num(r.empty_miles,1),pct(r.empty_share,2),num(r.empty_per_trip,2)]),'tall')+reportSource(latest.source)+
+    evidence.innerHTML=table(['Period','Completed','Fleet mi','Occupied mi','Empty mi','Empty mileage rate','Empty mi/trip'],latest.series.map(r=>[r.period,num(r.completed_trips),num(r.total_miles,1),num(r.occupied_miles,1),num(r.empty_miles,1),pct(r.empty_share,2),num(r.empty_per_trip,2)]),'tall')+reportSource(latest.source)+
       '<div class="section-gap">'+panel('Reporting coverage','Reported tract rows by month and county. This does not establish where Waymo accepted trips.',
       '<div id="coverage-map"></div>'+link(latest.county_reference.source,'Census TIGERweb county reference')+
       table(['Month','County','County FIPS','Reported tracts'],latest.coverage_rows.map(r=>[r.month,r.county_name||'Unmapped',r.county_fips,num(r.reported_tracts)]),'tall')+
@@ -52,12 +52,12 @@ async function historical(body){
       return {...r,change:i?100*(r.empty_miles/latest.series[i-1].empty_miles-1):null,
         rolling_share:window.length===3?window.reduce((sum,d)=>sum+d.empty_miles,0)/window.reduce((sum,d)=>sum+d.total_miles,0):null};
     });
-    evidence.insertAdjacentHTML('beforeend',panel('Period movement','Previous-period growth and trailing three-period mileage-weighted empty share.',
-      table(['Period','Absolute empty mileage','Empty mileage growth','Empty share','Trailing empty share'],cumulative.map(r=>[
+    evidence.insertAdjacentHTML('beforeend',panel('Period movement','Previous-period growth and trailing three-period mileage-weighted empty mileage rate.',
+      table(['Period','Absolute empty mileage','Empty mileage growth','Empty mileage rate','Trailing empty mileage rate'],cumulative.map(r=>[
         r.period,num(r.empty_miles,2),r.change==null||!Number.isFinite(r.change)?'—':signed(r.change,2)+'%',pct(r.empty_share,2),pct(r.rolling_share,2)]),'tall')));
 
     const first=latest.series[0],last=latest.series.at(-1);
-    const facts='From '+first.period+' to '+last.period+', recorded empty mileage changed '+signed(last.empty_miles-first.empty_miles,0)+' miles and empty share changed '+signed(100*(last.empty_share-first.empty_share),2)+' percentage points.';
+    const facts='From '+first.period+' to '+last.period+', recorded empty mileage changed '+signed(last.empty_miles-first.empty_miles,0)+' miles and empty mileage rate changed '+signed(100*(last.empty_share-first.empty_share),2)+' percentage points.';
     target.insertAdjacentHTML('afterbegin','<div class="notice">'+esc(facts)+' These are descriptive changes in filed aggregates.</div>');
     const components=latest.series.reduce((a,r)=>[a[0]+r.empty_miles,a[1]+r.occupied_miles],[0,0]);
     el('mileage-analysis').innerHTML=panel('Mileage Analysis','Observed CPUC · selected reporting range',mileageComposition(components[0],components[1])+table(['Empty-mile component','Miles'],[
@@ -116,7 +116,7 @@ window.addEventListener('hashchange',route);route();
 function mileageComposition(empty,occupied){
   const total=empty+occupied, share=total?empty/total:0;
   const ring=2*Math.PI*42;
-  return '<div class="row"><svg width="134" height="134" viewBox="0 0 120 120" role="img" aria-label="'+esc(pct(share,2)+' empty-mile share')+'">'+
+  return '<div class="row"><svg width="134" height="134" viewBox="0 0 120 120" role="img" aria-label="'+esc(pct(share,2)+' empty mileage rate')+'">'+
     '<circle cx="60" cy="60" r="42" fill="none" stroke="var(--blue)" stroke-width="14"/>'+
     '<circle cx="60" cy="60" r="42" fill="none" stroke="var(--mint)" stroke-width="14" transform="rotate(-90 60 60)" stroke-dasharray="'+(ring*share)+' '+ring+'"/>'+
     '<text x="60" y="65" text-anchor="middle" fill="var(--text)">'+pct(share,1)+'</text></svg>'+

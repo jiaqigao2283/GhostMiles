@@ -53,7 +53,7 @@ function breakdown(target, data) {
 
 function historyFigure(target, series) {
   const views={
-    empty_share: {title:'Passenger-empty share', formatted:v=>pct(v,2), tick:v=>pct(v,0), min:.35,max:.55,unit:'Share of vehicle miles'},
+    empty_share: {title:'Empty Mileage Rate', formatted:v=>pct(v,2), tick:v=>pct(v,0), min:.35,max:.55,unit:'Percentage of vehicle miles'},
     empty_miles: {title:'Passenger-empty miles', formatted:v=>num(v,2)+' miles', tick:v=>num(v/1e6,1)+'M',min:0,max:0,unit:'Vehicle miles'},
   };
   let key='empty_share', selectedIndex=series.length-1, hoverIndex=null;
@@ -161,10 +161,10 @@ export async function editorialOverview(body, disposers) {
     <section class="article-section" aria-labelledby="history-heading">
       <div class="trends-editorial">
         <div class="chapter-copy"><h2 id="history-heading">What the data reveals</h2>
-          <p id="trend-observation"></p><p>As service grew, absolute empty mileage increased while empty travel accounted for a smaller share of total mileage. These aggregate filings cannot establish causation.</p>
+          <p id="trend-observation"></p><p>As service grew, absolute empty mileage increased while the empty mileage rate fell. These aggregate filings cannot establish causation.</p>
         </div>
         <figure class="evidence-figure trend-figure"><h3>Empty mileage over time</h3>
-          <div class="trend-options"><button type="button" data-trend="empty_share" aria-pressed="true">Empty Mileage (%)</button><button type="button" data-trend="empty_miles" aria-pressed="false">Empty Mileage (Miles)</button></div>
+          <div class="trend-options"><button type="button" data-trend="empty_share" aria-pressed="true">Empty Mileage Rate (%)</button><button type="button" data-trend="empty_miles" aria-pressed="false">Empty Mileage (Miles)</button></div>
           <svg id="trends" role="img"></svg><output aria-live="off"></output>
           <label class="trend-slider" for="trend-month">Explore by month<input type="range" id="trend-month" min="0" step="1"></label>
           <figcaption>Monthly Waymo deployment reports via <a href="${source}">CPUC</a>. Empty mileage combines pre-acceptance and pickup driving.</figcaption>
@@ -209,7 +209,7 @@ export async function editorialOverview(body, disposers) {
     disposers.push(historyFigure(body.querySelector('.trend-figure'),series));
     const start=series[0],end=series.at(-1);
     if(start&&end&&end.period>start.period){
-      body.querySelector('#trend-observation').textContent=`From ${month(start.period)} to ${month(end.period)}, monthly passenger-empty mileage rose from ${millions(start.empty_miles,2)} to ${millions(end.empty_miles,2)} miles, while its share fell from ${pct(start.empty_share,2)} to ${pct(end.empty_share,2)}. Monthly completed trips grew from ${num(start.completed_trips)} to ${num(end.completed_trips)}.`;
+      body.querySelector('#trend-observation').textContent=`From ${month(start.period)} to ${month(end.period)}, monthly passenger-empty mileage rose from ${millions(start.empty_miles,2)} to ${millions(end.empty_miles,2)} miles, while its empty mileage rate fell from ${pct(start.empty_share,2)} to ${pct(end.empty_share,2)}. Monthly completed trips grew from ${num(start.completed_trips)} to ${num(end.completed_trips)}.`;
     }
   }).catch(error=>{if(body.isConnected)problem(body.querySelector('#mileage-evidence'),error)});
   await evidenceTask;

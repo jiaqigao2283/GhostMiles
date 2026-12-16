@@ -28,15 +28,16 @@ export function analyticalChart(target,{kind,rows,getOptions,getSelected,onSelec
     const pw=w-left-right,ph=h-top-bottom;
     const selected=Math.max(0,rows.findIndex(row=>row.period===getSelected())),index=hover??selected;
     const xIndex=i=>left+pw*(kind==='composition'?(i+.5)/rows.length:rows.length===1?.5:i/(rows.length-1));
-    let html='',xValue,xAxis;
+    let html='',xValue,xAxis,observedMin,observedMax;
     if(scatter){
       const values=rows.map(r=>r[options.x]);
-      const min=Math.min(...values),max=Math.max(...values),pad=(max-min)*.05||Math.abs(max)*.08||1;
-      xAxis=roundedAxis(min-pad,max+pad,w<500?3:5);
+      observedMin=Math.min(...values);observedMax=Math.max(...values);
+      const pad=(observedMax-observedMin)*.05||Math.abs(observedMax)*.08||1;
+      xAxis=roundedAxis(observedMin-pad,observedMax+pad,w<500?3:5);
       xValue=value=>left+pw*(value-xAxis.low)/(xAxis.high-xAxis.low);
     }
     const values=rows.map(row=>kind==='composition'?row.total_miles:options.value(row));
-    if(scatter&&options.fit?.slope!=null){values.push(...[xAxis.low,xAxis.high].map(v=>options.fit.intercept+options.fit.slope*v))}
+    if(scatter&&options.fit?.slope!=null){values.push(...[observedMin,observedMax].map(v=>options.fit.intercept+options.fit.slope*v))}
     const min=Math.min(...values),max=Math.max(...values),pad=(max-min)*.08||Math.abs(max)*.08||1;
     const axis=roundedAxis(options.zero?0:min-pad,options.zero?max:max+pad);
     const y=value=>top+ph-(value-axis.low)/(axis.high-axis.low)*ph;
@@ -45,7 +46,7 @@ export function analyticalChart(target,{kind,rows,getOptions,getSelected,onSelec
       for(const value of xAxis.ticks)html+=text(xValue(value),h-bottom+21,compact(value),'middle');
       html+=text(left+pw/2,h-8,options.xLabel,'middle');
       html+=`<text transform="translate(13 ${top+ph/2}) rotate(-90)" text-anchor="middle" class="axis-title">${esc(options.yLabel)}</text>`;
-      if(options.fit?.slope!=null)html+=line(xValue(xAxis.low),y(options.fit.intercept+options.fit.slope*xAxis.low),xValue(xAxis.high),y(options.fit.intercept+options.fit.slope*xAxis.high),'fit');
+      if(options.fit?.slope!=null)html+=line(xValue(observedMin),y(options.fit.intercept+options.fit.slope*observedMin),xValue(observedMax),y(options.fit.intercept+options.fit.slope*observedMax),'fit');
       locations=rows.map((row,i)=>({x:xValue(row[options.x]),y:y(options.value(row)),i}));
     }else{
       const step=Math.max(1,Math.ceil((rows.length-1)/(w<500?2:5)));
@@ -64,9 +65,10 @@ export function analyticalChart(target,{kind,rows,getOptions,getSelected,onSelec
       html+=line(xIndex(index),top,xIndex(index),h-bottom,'cursor');
     }else{
       if(kind==='trend')html+=`<polyline class="trend" points="${locations.map(p=>p.x+','+p.y).join(' ')}"/>`;
-      html+=locations.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="${p.i===selected?5:kind==='scatter'?4:2.5}" class="point ${p.i===selected?'selected':''}"/>`).join('');
-      const p=locations[index];html+=line(p.x,top,p.x,h-bottom,'cursor');
-      if(hover!==null)html+=`<circle cx="${p.x}" cy="${p.y}" r="6" class="preview"/>`;
+      html+=locations.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="${p.i===selected?(scatter?6:5):scatter?4.8:2.5}" class="point ${p.i===selected?'selected':''}"/>`).join('');
+      const p=locations[index];
+      if(hover!==null)html+=line(p.x,top,p.x,h-bottom,'cursor');
+      if(hover!==null)html+=`<circle cx="${p.x}" cy="${p.y}" r="${scatter?7:6}" class="preview"/>`;
     }
     svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('height',h);
     svg.setAttribute('aria-label',options.label+'. Arrow keys select reporting periods. Home and End select the endpoints. Escape dismisses details.');
@@ -74,18 +76,33 @@ export function analyticalChart(target,{kind,rows,getOptions,getSelected,onSelec
     svg.setAttribute('aria-valuetext',options.describe(rows[selected]));svg.innerHTML=html;
     output.className=options.hideReadout?'analysis-sr-only':'';output.textContent=options.describe(rows[index]);
     tooltip.hidden=hover===null&&!(options.hideReadout&&reveal);tooltip.textContent=options.describe(rows[index]);
+    if(scatter&&!tooltip.hidden){
+      const point=locations[index];
+      tooltip.style.maxWidth=Math.min(260,w-24)+'px';
+      const width=tooltip.offsetWidth,height=tooltip.offsetHeight;
+      const above=point.y-height-12;
+      tooltip.style.left=Math.max(8,Math.min(w-width-8,point.x-width/2))+'px';
+      tooltip.style.top=Math.max(8,Math.min(h-height-8,above>=8?above:point.y+12))+'px';
+      tooltip.style.right='auto';
+    }
   }
   function nearest(event){
     const bounds=svg.getBoundingClientRect(),scale=svg.viewBox.baseVal.width/bounds.width;
     const px=(event.clientX-bounds.left)*scale,py=(event.clientY-bounds.top)*scale;
-    return locations.reduce((best,p)=>{
-      const distance=Math.abs(p.x-px)+(kind==='scatter'?Math.abs(p.y-py):0);
+    const closest=locations.reduce((best,p)=>{
+      const distance=kind==='scatter'?Math.hypot(p.x-px,p.y-py):Math.abs(p.x-px);
       return distance<best.distance?{index:p.i,distance}:best;
-    },{index:0,distance:Infinity}).index;
+    },{index:0,distance:Infinity});
+    return kind==='scatter'&&closest.distance>20*scale?null:closest.index;
   }
+
   svg.onpointermove=e=>{if(e.pointerType==='touch'||e.buttons)return;hover=nearest(e);draw()};
   svg.onpointerleave=svg.onpointercancel=()=>{hover=null;draw()};
-  svg.onclick=e=>{if(e.detail===0&&e.clientX===0)return;hover=null;reveal=true;onSelect(rows[nearest(e)].period)};
+  svg.onclick=e=>{
+    if(e.detail===0&&e.clientX===0)return;
+    const index=nearest(e);if(index===null)return;
+    hover=null;reveal=true;onSelect(rows[index].period);
+  };
   svg.onkeydown=e=>{
     if(e.key==='Escape'){reveal=false;hover=null;draw();return}
     const i=Math.max(0,rows.findIndex(row=>row.period===getSelected()));

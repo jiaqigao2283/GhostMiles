@@ -4,11 +4,12 @@ Run ``python -m ghostmiles.dashboard --grain quarter`` to inspect the same JSON
 served by the web API. Only the existing analytical SQLite database is read.
 """
 import argparse
-from collections import defaultdict
 import json
 import math
 from statistics import correlation, linear_regression
 import sqlite3
+
+import pandas as pd
 
 from .ingest import ROOT
 
@@ -46,6 +47,13 @@ def aggregate(months, coverage):
             "reported_tract_months": sum(row["reported_tracts"] for row in coverage)}
 
 
+def aggregate_frame(frame, coverage):
+    """Use Pandas to sum exact source units, then reuse the metric definitions."""
+    fields = ["completed_trips", "p1_centimiles", "p2_centimiles", "p3_centimiles", "days"]
+    totals = {key: int(value) for key, value in frame[fields].sum().items()}
+    return aggregate([totals], coverage) | {"month_count": len(frame)}
+
+
 def dashboard(db_path=ROOT/"data/derived/ghostmiles.sqlite", *, grain="month", start=None, end=None):
     if grain not in {"month", "quarter"}:
         raise ValueError("Choose monthly or quarterly observations")
@@ -63,21 +71,21 @@ def dashboard(db_path=ROOT/"data/derived/ghostmiles.sqlite", *, grain="month", s
         raise ValueError("Quarterly views require complete calendar quarters")
     chosen = [row for row in months if start <= row["month"] <= end]
     selected_coverage = [row for row in coverage if start <= row["month"] <= end]
-    groups = defaultdict(list)
-    for row in chosen:
-        groups[row["month"] if grain == "month" else row["quarter"]].append(row)
+    frame = pd.DataFrame(chosen)
+    frame["period"] = frame["month"] if grain == "month" else frame["quarter"]
     series = []
-    for period, rows in groups.items():
-        names = {row["month"] for row in rows}
+    for period, group in frame.groupby("period", sort=True):
+        names = set(group["month"])
         if grain == "quarter" and len(names) != 3:
             raise ValueError("A selected quarter is missing reporting months")
-        series.append({"period": period, **aggregate(rows, [row for row in selected_coverage if row["month"] in names])})
+        period_coverage = [row for row in selected_coverage if row["month"] in names]
+        series.append({"period": period, **aggregate_frame(group, period_coverage)})
     fits = {x: {y: regression(series, x, y) for y in ("empty_share", "empty_per_trip")}
             for x in ("completed_trips", "trips_per_day")}
     county_reference = json.loads((ROOT/"configs/v11/california-counties.json").read_text())
     return {"query": {"grain": grain, "start": start, "end": end},
             "available_months": periods, "available_quarters": sorted({row["quarter"] for row in months}),
-            "summary": aggregate(chosen, selected_coverage), "series": series, "regressions": fits,
+            "summary": aggregate_frame(frame, selected_coverage), "series": series, "regressions": fits,
             "coverage": selected_coverage, "county_names": {k:v["name"] for k,v in county_reference["counties"].items()},
             "source": json.loads((ROOT/"data/real/sources.json").read_text())["source_index"],
             "data_class": "observed_regulatory_filing"}

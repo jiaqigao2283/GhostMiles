@@ -1,3 +1,4 @@
+import {analysisDashboard} from './analysis.js';
 import {linearFit,xyPlot,saveJSON} from './research.js';
 import {editorialOverview} from './editorial/overview.js';
 import {lineChart} from './charts.js';
@@ -73,7 +74,7 @@ async function historical(body){
 }
 const pages={
   overview:['Overview','',editorialOverview,''],
-  data:['Data Analysis','Explore observed Waymo mileage, trips and reporting coverage.',historical,'Observed data'],
+  data:['Data Analysis','Explore observed Waymo mileage, trips and reporting coverage.',analysisDashboard,'Observed data'],
 };
 async function route(){
   clean();const version=++generation;
@@ -83,10 +84,11 @@ async function route(){
   document.title='GhostMiles · '+p[0];
   main.setAttribute('aria-busy','true');
   main.classList.toggle('publication-main',name==='overview');
-  if(name==='overview')main.innerHTML='<div id="body"></div>';
-  const body=name==='overview'?el('body'):pageHeader(p[0],p[1],'',p[3]);
+  main.classList.toggle('analysis-main',name==='data');
+  if(name==='overview'||name==='data')main.innerHTML='<div id="body"></div>';
+  const body=(name==='overview'||name==='data')?el('body'):pageHeader(p[0],p[1],'',p[3]);
   loading(body);
-  try{if(name==='overview')await editorialOverview(body,disposers);else await historical(body)}
+  try{if(name==='overview')await editorialOverview(body,disposers);else await analysisDashboard(body,disposers)}
   catch(e){if(body.isConnected)problem(body,e)}
   if(version===generation)main.setAttribute('aria-busy','false');
 }

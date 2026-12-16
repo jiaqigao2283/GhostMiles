@@ -8,11 +8,12 @@ import sqlite3
 from urllib.parse import parse_qs, urlsplit
 from ghostmiles.ingest import ROOT
 from . import data
+from ghostmiles.dashboard import dashboard
 CACHE_CONTROL="no-store"
 STATIC = {
     "/": ("index.html", "text/html"),
-    **{f"/{name}": (name, "text/javascript") for name in ("app.js", "charts.js", "workspace.js", "research.js", "editorial/overview.js", "geo-map.js", "geography/west-la-fallback.js", "editorial/atlas-base.js")},
-    **{f"/{name}": (name, "text/css") for name in ("styles.css", "editorial/style.css")},
+    **{f"/{name}": (name, "text/javascript") for name in ("analysis.js", "analysis-charts.js", "app.js", "charts.js", "workspace.js", "research.js", "editorial/overview.js", "geo-map.js", "geography/west-la-fallback.js", "editorial/atlas-base.js")},
+    **{f"/{name}": (name, "text/css") for name in ("styles.css", "editorial/style.css", "analysis.css")},
     "/editorial/media/hero-quarter-01.jpg": ("editorial/media/hero-quarter-01.jpg", "image/jpeg"),
     "/editorial/media/newsreader.woff2": ("editorial/media/newsreader.woff2", "font/woff2"),
     **{f"/editorial/media/{name}.webp": (f"editorial/media/{name}.webp", "image/webp") for name in ("front", "front-small", "study", "study-small")},
@@ -38,6 +39,18 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_bytes(200, (ROOT/"data/derived/photo-preview/interior.jpg").read_bytes(), "image/jpeg")
             if path == "/api/v1/overview":
                 return self.send_json(200, {"history": data.history(data.HistoricalInput()), "filed_trip_records": data.filed_trip_records()})
+            if path in {"/api/v1/analysis", "/api/v1/analysis.csv"}:
+                if any(k not in {"grain", "start", "end"} or len(v)!=1 for k,v in query.items()):
+                    raise ValueError("Invalid analysis filter")
+                out = dashboard(**{k:v[0] for k,v in query.items()})
+                if path.endswith(".csv"):
+                    buf = StringIO()
+                    fields = [key for key in out["series"][0] if key != "counties"]
+                    writer = csv.DictWriter(buf, fieldnames=fields, extrasaction="ignore")
+                    writer.writeheader()
+                    writer.writerows(out["series"])
+                    return self.send_bytes(200, buf.getvalue().encode(), "text/csv", "ghostmiles-analysis.csv")
+                return self.send_json(200, out)
             if path in {"/api/v1/history", "/api/v1/history.csv"}:
                 if any(k not in {"grain", "start", "end"} or len(v)!=1 for k,v in query.items()):
                     raise ValueError("Invalid historical filter")
